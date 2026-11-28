@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { verifyPendingCourseParent } from '../directMaterialization/reserved-parent-slot.mjs';
+import { verifyOwnedCourseStub, verifyPendingCourseParent } from '../directMaterialization/reserved-parent-slot.mjs';
 
 const id = 'a73572e7-bd85-4516-86e2-3de07d209e03';
 const slug = 'review';
@@ -51,4 +51,36 @@ test('Assessment read-only validation rejects foreign parent/UUID/stub and malfo
     validSource.replace('const __placements', 'const unexpected = 1;\nconst __placements'),
   ])
     assert.throws(() => verifyPendingCourseParent(edited, allocation));
+});
+
+test('trusted stub parser accepts literal marked titles, rejects code and preserves old stubs', () => {
+  const cases = [
+    ['lesson', 'defineLessonStub', '🟠 Planned Lesson', '🔵 Wrong kind'],
+    ['episode', 'defineEpisodeStub', '🔵 Opening Mission', '🟣 Wrong kind'],
+    ['assessment', 'defineAssessmentStub', '🟣 Final Review', '🟠 Wrong kind'],
+  ];
+  for (const [kind, api, title, wrong] of cases) {
+    const source =
+      'import { ' +
+      api +
+      " } from '@svitlo/engine/build';\n" +
+      'export const review = ' +
+      api +
+      '({ id: ' +
+      JSON.stringify(id) +
+      ', slug: "review", title: ' +
+      JSON.stringify(title) +
+      ' });\n';
+    assert.equal(verifyOwnedCourseStub(source, { kind, id, slug }), true);
+    if (kind === 'assessment')
+      assert.equal(verifyPendingCourseParent(validSource, { ...allocation, stubSource: source }), true);
+    assert.throws(() =>
+      verifyOwnedCourseStub(source.replace(JSON.stringify(title), 'process.env.TITLE'), { kind, id, slug }),
+    );
+    assert.throws(
+      () => verifyOwnedCourseStub(source.replace(JSON.stringify(title), JSON.stringify(wrong)), { kind, id, slug }),
+      /marker/,
+    );
+  }
+  assert.equal(verifyOwnedCourseStub(stubSource, { kind: 'assessment', id, slug }), true);
 });

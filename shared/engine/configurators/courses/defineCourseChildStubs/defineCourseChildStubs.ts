@@ -48,10 +48,11 @@ const preview = (id: string) => {
   });
 };
 
-type StubInput<Slug extends string> = { id: string; slug: Slug };
+type StubInput<Slug extends string> = { id: string; slug: Slug; title?: string };
 type Kind = 'lesson' | 'episode';
 
-const createStub = <const K extends Kind, const Slug extends string>(type: K, { id, slug }: StubInput<Slug>) => {
+const createStub = <const K extends Kind, const Slug extends string>(type: K, { id, slug, title }: StubInput<Slug>) => {
+  const resolvedTitle = title ?? 'Not implemented';
   const section = preview(id);
   const params =
     type === 'lesson'
@@ -64,6 +65,7 @@ const createStub = <const K extends Kind, const Slug extends string>(type: K, { 
 
   const validate = (): void => {
     identityBase_Schema.parse({ id, slug });
+    if (typeof resolvedTitle !== 'string' || !resolvedTitle.trim()) throw Error('Invalid Course stub title');
     const built = section.build.data({ languages: ['en'] });
     const block: unknown = built.base.message;
     if (
@@ -93,7 +95,7 @@ const createStub = <const K extends Kind, const Slug extends string>(type: K, { 
       draft: true as const,
       params: { ...params, languages: [...languages] },
       ...(type === 'lesson' ? { skills: [] as string[] } : {}),
-      locale: { title: 'Not implemented' },
+      locale: { title: resolvedTitle },
       children: ['preview'],
       preview: child.base,
     };
@@ -112,7 +114,7 @@ const createStub = <const K extends Kind, const Slug extends string>(type: K, { 
     validate,
     build: scopeBuild({ data, overrides }),
     config: {
-      base: { id, slug, type, params, locale: { title: 'Not implemented' } },
+      base: { id, slug, type, params, locale: { title: resolvedTitle } },
       locales: () => ({ locale: {} }),
       validate,
     },
@@ -127,13 +129,13 @@ export const defineLessonStub = <const Slug extends string>(config: StubInput<Sl
 export const defineEpisodeStub = <const Slug extends string>(config: StubInput<Slug>) => createStub('episode', config);
 
 /** Reuse the existing typed Assessment draft with the canonical preview children. */
-export const defineAssessmentStub = <const Slug extends string>({ id, slug }: StubInput<Slug>) =>
+export const defineAssessmentStub = <const Slug extends string>({ id, slug, title }: StubInput<Slug>) =>
   defineAssessmentDraft({
     id,
     slug,
     type: 'assessment',
     params: { languages: allLanguageCodes },
-    locale: { title: 'Not implemented' },
+    locale: { title: title ?? 'Not implemented' },
     preview: preview(id),
   });
 

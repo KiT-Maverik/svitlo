@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { deriveCourseEntityId } from './deriveCourseEntityId.mjs';
 import { materializeLessonDraft } from './lessonDraft.mjs';
 import { materializeCourseStage5 } from './materializeStage5.mjs';
+import { renderPendingChildStub } from './renderPendingChildStub.mjs';
 
 const rootId = '663572e7-bd85-4516-86e2-3de07d209e03';
 const skill = '663572e7-bd85-4516-86e2-3de07d209e04';
@@ -131,6 +132,46 @@ test('historical UUID namespace uses full placement and remains deterministic on
   assert.throws(() => deriveCourseEntityId(rootId, 'lesson', '../escape'), /invalid deterministic/);
 });
 
+test('pending Course stubs retain reviewed titles and type markers', () => {
+  const cases = [
+    ['lesson', 'lessonOne', { uk: 'Спостереження' }, '🟠 Спостереження'],
+    ['episode', 'openingMission', undefined, '🔵 Opening Mission'],
+    ['assessment', 'finalReview', { uk: 'Підсумкова перевірка' }, '🟣 Підсумкова перевірка'],
+  ];
+  for (const [kind, slug, title, expected] of cases) {
+    const output = renderPendingChildStub({
+      directory: slug,
+      kind,
+      id: rootId,
+      slug,
+      title,
+      sourceLanguage: 'uk',
+    });
+    assert.equal(output.path, slug + '/stub.ts');
+    assert.ok(output.content.includes('title: ' + JSON.stringify(expected)));
+    assert.match(output.content, /TODO \(BLOCKER\)/);
+  }
+  assert.throws(() =>
+    renderPendingChildStub({
+      directory: 'lessonOne',
+      kind: 'lesson',
+      id: rootId,
+      slug: 'lessonOne',
+      title: { en: 'Wrong language' },
+      sourceLanguage: 'uk',
+    }),
+  );
+  assert.throws(() =>
+    renderPendingChildStub({
+      directory: 'finalReview',
+      kind: 'assessment',
+      id: rootId,
+      slug: 'finalReview',
+      sourceLanguage: 'uk',
+    }),
+  );
+});
+
 test('Course emits its own allocated Lesson seed, not Stage 1 or a Configurator', () => {
   const lessonId = deriveCourseEntityId(rootId, 'lesson', 'directLesson');
   const result = materializeLessonDraft(lesson('directLesson'), {
@@ -200,6 +241,12 @@ test('Course Stage 5 composes nested modules, chapters, episode intents and new-
   );
   assert.match(chapterContent, /lessonOne/);
   assert.match(chapterContent, /episodeOne/);
+  assert.ok(first.files.find(f => f.path === root + '/directLesson/stub.ts')?.content.includes('title: "🟠 Урок"'));
+  assert.ok(
+    first.files
+      .find(f => f.path === root + '/moduleOne/chapterOne/episodeOne/stub.ts')
+      ?.content.includes('title: "🔵 Episode One"'),
+  );
   assert.match(chapterContent, /children: \["lessonOne","episodeOne"\]/);
   assert.doesNotMatch(rootContent, /Reviewed original content order|Pending handoffs|const languages =/);
   const constants = first.files.find(f => f.path === root + '/constants.ts').content;

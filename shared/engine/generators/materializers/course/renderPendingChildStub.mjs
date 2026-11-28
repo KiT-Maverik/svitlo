@@ -8,6 +8,7 @@ const apis = Object.freeze({
   episode: 'defineEpisodeStub',
   assessment: 'defineAssessmentStub',
 });
+const markers = Object.freeze({ lesson: '🟠', episode: '🔵', assessment: '🟣' });
 const instructions = Object.freeze({
   lesson:
     'Complete and validate the independently authored Lesson Configurator, resources, banks, Scenes and locales; then a Coding Agent must replace the immediate parent stub import with the verified Lesson Configurator import and delete this stub.ts and blocker. Lesson source materialization alone does not activate the placement.',
@@ -21,15 +22,27 @@ const instructions = Object.freeze({
  * The authored Lesson/Episode/Assessment draft is an independent handoff,
  * never imported into the parent. The emitted stub is not publishable.
  */
-export function renderPendingChildStub({ directory, kind, id, slug }) {
+export function renderPendingChildStub({ directory, kind, id, slug, title, sourceLanguage }) {
   const api = apis[kind];
+  // Course Stage 3 has no Episode title; render a readable name from its reviewed placement slug.
+  const slugTitle = slug?.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, char => char.toUpperCase());
+  const plannedTitle =
+    typeof title === 'string'
+      ? title
+      : title && typeof title === 'object' && !Array.isArray(title) && Object.hasOwn(title, sourceLanguage)
+        ? title[sourceLanguage]
+        : undefined;
+  const resolvedTitle = kind === 'episode' && title === undefined ? slugTitle : plannedTitle;
   if (
     !api ||
     !UUID.test(id ?? '') ||
     !safe(slug ?? '') ||
     typeof directory !== 'string' ||
     directory.split('/').some(part => !safe(part)) ||
-    directory.split('/').at(-1) !== slug
+    directory.split('/').at(-1) !== slug ||
+    !/^[a-z]{2}(?:-[A-Z]{2})?$/.test(sourceLanguage ?? '') ||
+    typeof resolvedTitle !== 'string' ||
+    !resolvedTitle.trim()
   )
     throw Error('Invalid pending Course child stub ownership or identity');
   return {
@@ -48,6 +61,8 @@ export function renderPendingChildStub({ directory, kind, id, slug }) {
       JSON.stringify(id) +
       ', slug: ' +
       JSON.stringify(slug) +
+      ', title: ' +
+      JSON.stringify(markers[kind] + ' ' + resolvedTitle.trim()) +
       ' });\n',
   };
 }
