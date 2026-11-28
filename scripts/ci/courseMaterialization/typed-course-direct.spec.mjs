@@ -230,6 +230,14 @@ test('actual Course source plan binds every generated Lesson seed and Episode ha
   assert.equal(verifyTypedCourseManifest(formattedReference, pinned), plan.files.length);
   const overridden = complete.inventory.lessons.find(row => row.kind === 'overridden');
   assert.equal(overridden.overrideSourcePath, overridden.placementPath + '/index.ts');
+  assert.equal(overridden.stubSourcePath, overridden.placementPath + '/stub.ts');
+  assert.equal(overridden.status, 'pending-lesson-override');
+  assert.equal(overridden.sourcePath, 'content/math/data/lessons/' + overridden.id.at(-1) + '/' + overridden.id + '/index.ts');
+  const overrideStub = complete.entries.find(entry => entry.path === overridden.stubSourcePath);
+  assert.ok(overrideStub);
+  assert.match(Buffer.from(overrideStub.data, 'base64').toString('utf8'), /defineLessonStub/);
+  const overrideParent = complete.entries.find(entry => entry.path === overridden.placementSourcePath);
+  assert.match(Buffer.from(overrideParent.data, 'base64').toString('utf8'), /\/stub"/);
   assert.equal(
     complete.entries.some(entry => entry.path === overridden.overrideSourcePath),
     true,
@@ -340,6 +348,32 @@ test('actual Course source plan binds every generated Lesson seed and Episode ha
   });
   mutate(m => {
     m.inventory.lessons[0].type = 'episode';
+  });
+  mutate(m => {
+    const row = m.inventory.lessons.find(item => item.kind === 'overridden');
+    m.entries = m.entries.filter(file => file.path !== row.stubSourcePath);
+  });
+  mutate(m => {
+    const row = m.inventory.lessons.find(item => item.kind === 'overridden');
+    row.status = 'verified-reference';
+  });
+  mutate(m => {
+    const row = m.inventory.lessons.find(item => item.kind === 'overridden');
+    const file = m.entries.find(item => item.path === row.placementSourcePath);
+    const source = Buffer.from(file.data, 'base64').toString('utf8');
+    const altered = source.replace('./' + row.slug + '/stub', './' + row.slug);
+    assert.notEqual(altered, source);
+    file.data = Buffer.from(altered).toString('base64');
+    file.sha256 = createHash('sha256').update(altered).digest('hex');
+  });
+  mutate(m => {
+    const row = m.inventory.lessons.find(item => item.kind === 'overridden');
+    const file = m.entries.find(item => item.path === row.stubSourcePath);
+    const source = Buffer.from(file.data, 'base64').toString('utf8');
+    const altered = source.replace('🟠', '🔵');
+    assert.notEqual(altered, source);
+    file.data = Buffer.from(altered).toString('base64');
+    file.sha256 = createHash('sha256').update(altered).digest('hex');
   });
   mutate(m => {
     const row = m.inventory.lessons.find(item => item.kind === 'overridden');

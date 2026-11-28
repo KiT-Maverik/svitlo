@@ -52,6 +52,26 @@ test('manual status, child PR, next action and evidence stay attached to the exa
   assert.match(result, /1\.1 \| new \| .* \| Stage 2 \| #900 \| Review \| SHA abc/);
   assert.match(result, /1\.2 \| reused \| .* \| verified-reference \| —/);
 });
+test('Course handoff table tracks pending overridden Lesson independently of canonical reuse', () => {
+  const overridden = {
+    ...lesson,
+    placementPath: lesson.placementPath + 'Override',
+    sourcePath: 'content/book/data/lessons/3/' + id + '/index.ts',
+    orderPath: [0, 2],
+    kind: 'overridden',
+    status: 'pending-lesson-override',
+  };
+  const result = reconcileCourseHandoffTables('Owner', {
+    ...inventory,
+    lessons: [...inventory.lessons, overridden],
+  });
+  assert.match(result, /pending-lesson-override \| — \| Implement and verify Course-local Lesson override/);
+  assert.equal(reconcileCourseHandoffTables(result, {
+    ...inventory,
+    lessons: [...inventory.lessons, overridden],
+  }), result);
+});
+
 test('rejects damaged blocks, duplicate placements, unsafe paths and dropped handoffs', () => {
   const first = reconcileCourseHandoffTables('Owner', inventory);
   assert.throws(() =>
