@@ -257,7 +257,7 @@ export function verifyOwnedCourseStub(source, { kind, id, slug }) {
     throw Error('Owned Course stub cannot execute arbitrary source');
   const props = unwrap(call.arguments[0]);
   if (
-    props.properties.length !== 2 ||
+    ![2, 3].includes(props.properties.length) ||
     props.properties.some(property => !ts.isPropertyAssignment(property)) ||
     !ts.isStringLiteral(unwrap(singleProperty(props, 'id').initializer)) ||
     !ts.isStringLiteral(unwrap(singleProperty(props, 'slug').initializer)) ||
@@ -265,6 +265,13 @@ export function verifyOwnedCourseStub(source, { kind, id, slug }) {
     unwrap(singleProperty(props, 'slug').initializer).text !== slug
   )
     throw Error('Owned Course stub UUID/slug differs from the pinned placement');
+  // Two-field historical stubs stay valid for independently materializing existing children.
+  if (props.properties.length === 3) {
+    const title = unwrap(singleProperty(props, 'title').initializer);
+    const prefix = { lesson: '🟠', episode: '🔵', assessment: '🟣' }[kind] + ' ';
+    if (!ts.isStringLiteral(title) || !title.text.startsWith(prefix) || !title.text.slice(prefix.length).trim())
+      throw Error('Owned Course stub title must be a literal with its kind marker');
+  }
   return true;
 }
 
