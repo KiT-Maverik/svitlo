@@ -13,6 +13,47 @@ const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 // It may not become a published Section or Question/Flashcard identity.
 const pendingId = id => typeof id === 'string' && id.startsWith('feedc0de-');
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
+const placementKey = /^[a-z][a-zA-Z0-9]*$/;
+const reserved = new Set([
+  'id',
+  'type',
+  'slug',
+  'params',
+  'locale',
+  'children',
+  'constructor',
+  'prototype',
+  '__proto__',
+]);
+
+/** Read only declared, ordered direct placements; never fall back to legacy item wrappers. */
+function orderedChildren(node, label) {
+  if (!isRecord(node) || !Array.isArray(node.children)) throw new Error('Invalid ' + label + ' children');
+  const keys = node.children;
+  if (
+    new Set(keys).size !== keys.length ||
+    keys.some(
+      key =>
+        typeof key !== 'string' ||
+        !placementKey.test(key) ||
+        reserved.has(key) ||
+        !Object.hasOwn(node, key) ||
+        !isRecord(node[key]),
+    )
+  )
+    throw new Error('Invalid ' + label + ' child placement');
+  return keys.map(key => node[key]);
+}
+
+function lessonSections(lesson, label) {
+  const sections = orderedChildren(lesson, label);
+  if (sections.some(section => pendingId(section.id)))
+    throw new Error('Unresolved generated assessment Section UUID in ' + label);
+  if (sections.some(section => !uuid.test(section.id ?? '')))
+    throw new Error('Invalid generated assessment Section UUID in ' + label);
+  return sections;
+}
+
 const pendingLabels = new Set(['PENDING QUIZ', 'PENDING FLASHCARDS']);
 function containsPendingAssessmentLabel(value) {
   if (typeof value === 'string') return pendingLabels.has(value);
@@ -111,14 +152,11 @@ export function verifyAssessmentSelections(staticRoot) {
       const basePath = path.join(owner, 'base.json');
       if (!fs.existsSync(basePath)) throw new Error('Missing generated Lesson base.json: ' + owner);
       const lesson = json(basePath);
-      if (lesson.id !== id || !Array.isArray(lesson.section))
+      if (lesson.id !== id || lesson.type !== 'lesson')
         throw new Error('Invalid generated Lesson identity/Sections: ' + owner);
       const languages = lesson.params?.languages;
       if (!Array.isArray(languages) || !languages.length)
         throw new Error('Missing generated Lesson languages: ' + owner);
-      if (lesson.section.some(section => pendingId(section.id))) {
-        throw new Error('Unresolved generated assessment Section UUID in Lesson ' + id);
-      }
       // The Builder can preserve authored non-source translations alongside
       // a pending source-language label. That marker then lives in a sparse
       // language fragment, not necessarily in the base Section JSON.
@@ -141,7 +179,7 @@ export function verifyAssessmentSelections(staticRoot) {
 function verifySelectedSections(staticRoot, manifest, lesson, languages) {
   const id = lesson.id;
   let checked = 0;
-  const sections = lesson.section.filter(
+  const sections = lessonSections(lesson, 'Lesson ' + id).filter(
     section => ['quiz', 'flashcards'].includes(section.type) && section.params?.disabled !== true,
   );
   if (!sections.length) return 0;
@@ -196,7 +234,7 @@ function verifyCourseDependencies(staticRoot, manifest) {
       const course = mergeCourseData(base, fs.existsSync(localePath) ? json(localePath) : undefined);
       function visit(node) {
         if (!isRecord(node) || !uuid.test(node.id ?? '')) throw new Error('Invalid generated Course node');
-        if (node.type === 'episode') return;
+        if (node.type === 'episode' || node.type === 'assessment') return;
         if (node.type === 'lesson') {
           const owner = path.join(staticRoot, 'data/lessons', node.id.at(-1), node.id);
           const filename = path.join(owner, 'base.json');
@@ -210,28 +248,16 @@ function verifyCourseDependencies(staticRoot, manifest) {
             mergeCourseData(lesson, fs.existsSync(localized) ? json(localized) : undefined),
             node.overrides,
           );
-          if (
-            !Array.isArray(effective.section) ||
-            effective.section.some(section => pendingId(section.id)) ||
-            containsPendingAssessmentLabel(effective)
-          ) {
+          if (containsPendingAssessmentLabel(effective)) {
             throw new Error('Unresolved Course Lesson assessment: ' + node.id);
           }
           checked += verifySelectedSections(staticRoot, manifest, effective, [language]);
           return;
         }
-        const { items, order } = node.content ?? {};
-        if (
-          !['course', 'module', 'chapter'].includes(node.type) ||
-          !isRecord(items) ||
-          !Array.isArray(order) ||
-          order.length !== Object.keys(items).length ||
-          new Set(order).size !== order.length ||
-          order.some(key => !Object.hasOwn(items, key))
-        ) {
+        if (!['course', 'module', 'chapter'].includes(node.type)) {
           throw new Error('Invalid generated Course hierarchy: ' + node.id);
         }
-        for (const key of order) visit(items[key]);
+        for (const child of orderedChildren(node, 'Course ' + node.id)) visit(child);
       }
       visit(course);
     }

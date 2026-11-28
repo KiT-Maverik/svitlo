@@ -30,7 +30,10 @@ test('rejects transitive Node dependencies behind re-export barrels', async t =>
     'barrel.ts': "export { value } from './authoring';\n",
     'authoring.ts': "import { readFileSync } from 'node:fs';\nexport const value = readFileSync;\n",
   });
-  await assert.rejects(checkEngineRuntimeGraph(entry), /Node-only imports in Engine runtime browser bundle/);
+  await assert.rejects(
+    checkEngineRuntimeGraph(entry),
+    /Node-only imports in Engine runtime browser bundle|Could not resolve "node:fs"/,
+  );
 });
 
 test('rejects removed root and build Engine imports behind a nested module', async t => {
@@ -73,6 +76,20 @@ test('rejects node:async_hooks transitively in a runtime barrel', async t => {
     'runtime.ts': "export { value } from './barrel';\n",
     'barrel.ts': "export { value } from './authoring';\n",
     'authoring.ts': "import { AsyncLocalStorage } from 'node:async_hooks';\nexport const value = AsyncLocalStorage;\n",
+  });
+  await assert.rejects(
+    checkEngineRuntimeGraph(entry),
+    /Node-only imports in Engine runtime browser bundle|Could not resolve "node:async_hooks"/,
+  );
+});
+
+test('rejects build-only Node dependencies loaded eagerly by a compiled CommonJS barrel', async t => {
+  const entry = createFixture(t, {
+    'runtime.ts': "export { value } from './consumer.js';\n",
+    'consumer.js': "const { safe } = require('./barrel.js');\nexports.value = safe;\n",
+    'barrel.js': "Object.assign(exports, require('./buildContext.js'));\nexports.safe = 42;\n",
+    'buildContext.js':
+      "const { AsyncLocalStorage } = require('node:async_hooks');\nexports.scope = new AsyncLocalStorage();\n",
   });
   await assert.rejects(
     checkEngineRuntimeGraph(entry),

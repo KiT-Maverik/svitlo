@@ -1,13 +1,15 @@
 import { createContext, useContext, useEffect, useMemo, useState } from 'react';
 
 import { loadPublishedLesson, loadPublishedUiKitMessages, packagedAssessmentLoader } from '@svitlo/adapter-electron';
-import { getLocaleDirection, type Lesson_Data, type Locale } from '@svitlo/engine/runtime';
+import { getLocaleDirection, type Locale } from '@svitlo/engine/runtime';
 import { resolveScene } from '@svitlo/playground/scenes';
 import {
   createLessonLearningLayout,
   Lesson,
   SceneLocaleProvider,
   SvitloThemeProvider,
+  toLessonProps,
+  type LessonViewProps,
   type UiKitMessages,
 } from '@svitlo/ui-kit';
 
@@ -32,7 +34,7 @@ const LessonLayout = createLessonLearningLayout({ useLocale: useDesktopLocale })
 
 type DataState =
   | { status: 'loading' }
-  | { status: 'ready'; response: Lesson_Data; messages: UiKitMessages }
+  | { status: 'ready'; response: LessonViewProps; messages: UiKitMessages }
   | { status: 'error'; error: string };
 
 function readRoute(): LessonRoute | null {
@@ -64,7 +66,7 @@ export default function App() {
       loadPublishedUiKitMessages<UiKitMessages>(route.locale),
     ]).then(
       ([response, messages]) => {
-        if (active) setData({ status: 'ready', response, messages });
+        if (active) setData({ status: 'ready', response: toLessonProps(response), messages });
       },
       error => {
         if (active) setData({ status: 'error', error: String(error) });
