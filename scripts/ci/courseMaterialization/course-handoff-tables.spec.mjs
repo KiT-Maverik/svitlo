@@ -86,8 +86,10 @@ test('generates three compact lists, source titles, duplicate Lesson UUID placem
 
 test('manual PR links survive rerenders by exact UUID and placement, not title or order', () => {
   const first = render();
-  const edited = first.replace('- ' + plain(override) + ' ' + marker(override),
-    '- ' + linked(override, 900) + ' ' + marker(override));
+  const edited = first.replace(
+    '- ' + plain(override) + ' ' + marker(override),
+    '- ' + linked(override, 900) + ' ' + marker(override),
+  );
   const modified = { ...inventory, lessons: [...inventory.lessons].reverse() };
   const next = render(edited, modified);
   assert.match(next, /How Light Travels.*pull\/900/);
@@ -100,13 +102,28 @@ test('migrates v1 tables in place, preserving child PRs but dropping duplicated 
   const headers = '| UUID | Placement | Order | Kind | Source | Status | Child PR | Next action | Evidence |';
   const divider = '| --- | --- | --- | --- | --- | --- | --- | --- | --- |';
   const row = (item, pr) =>
-    '| ' + [item.id, item.placementPath, '1.1', item.kind, item.sourcePath, 'Reviewed by owner',
-      pr, 'Obsolete handoff action', 'SHA abc'].join(' | ') + ' |';
+    '| ' +
+    [
+      item.id,
+      item.placementPath,
+      '1.1',
+      item.kind,
+      item.sourcePath,
+      'Reviewed by owner',
+      pr,
+      'Obsolete handoff action',
+      'SHA abc',
+    ].join(' | ') +
+    ' |';
   const legacy = [
     '## Owner\nReview evidence',
     '### Lessons',
     '<!-- svitlo-course-lessons:v1:begin -->',
-    headers, divider, row(lesson, '—'), row(override, '#900'), row(another, '[PR](https://github.com/owner/repo/pull/901)'),
+    headers,
+    divider,
+    row(lesson, '—'),
+    row(override, '#900'),
+    row(another, '[PR](https://github.com/owner/repo/pull/901)'),
     '<!-- svitlo-course-lessons:v1:end -->',
   ].join('\n');
   const next = render(legacy);
@@ -145,13 +162,20 @@ test('empty Sections are idempotent, and invalid identities, foreign links, miss
   assert.throws(() => render(first, { ...empty, lessons: [] }), /missing/i);
   assert.throws(() => render('', { ...inventory, lessons: [lesson, lesson] }), /Duplicate/i);
   assert.throws(() => render('', { ...inventory, lessons: [{ ...lesson, sourcePath: '../outside' }] }), /Invalid/i);
-  assert.throws(() => render('', { ...inventory, assessments: [{ ...assessment, lessonDependencies: ['noSuchLesson'] }] }), /missing/i);
+  assert.throws(
+    () => render('', { ...inventory, assessments: [{ ...assessment, lessonDependencies: ['noSuchLesson'] }] }),
+    /missing/i,
+  );
   assert.throws(() => render(first.replace('<!-- svitlo-course-lessons:v2:end -->', ''), empty), /markers/i);
-  const hijack = render().replace('- ' + plain(override) + ' ' + marker(override),
-    '- [' + plain(override) + '](https://evil.invalid) ' + marker(override));
+  const hijack = render().replace(
+    '- ' + plain(override) + ' ' + marker(override),
+    '- [' + plain(override) + '](https://evil.invalid) ' + marker(override),
+  );
   assert.throws(() => render(hijack), /Malformed/i);
-  const foreign = render().replace('- ' + plain(override) + ' ' + marker(override),
-    '- [' + plain(override) + '](https://github.com/other/repo/pull/900) ' + marker(override));
+  const foreign = render().replace(
+    '- ' + plain(override) + ' ' + marker(override),
+    '- [' + plain(override) + '](https://github.com/other/repo/pull/900) ' + marker(override),
+  );
   assert.throws(() => render(foreign), /foreign/i);
 });
 

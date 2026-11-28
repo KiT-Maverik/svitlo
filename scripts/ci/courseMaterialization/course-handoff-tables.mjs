@@ -45,15 +45,18 @@ function locate(body, kind, repository) {
   const found = [];
   for (const version of [1, 2]) {
     const [start, end] = markers(kind, version);
-    const a = body.indexOf(start), b = body.indexOf(end);
+    const a = body.indexOf(start),
+      b = body.indexOf(end);
     if (a < 0 && b < 0) continue;
     if (
-      a < 0 || b < a ||
+      a < 0 ||
+      b < a ||
       body.indexOf(start, a + start.length) !== -1 ||
       body.indexOf(end, b + end.length) !== -1 ||
       (a > 0 && body[a - 1] !== '\n') ||
       (b + end.length < body.length && !['\r', '\n'].includes(body[b + end.length]))
-    ) throw Error('Malformed managed Course inventory markers: ' + kind);
+    )
+      throw Error('Malformed managed Course inventory markers: ' + kind);
     const content = body.slice(a + start.length, b).trim();
     const lines = content ? content.split(/\r?\n/) : [];
     const prior = new Map();
@@ -96,8 +99,11 @@ function locate(body, kind, repository) {
 function label(title, id) {
   if (typeof title !== 'string' || !title.trim() || title.length > 2048 || /[\r\n]/.test(title))
     throw Error('Course handoff title is missing or unsafe');
-  const safe = title.trim()
-    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  const safe = title
+    .trim()
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
     .replace(/[\\*_[\]()!=#~|]/g, '\\$&')
     .replaceAll(tick, '&#96;');
   return safe + ' — ' + tick + id + tick;
@@ -118,19 +124,30 @@ function validate(kind, rows) {
       !safePath(row.placementPath) ||
       !safePath(row.sourcePath) ||
       row.type !== singular[kind] ||
-      !Array.isArray(row.orderPath) || !row.orderPath.length ||
+      !Array.isArray(row.orderPath) ||
+      !row.orderPath.length ||
       row.orderPath.some(n => !Number.isSafeInteger(n) || n < 0) ||
       !['new', 'reused', 'overridden'].includes(row.kind) ||
-      !['pending-lesson-stage1', 'pending-lesson-override', 'pending-episode-scenario',
-        'pending-assessment-design', 'verified-reference', 'materialized-source'].includes(row.status)
-    ) throw Error('Invalid verified Course inventory row');
+      ![
+        'pending-lesson-stage1',
+        'pending-lesson-override',
+        'pending-episode-scenario',
+        'pending-assessment-design',
+        'verified-reference',
+        'materialized-source',
+      ].includes(row.status)
+    )
+      throw Error('Invalid verified Course inventory row');
     const identity = key(row.id, row.placementPath);
     if (seen.has(identity)) throw Error('Duplicate Course placement');
     seen.add(identity);
     renderLabel(row, null);
-    if (kind === 'assessments' &&
-      (!Array.isArray(row.lessonDependencies) || !row.lessonDependencies.length ||
-        row.lessonDependencies.some(path => !safePath(path))))
+    if (
+      kind === 'assessments' &&
+      (!Array.isArray(row.lessonDependencies) ||
+        !row.lessonDependencies.length ||
+        row.lessonDependencies.some(path => !safePath(path)))
+    )
       throw Error('Assessment inventory requires verified Lesson dependency paths');
   }
 }
@@ -149,8 +166,15 @@ function render(kind, rows, previous, lessons, lessonLinks) {
     const identity = key(row.id, row.placementPath);
     seen.add(identity);
     const existing = previous?.get(identity);
-    lines.push('- ' + renderLabel(row, existing) +
-      ' <!-- svitlo-course-placement:' + row.id.toLowerCase() + ':' + row.placementPath + ' -->');
+    lines.push(
+      '- ' +
+        renderLabel(row, existing) +
+        ' <!-- svitlo-course-placement:' +
+        row.id.toLowerCase() +
+        ':' +
+        row.placementPath +
+        ' -->',
+    );
     if (kind === 'assessments') {
       const root = courseRoot(row);
       for (const relative of row.lessonDependencies) {
@@ -170,7 +194,8 @@ function render(kind, rows, previous, lessons, lessonLinks) {
  * All other owner prose remains unchanged. Damaged archival markers fail closed.
  */
 function pruneArchived(body) {
-  const pattern = /\n### (Lessons|Episodes|Assessments)\n\n(?:\*\*[^\n]+\*\*\n\n)?<!-- (archived-svitlo-course-[a-z0-9-]+:v1):begin -->[\s\S]*?<!-- \2:end -->\n?/g;
+  const pattern =
+    /\n### (Lessons|Episodes|Assessments)\n\n(?:\*\*[^\n]+\*\*\n\n)?<!-- (archived-svitlo-course-[a-z0-9-]+:v1):begin -->[\s\S]*?<!-- \2:end -->\n?/g;
   const cleaned = body.replace(pattern, '\n');
   if (cleaned.includes('<!-- archived-svitlo-course-'))
     throw Error('Malformed or unrecognized archived Course inventory block');
@@ -190,20 +215,21 @@ export function reconcileCourseHandoffTables(body, inventory, { repository } = {
   if (lessons.size !== inventory.lessons.length) throw Error('Duplicate Course Lesson placement path');
   const lessonLinks = new Map();
   for (const row of inventory.lessons)
-    lessonLinks.set(key(row.id, row.placementPath), locations.get('lessons')?.prior.get(key(row.id, row.placementPath)) ?? null);
+    lessonLinks.set(
+      key(row.id, row.placementPath),
+      locations.get('lessons')?.prior.get(key(row.id, row.placementPath)) ?? null,
+    );
   const sections = kinds.map(kind => ({
-    kind, location: locations.get(kind),
+    kind,
+    location: locations.get(kind),
     list: render(kind, inventory[kind] ?? [], locations.get(kind)?.prior, lessons, lessonLinks),
   }));
   const located = sections.filter(section => section.location).sort((x, y) => y.location.a - x.location.a);
   if (located.some((section, i) => i && section.location.b > located[i - 1].location.a))
     throw Error('Overlapping managed Course inventory blocks');
   let result = cleaned;
-  for (const { location, list } of located)
-    result = result.slice(0, location.a) + list + result.slice(location.b);
+  for (const { location, list } of located) result = result.slice(0, location.a) + list + result.slice(location.b);
   for (const { kind, location, list } of sections)
-    if (!location)
-      result += (result.endsWith('\n') ? '\n' : '\n\n') +
-        '### ' + headings[kind] + '\n\n' + list + '\n';
+    if (!location) result += (result.endsWith('\n') ? '\n' : '\n\n') + '### ' + headings[kind] + '\n\n' + list + '\n';
   return result;
 }
