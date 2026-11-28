@@ -237,7 +237,7 @@ test('Mobile E2E serves the already-built production bundle and checks offline r
     workflow,
     /name: Validate compiled Mobile offline bundle\s*\n\s*if: matrix\.workspace == '@svitlo\/mobile'\s*\n\s*run: .*npm run app:check:bundle --workspace/,
   );
-  assert.match(mobile.scripts.test, /scripts\/serveBuilt\/\*\.test\.mjs/);
+  assert.equal(mobile.scripts.test, "node --test 'scripts/**/*.test.mjs'");
 });
 
 test('Turbo migration retains protected verification and bounds scheduling to package/lint', () => {
