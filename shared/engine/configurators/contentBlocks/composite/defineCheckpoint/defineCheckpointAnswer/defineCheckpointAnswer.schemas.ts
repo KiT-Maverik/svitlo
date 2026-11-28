@@ -94,7 +94,8 @@ export type Checkpoint_Allowed_DataBase =
   | ContentBlock_Youtube_DataBase;
 
 const answerBase = identityBase_Schema.extend({ type: z.literal('checkpointAnswer') });
-export const checkpointAnswer_Config_Schema = answerBase
+export const checkpointAnswer_Metadata_Config_Schema = answerBase;
+const parsedCheckpointAnswer_Config_Schema = answerBase
   .extend({ children: z.array(z.string()).min(1) })
   .catchall(z.unknown())
   .superRefine((value, ctx) => {
@@ -139,6 +140,16 @@ export const checkpointAnswer_Config_Schema = answerBase
         message: 'At least one enabled answer child is required',
       });
   });
+// Zod omits an own __proto__ key while copying catchall properties. Reject it
+// on the original input before the parsed container is checked below.
+export const checkpointAnswer_Config_Schema = z
+  .unknown()
+  .superRefine((value, ctx) => {
+    if (value !== null && typeof value === 'object' && Object.hasOwn(value, '__proto__')) {
+      ctx.addIssue({ code: 'custom', path: ['__proto__'], message: 'Reserved child placement slug: __proto__' });
+    }
+  })
+  .pipe(parsedCheckpointAnswer_Config_Schema);
 export type ContentBlock_CheckpointAnswer_Config = z.infer<typeof checkpointAnswer_Config_Schema>;
 
 export const checkpointAnswer_Child_Data_Schema = z.discriminatedUnion('type', [

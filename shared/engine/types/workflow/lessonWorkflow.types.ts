@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { carousel_Metadata_Config_Schema } from '../../configurators/contentBlocks/composite/defineCarousel/defineCarousel.schemas';
 import { checkpoint_Metadata_Config_Schema } from '../../configurators/contentBlocks/composite/defineCheckpoint/defineCheckpoint.schemas';
-import { checkpointAnswer_Config_Schema } from '../../configurators/contentBlocks/composite/defineCheckpoint/defineCheckpointAnswer/defineCheckpointAnswer.schemas';
+import { checkpointAnswer_Metadata_Config_Schema } from '../../configurators/contentBlocks/composite/defineCheckpoint/defineCheckpointAnswer/defineCheckpointAnswer.schemas';
 import { checkpointItem_Config_Schema } from '../../configurators/contentBlocks/composite/defineCheckpoint/defineCheckpointItem/defineCheckpointItem.schemas';
 import type { ContentBlock_Primitive_Type } from '../../configurators/contentBlocks/contentBlock.constants';
 import { audio_Config_Schema } from '../../configurators/contentBlocks/primitive/defineAudio/defineAudio.schemas';
@@ -193,7 +193,7 @@ export type LessonWorkflowStage2Carousel = z.infer<typeof carouselNode_Schema>;
 
 /** Editorial Checkpoint Answer uses the exhaustively classified Primitive nodes. */
 export const lessonWorkflowCheckpointAnswerSource_Schema = node(
-  workflowChildren_Schema(z.object(checkpointAnswer_Config_Schema.shape).omit({ children: true }), simpleBlock_Schema),
+  workflowChildren_Schema(checkpointAnswer_Metadata_Config_Schema, simpleBlock_Schema),
 );
 export type LessonWorkflowStage2CheckpointAnswer = z.infer<typeof lessonWorkflowCheckpointAnswerSource_Schema>;
 

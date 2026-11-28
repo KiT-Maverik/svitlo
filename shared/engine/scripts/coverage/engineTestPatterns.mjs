@@ -6,6 +6,6 @@ export function engineTestPatterns(command) {
   return invocations.flatMap(match => {
     const invocation = match[1].trim();
     if (!invocation) throw new Error('No test paths in Engine test command');
-    return invocation.split(/\s+/);
+    return invocation.split(/\s+/).map(pattern => pattern.replace(/^(['"])(.*)\1$/, '$2'));
   });
 }
