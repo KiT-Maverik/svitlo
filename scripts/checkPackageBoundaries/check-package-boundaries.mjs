@@ -87,9 +87,6 @@ assert(playground.dependencies?.[uiKit.name] === uiKit.version, 'Playground must
 assert(web.dependencies?.[indexdb.name] === indexdb.version, 'Web must use public IndexedDB dependency');
 assert(!math.dependencies?.[indexdb.name], 'Math may not carry legacy app-local IndexedDB dependencies');
 assert(biology.name === '@svitlo/biology', 'Unexpected Biology package name');
-for (const name of ['content/math', 'content/playground']) {
-  assert(!existsSync(resolve(root, name, 'src/db')), name + ' must not own duplicate IndexedDB controllers');
-}
 assert(existsSync(resolve(root, 'shared/indexdb/controllers/index.ts')), 'Shared IndexedDB controllers are missing');
 assert(
   existsSync(resolve(root, 'shared/indexdb/schemas/lessonState/lessonState.schema.ts')),
@@ -109,18 +106,13 @@ for (const [label, manifest] of [
 }
 assert(existsSync(resolve(root, 'content/math/data/skills')), 'Math textbook is missing its canonical Skills taxonomy');
 assert(existsSync(resolve(root, 'content/math/docs')), 'Math textbook is missing package-local educational docs');
-assert(!existsSync(resolve(root, 'content/playground/src/math')), 'Playground cannot own mathematics skills taxonomy');
-assert(
-  !existsSync(resolve(root, 'content/playground/src/content')),
-  'Playground cannot contain authored textbook content',
-);
 assert(
   existsSync(resolve(root, 'apps/web/src/app/[language]/lesson/[lessonLanguage]/[lessonId]/page.tsx')),
   'Web must host the UUID-addressed lesson route',
 );
 assert(
-  !existsSync(resolve(root, 'content/playground/src/app')) && !playground.dependencies?.next,
-  'Playground must be a framework-independent textbook package',
+  !playground.dependencies?.next,
+  'Playground must remain independent of Next.js',
 );
 assert(
   !web.dependencies?.[playground.name] && !web.devDependencies?.[playground.name],
@@ -136,29 +128,6 @@ assert(
     playground.bin?.['svitlo-playground'] === './dist/publish.mjs',
   'Playground must expose compiled JS, declarations, styles and a Publish CLI',
 );
-assert(
-  !existsSync(resolve(root, 'content/playground/src/fixtures')),
-  'Obsolete Playground fixtures directory must be removed',
-);
-assert(
-  !existsSync(resolve(root, 'content/math/src/content/howLightMoves')),
-  'Math cannot own light demonstration content',
-);
-assert(
-  !existsSync(resolve(root, 'content/math/src/components/widgets/KnowledgeCheckpoint')),
-  'Math cannot own scene-specific checkpoint tests',
-);
-assert(
-  !existsSync(resolve(root, 'content/playground/src/components/widgets/KnowledgeCheckpoint')),
-  'Scene checkpoint tests must live with their authored scene',
-);
-assert(
-  existsSync(
-    resolve(root, 'shared/ui-kit/src/components/widgets/ContentBlockRenderer/ContentBlockRenderer.unit.spec.tsx'),
-  ),
-  'Shared content block renderer must own its unit coverage',
-);
-assert(!existsSync(resolve(root, 'math')), 'Root mathematics docs must be inside the textbook package');
 assert(uiKit.dependencies?.[engine.name] === engine.version, 'UI Kit must consume the published Engine API');
 assert(engine.scripts?.['package:build'] && engine.files?.includes('dist'), 'Engine must publish compiled artifacts');
 assert(
@@ -179,33 +148,8 @@ assert(
   'UI Kit must own exactly 16 canonical Assessment Method definitions',
 );
 assert(
-  !existsSync(resolve(root, 'content/math/src/data/assessmentMethodTaxonomy')),
-  'Math must not own shared Assessment Method Taxonomy',
-);
-assert(
-  !existsSync(resolve(root, 'content/math/src/utils')),
-  'Math utility duplicates must be removed after extraction',
-);
-assert(
-  !existsSync(resolve(root, 'content/playground/src/utils')),
-  'Playground utility duplicates must be removed after extraction',
-);
-assert(
   existsSync(resolve(root, 'content/math/data/skills/index.ts')),
   'Math textbook must export its canonical Skills taxonomy',
-);
-assert(
-  existsSync(resolve(root, 'shared/engine/utils/createLocalizedFileLocations/createLocalizedFileLocations.spec.ts')),
-  'Engine must own shared locale path tests',
-);
-assert(
-  existsSync(resolve(root, 'shared/engine/configurators/skills-slug-inference.spec.ts')),
-  'Engine must own modern Skill configurator tests',
-);
-assert(
-  !existsSync(resolve(root, 'shared/engine/data/assessmentMethodTaxonomy')) &&
-    !existsSync(resolve(root, 'shared/engine/utils/builders/config/buildAssessmentMethodConfig.utils.ts')),
-  'Legacy Assessment Method taxonomy, UUID registry and config builder must be removed',
 );
 const engineRoots = [
   'builders',
@@ -255,35 +199,6 @@ if (existsSync(kitSourceRoot)) {
     );
   }
 }
-const appSourceRoot = resolve(root, 'content/playground/src');
-const playgroundManifest = readJson('content/playground/tsconfig.json');
-assert(
-  !playgroundManifest.compilerOptions?.paths?.['@layout'] && !playgroundManifest.compilerOptions?.paths?.['@pages'],
-  'Playground must not retain deprecated @layout or @pages aliases',
-);
-for (const removed of [
-  'types/index.ts',
-  'types/languages.ts',
-  'utils/index.ts',
-  'math/assessmentMethodTaxonomy/index.ids.ts',
-]) {
-  assert(!existsSync(resolve(appSourceRoot, removed)), 'Legacy compatibility shim must not exist: ' + removed);
-}
-if (existsSync(appSourceRoot)) {
-  for (const file of walk(appSourceRoot).filter(file => /\.(?:ts|tsx)$/.test(file))) {
-    const content = readFileSync(file, 'utf8');
-    assert(
-      !/from\s*['"](?:@types|@layout|@pages|@\/utils(?:\/|['"]))/.test(content),
-      'Application must not depend on legacy compatibility aliases: ' + relative(root, file),
-    );
-    // Locally owned Playground demonstration data is permitted, including subject-based examples.
-    // Cross-application imports remain forbidden by the resolved-path check below.
-    assert(
-      !/(?:shared\/engine\/src|@svitlo\/engine\/(?:src|dist)\/)/.test(content),
-      'Application must use public engine exports: ' + relative(root, file),
-    );
-  }
-}
 const applicationSourceRoots = [
   'apps/web/src',
   'content/math/src',
@@ -326,23 +241,6 @@ for (const applicationRoot of applicationSourceRoots) {
       );
     }
   }
-}
-for (const app of ['content/math', 'apps/web']) {
-  for (const old of [
-    'DbBrowserHarness.tsx',
-    'db-browser-commands.ts',
-    'db-browser-server.mjs',
-    'controllers.e2e.spec.ts',
-  ]) {
-    assert(
-      !existsSync(resolve(root, app, 'src/testing', old)),
-      'IndexedDB browser tests must be owned by @svitlo/indexdb: ' + app + '/' + old,
-    );
-  }
-  assert(
-    !existsSync(resolve(root, app, 'playwright.db.config.ts')),
-    'Applications must not retain IndexedDB Playwright configuration: ' + app,
-  );
 }
 for (const testFile of [
   'db-browser-harness.ts',

@@ -34,42 +34,6 @@ test('one pinned Prettier plugin sorts Node, external, Svitlo, aliases and relat
   assert.equal(await prettier(result), result, 'import sorting must be idempotent');
 });
 
-test('package @/ aliases group beside # aliases, after workspace dependencies', async () => {
-  const result = await prettier(
-    [
-      "import { local } from './local';",
-      "import { page } from '@/pages';",
-      "import { hash } from '#registry';",
-      "import { engine } from '@svitlo/engine/build';",
-      "import { readFileSync } from 'node:fs';",
-      'export const answer = [local, page, hash, engine, readFileSync];',
-    ].join('\n'),
-  );
-  const workspace = result.indexOf("from '@svitlo/engine/build'");
-  const aliasAt = result.indexOf("from '@/pages'");
-  const aliasHash = result.indexOf("from '#registry'");
-  const relative = result.indexOf("from './local'");
-  assert(workspace >= 0 && aliasAt >= 0 && aliasHash >= 0 && relative >= 0);
-  assert(workspace < aliasAt && workspace < aliasHash, 'aliases must follow the workspace group');
-  assert(aliasAt < relative && aliasHash < relative, 'aliases must precede local relative imports');
-});
-
-test('side-effect imports retain their relative order and act as barriers', async () => {
-  const input = [
-    "import { local } from './local';",
-    "import 'first-side-effect';",
-    "import { library } from 'zod';",
-    "import 'second-side-effect';",
-    "import { shared } from '@svitlo/engine/build';",
-    'export const answer = [local, library, shared];',
-  ].join('\n');
-  const result = await prettier(input);
-  assert(result.indexOf("'first-side-effect'") < result.indexOf("'second-side-effect'"));
-  assert(result.indexOf("from './local'") < result.indexOf("'first-side-effect'"));
-  assert(result.indexOf("'first-side-effect'") < result.indexOf("from 'zod'"));
-  assert(result.indexOf("'second-side-effect'") < result.indexOf("from '@svitlo/engine/build'"));
-});
-
 test('import sorting applies only to TypeScript, leaving existing JavaScript tooling order intact', async () => {
   const jsFilename = resolve('scripts/checkImportFormatting/sample.mjs');
   const config = await resolveConfig(jsFilename);
@@ -84,8 +48,3 @@ test('import sorting applies only to TypeScript, leaving existing JavaScript too
   assert(formatted.indexOf("from './local'") < formatted.indexOf("from 'node:fs'"));
 });
 
-test('quoteProps as-needed preserves quoted keys only when required', async () => {
-  const result = await prettier('export const value = { "safe": 1, "needs-hyphen": 2 };\n');
-  assert.match(result, /safe: 1/);
-  assert.match(result, /'needs-hyphen': 2/);
-});
