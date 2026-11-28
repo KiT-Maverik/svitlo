@@ -25,7 +25,8 @@ const withSection = (sourceSha = sha, ownerLessonId = id, lessonSourceSha = sha)
   production: {
     ...reuse(lessonSourceSha).production,
     sourcePatch: {
-      section: { additionalItems: { practice: addedSection(sourceSha, ownerLessonId) }, order: ['practice'] },
+      children: ['practice'],
+      practice: addedSection(sourceSha, ownerLessonId),
     },
   },
 });
@@ -35,13 +36,15 @@ const reuse = (sourceSha = sha) => ({
 });
 test('Course default-branch Lesson dependency inventory is deterministic, de-duplicated and bounded', () => {
   const input = {
-    config: { type: 'course', content: { items: { first: reuse(), second: reuse() }, order: ['first', 'second'] } },
+    config: { type: 'course', children: ['first', 'second'], first: reuse(), second: reuse() },
   };
   assert.deepEqual(courseLessonReferences(input), [{ id, sourceSha: sha, exportName: 'realLesson' }]);
-  assert.deepEqual(courseLessonReferences({ config: { type: 'course', content: { items: {}, order: [] } } }), []);
+  assert.deepEqual(courseLessonReferences({ config: { type: 'course', children: [] } }), []);
 });
 test('Course declarative added Section references are deduplicated and fail closed', () => {
-  const value = { config: { type: 'course', content: { items: { first: withSection(), second: withSection() } } } };
+  const value = {
+    config: { type: 'course', children: ['first', 'second'], first: withSection(), second: withSection() },
+  };
   assert.deepEqual(courseAddedSectionReferences(value), [
     {
       id: sectionId,
@@ -52,16 +55,32 @@ test('Course declarative added Section references are deduplicated and fail clos
     },
   ]);
   const forged = withSection();
-  forged.production.sourcePatch.section.additionalItems.practice.exportName = '../unsafe';
+  forged.production.sourcePatch.practice.exportName = '../unsafe';
   assert.throws(
-    () => courseAddedSectionReferences({ config: { type: 'course', content: { items: { forged } } } }),
+    () => courseAddedSectionReferences({ config: { type: 'course', children: ['forged'], forged } }),
     /Invalid Course additional Section reference/,
   );
   const unowned = withSection();
-  unowned.production.sourcePatch.section.additionalItems.practice.lessonId = '../../../owner';
+  unowned.production.sourcePatch.practice.lessonId = '../../../owner';
   assert.throws(
-    () => courseAddedSectionReferences({ config: { type: 'course', content: { items: { unowned } } } }),
+    () => courseAddedSectionReferences({ config: { type: 'course', children: ['unowned'], unowned } }),
     /Invalid Course additional Section reference/,
+  );
+});
+
+test('Course-owned Section drafts remain inert while direct external references are checked', () => {
+  const authored = withSection();
+  authored.production.sourcePatch = {
+    children: ['exhibitionNotes'],
+    exhibitionNotes: {
+      $create: 'course-section',
+      source: { config: { id: sectionId, slug: 'exhibitionNotes' } },
+    },
+    practice: { params: { skippable: false } },
+  };
+  assert.deepEqual(
+    courseAddedSectionReferences({ config: { type: 'course', children: ['first'], first: authored } }),
+    [],
   );
 });
 
@@ -103,12 +122,8 @@ test('Course isolated loader mounts only trusted default-branch dependency code'
   const input = {
     config: {
       type: 'course',
-      content: {
-        items: {
-          reused: reuse(expectedBlob),
-        },
-        order: ['reused'],
-      },
+      children: ['reused'],
+      reused: reuse(expectedBlob),
     },
   };
   const source = {
@@ -153,7 +168,8 @@ test('Course isolated loader mounts only trusted default-branch dependency code'
   const withAdded = {
     config: {
       type: 'course',
-      content: { items: { reused: withSection(sectionBlob, id, expectedBlob) }, order: ['reused'] },
+      children: ['reused'],
+      reused: withSection(sectionBlob, id, expectedBlob),
     },
   };
   const withAddedResult = runIsolatedCourseDependencies({ ...request, input: withAdded }, fakeSpawn);
@@ -177,7 +193,8 @@ test('Course isolated loader mounts only trusted default-branch dependency code'
           input: {
             config: {
               type: 'course',
-              content: { items: { reused: withSection('c'.repeat(40), id, expectedBlob) }, order: ['reused'] },
+              children: ['reused'],
+              reused: withSection('c'.repeat(40), id, expectedBlob),
             },
           },
         },
@@ -196,10 +213,8 @@ test('Course isolated loader mounts only trusted default-branch dependency code'
           input: {
             config: {
               type: 'course',
-              content: {
-                items: { reused: withSection(sectionBlob, '33333333-3333-4333-8333-333333333333', expectedBlob) },
-                order: ['reused'],
-              },
+              children: ['reused'],
+              reused: withSection(sectionBlob, '33333333-3333-4333-8333-333333333333', expectedBlob),
             },
           },
         },
@@ -216,7 +231,7 @@ test('Course isolated loader mounts only trusted default-branch dependency code'
         {
           ...request,
           input: {
-            config: { type: 'course', content: { items: { reused: reuse('c'.repeat(40)) }, order: ['reused'] } },
+            config: { type: 'course', children: ['reused'], reused: reuse('c'.repeat(40)) },
           },
         },
         fakeSpawn,

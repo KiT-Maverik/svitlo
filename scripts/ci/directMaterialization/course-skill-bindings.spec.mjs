@@ -14,14 +14,10 @@ const input = (refs = [a, b]) => ({
   config: {
     type: 'course',
     params: { outcomes: { skills: refs }, prerequisites: { skills: [b] } },
-    content: {
-      items: {
-        moduleOne: {
-          config: { type: 'module', content: { items: {}, order: [] } },
-          production: { outcomes: { skills: [a] }, prerequisites: { skills: [] } },
-        },
-      },
-      order: ['moduleOne'],
+    children: ['moduleOne'],
+    moduleOne: {
+      config: { type: 'module', children: [] },
+      production: { outcomes: { skills: [a] }, prerequisites: { skills: [] } },
     },
   },
 });
@@ -29,18 +25,20 @@ const input = (refs = [a, b]) => ({
 test('Course dependency inventory is deterministic and bound to semantic target arrays', () => {
   assert.deepEqual(courseSkillReferences(input()), [a, b].sort());
   assert.deepEqual(courseSkillReferences(input([])), [a, b].sort());
-  assert.throws(() => courseSkillReferences(input(['not-a-uuid'])), /invalid Skill UUID/);
+  assert.throws(() => courseSkillReferences(input(['not-a-uuid'])), /invalid or duplicate Skill UUID list/);
   const nested = input();
-  nested.config.content.items.moduleOne.config.content.items.chapterOne = {
+  nested.config.moduleOne.config.chapterOne = {
     config: {
       type: 'chapter',
       params: { prerequisites: { skills: ['cccccccc-cccc-4ccc-8ccc-cccccccccccc'] } },
-      content: { items: {}, order: [] },
+      children: [],
     },
     production: { outcomes: { skills: [] }, prerequisites: { skills: [] } },
   };
-  nested.config.content.items.moduleOne.config.content.order.push('chapterOne');
+  nested.config.moduleOne.config.children.push('chapterOne');
   assert.equal(courseSkillReferences(nested).length, 3);
+  nested.config.moduleOne.config.children.push('missingPlacement');
+  assert.throws(() => courseSkillReferences(nested), /missing reviewed direct children/);
 });
 
 test('real Playground Skill taxonomy resolves both canonical leaf exports without candidate code', () => {
@@ -77,9 +75,11 @@ test('Skill resolution rejects candidate drift, missing IDs, and duplicate trust
   git(trusted, 'add', '.');
   git(trusted, 'commit', '-qm', 'Canonical Skills');
   git(root, 'clone', '-q', trusted, candidate);
+  git(candidate, 'config', 'user.name', 'Course Test');
+  git(candidate, 'config', 'user.email', 'test@example.invalid');
   const refs = input([a]);
   refs.config.params.prerequisites.skills = [];
-  refs.config.content.items.moduleOne.production.outcomes.skills = [];
+  refs.config.moduleOne.production.outcomes.skills = [];
   const entries = resolveTrustedCourseSkills(refs, textbook, candidate, trusted);
   assert.equal(entries.length, 1);
   assert.equal(entries[0].importPath, '#skillsData/test/domainSkill');

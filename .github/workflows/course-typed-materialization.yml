@@ -55,6 +55,8 @@ jobs:
           git rev-parse HEAD
       - name: Build ordinary Engine package
         run: node scripts/ci/quietRun/quiet-run.mjs -- npm run package:build --workspace @svitlo/engine
+      - name: Test direct Course dependency discovery against current authoring contracts
+        run: node --test --test-reporter=dot scripts/ci/directMaterialization/course-*.spec.mjs
       - name: Test trusted typed Course Stage 5 boundary
         run: node --test --test-reporter=dot scripts/ci/courseMaterialization/typed-course-direct.spec.mjs scripts/ci/courseMaterialization/course-handoff-tables.spec.mjs scripts/ci/courseMaterialization/course-handoff-publish.spec.mjs scripts/ci/reviewEvidence/review-evidence.spec.mjs scripts/ci/directMaterialization/reserved-parent-slot.spec.mjs
       - name: Test Course source generator and atomic writer
