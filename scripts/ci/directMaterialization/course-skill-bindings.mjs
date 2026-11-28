@@ -50,11 +50,19 @@ export function courseSkillReferences(input) {
       targets(node.production?.outcomes, config.type + '.production.outcomes');
       targets(node.production?.prerequisites, config.type + '.production.prerequisites');
     }
-    const content = config.content;
-    if (!record(content?.items) || !Array.isArray(content.order) || content.order.length > 5000)
-      throw Error('Course Skill owner missing reviewed ordered collection');
-    for (const key of content.order) {
-      const child = content.items[key];
+    const children = config.children;
+    const metadata = new Set(['id', 'type', 'slug', 'params', 'locale', 'children']);
+    const keys = Object.keys(config).filter(key => !metadata.has(key));
+    if (
+      !Array.isArray(children) ||
+      children.length > 5000 ||
+      new Set(children).size !== children.length ||
+      keys.length !== children.length ||
+      children.some(key => typeof key !== 'string' || !NAME.test(key) || !Object.hasOwn(config, key))
+    )
+      throw Error('Course Skill owner missing reviewed direct children');
+    for (const key of children) {
+      const child = config[key];
       if (['module', 'chapter'].includes(child?.config?.type)) visit(child, depth + 1);
     }
   }

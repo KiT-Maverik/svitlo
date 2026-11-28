@@ -68,11 +68,16 @@ export function courseAddedSectionReferences(input) {
       return;
     }
     if (node.production?.kind === 'existing') {
-      const additions = node.production.sourcePatch?.section?.additionalItems;
-      if (additions !== undefined) {
-        if (!additions || typeof additions !== 'object' || Array.isArray(additions))
+      const patch = node.production.sourcePatch;
+      if (patch !== undefined) {
+        if (!patch || typeof patch !== 'object' || Array.isArray(patch))
           throw Error('Invalid Course additional Section references');
-        for (const [slug, section] of Object.entries(additions)) {
+        // Only direct Section additions need trusted resolution; metadata
+        // and existing Section patches do not introduce new dependencies.
+        const metadata = new Set(['params', 'locale', 'events', 'children']);
+        for (const [slug, section] of Object.entries(patch)) {
+          if (metadata.has(slug) || !section || typeof section !== 'object' || Array.isArray(section)) continue;
+          if (!Object.hasOwn(section, '$create') && !Object.hasOwn(section, '$ref')) continue;
           if (section?.$create === 'course-section') {
             // This is inert authored Course source, never an executable
             // default-branch dependency. The compiled trusted Engine Section
