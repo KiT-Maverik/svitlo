@@ -31,15 +31,15 @@ function immediateParent(ast, allowedOwners) {
   const statements = ast.statements.filter(ts.isVariableStatement);
   if (
     statements.length !== 2 ||
-    statements.some(statement =>
-      statement.declarationList.declarations.length !== 1 ||
-      !(statement.declarationList.flags & ts.NodeFlags.Const),
+    statements.some(
+      statement =>
+        statement.declarationList.declarations.length !== 1 || !(statement.declarationList.flags & ts.NodeFlags.Const),
     )
   )
     throw Error('Unexpected executable or extra parent variable declaration');
   const declarations = statements.map(statement => statement.declarationList.declarations[0]);
-  const collections = declarations.filter(declaration =>
-    ts.isIdentifier(declaration.name) && declaration.name.text === '__placements',
+  const collections = declarations.filter(
+    declaration => ts.isIdentifier(declaration.name) && declaration.name.text === '__placements',
   );
   if (collections.length !== 1 || !ts.isObjectLiteralExpression(unwrap(collections[0].initializer)))
     throw Error('Missing exact immediate parent placements collection');
@@ -89,8 +89,8 @@ function immediateParent(ast, allowedOwners) {
     new Set(entries.map(entry => entry.key)).size !== entries.length ||
     new Set(ordered).size !== ordered.length ||
     entries.some(entry => !ordered.includes(entry.key)) ||
-    object.properties.some(property =>
-      ts.isPropertyAssignment(property) && entries.some(entry => name(property.name) === entry.key),
+    object.properties.some(
+      property => ts.isPropertyAssignment(property) && entries.some(entry => name(property.name) === entry.key),
     )
   )
     throw Error('Incomplete, duplicated or shadowed immediate parent children');
@@ -103,17 +103,14 @@ function immediateParent(ast, allowedOwners) {
   const generics = call.typeArguments;
   if (
     generics?.length &&
-    (
-      generics.length !== 3 ||
+    (generics.length !== 3 ||
       !ts.isTypeQueryNode(generics[1]) ||
       !ts.isIdentifier(generics[1].exprName) ||
-      generics[1].exprName.text !== '__placements'
-    )
+      generics[1].exprName.text !== '__placements')
   )
     throw Error('Unexpected parent placements generic type reference');
   // The real generated Configurator also has one type-only typeof reference.
-  if (references !== (generics?.length ? 3 : 2))
-    throw Error('Ambiguous or untrusted parent placements reference');
+  if (references !== (generics?.length ? 3 : 2)) throw Error('Ambiguous or untrusted parent placements reference');
   return { entries, ordered, ownerName: call.expression.text };
 }
 
@@ -191,8 +188,8 @@ export function resolveIntegratedCourseLesson(source, { slug, ownerKind }) {
         statement.moduleSpecifier.text === '@svitlo/engine/build' &&
         statement.importClause?.namedBindings &&
         ts.isNamedImports(statement.importClause.namedBindings) &&
-        statement.importClause.namedBindings.elements.some(element =>
-          !element.isTypeOnly && !element.propertyName && element.name.text === ownerName,
+        statement.importClause.namedBindings.elements.some(
+          element => !element.isTypeOnly && !element.propertyName && element.name.text === ownerName,
         ),
     )
   )

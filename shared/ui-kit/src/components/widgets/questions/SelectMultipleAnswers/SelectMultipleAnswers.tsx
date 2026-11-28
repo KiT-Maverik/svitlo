@@ -2,10 +2,9 @@
 
 import { Stack } from '@mui/material';
 
-import type { QuestionViewProps } from '../../../../questionPresentation';
-
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { QuestionViewProps } from '../../../../questionPresentation';
 import type { SceneRegistry } from '../../ContentBlockRenderer';
 import { QuestionChoice } from '../response/QuestionChoice';
 import { questionLabel } from '../response/QuestionContent';

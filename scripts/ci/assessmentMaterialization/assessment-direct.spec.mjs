@@ -33,16 +33,16 @@ const reviewed = () => ({
     before: {
       children: ['intro'],
       intro: {
-          config: {
-            id: sectionId,
-            slug: 'intro',
-            type: 'content',
-            params: {},
-            locale: { title: { uk: 'Інструкція' }, navigationLabel: '1' },
-            children: [],
-          },
-          production: { purpose: 'Clarify the rules' },
+        config: {
+          id: sectionId,
+          slug: 'intro',
+          type: 'content',
+          params: {},
+          locale: { title: { uk: 'Інструкція' }, navigationLabel: '1' },
+          children: [],
         },
+        production: { purpose: 'Clarify the rules' },
+      },
     },
     quiz: {
       config: {

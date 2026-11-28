@@ -27,11 +27,11 @@ const storyBridge = defineContentSection({
 });
 
 /**
-* Course-specific Lesson composition. Reuse universal content without
-* changing the original howLightMoves Lesson or introducing override factories.
-* The canonical Lesson owns Quiz assessment resources, so this independently
-* identified demo reuses only teaching Sections; no unresolved Quiz is published.
-*/
+ * Course-specific Lesson composition. Reuse universal content without
+ * changing the original howLightMoves Lesson or introducing override factories.
+ * The canonical Lesson owns Quiz assessment resources, so this independently
+ * identified demo reuses only teaching Sections; no unresolved Quiz is published.
+ */
 export const courseHowLightMoves = defineLesson({
   id: 'fb3b328a-0dd6-55f1-9bb9-7c80ea1ac91b',
   slug: 'courseHowLightMoves',

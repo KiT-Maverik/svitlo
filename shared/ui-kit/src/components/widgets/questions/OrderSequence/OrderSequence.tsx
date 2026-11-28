@@ -1,9 +1,8 @@
 'use client';
 
-import type { QuestionViewProps } from '../../../../questionPresentation';
-
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { QuestionViewProps } from '../../../../questionPresentation';
 import type { SceneRegistry } from '../../ContentBlockRenderer';
 import { shuffleItems, type QuestionItem } from '../response/QuestionContent';
 import { QuestionFrame, useQuestionAttempt } from '../response/QuestionFrame';

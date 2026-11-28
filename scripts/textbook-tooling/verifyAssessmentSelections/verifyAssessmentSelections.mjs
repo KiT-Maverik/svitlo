@@ -14,7 +14,17 @@ const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
 const pendingId = id => typeof id === 'string' && id.startsWith('feedc0de-');
 const isRecord = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const placementKey = /^[a-z][a-zA-Z0-9]*$/;
-const reserved = new Set(['id', 'type', 'slug', 'params', 'locale', 'children', 'constructor', 'prototype', '__proto__']);
+const reserved = new Set([
+  'id',
+  'type',
+  'slug',
+  'params',
+  'locale',
+  'children',
+  'constructor',
+  'prototype',
+  '__proto__',
+]);
 
 /** Read only declared, ordered direct placements; never fall back to legacy item wrappers. */
 function orderedChildren(node, label) {
@@ -22,14 +32,16 @@ function orderedChildren(node, label) {
   const keys = node.children;
   if (
     new Set(keys).size !== keys.length ||
-    keys.some(key =>
-      typeof key !== 'string' ||
-      !placementKey.test(key) ||
-      reserved.has(key) ||
-      !Object.hasOwn(node, key) ||
-      !isRecord(node[key])
+    keys.some(
+      key =>
+        typeof key !== 'string' ||
+        !placementKey.test(key) ||
+        reserved.has(key) ||
+        !Object.hasOwn(node, key) ||
+        !isRecord(node[key]),
     )
-  ) throw new Error('Invalid ' + label + ' child placement');
+  )
+    throw new Error('Invalid ' + label + ' child placement');
   return keys.map(key => node[key]);
 }
 

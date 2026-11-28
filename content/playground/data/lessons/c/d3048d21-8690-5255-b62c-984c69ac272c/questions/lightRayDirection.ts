@@ -53,7 +53,6 @@ export const lightRayDirection = defineSelectOneAnswer({
           },
         },
       }),
-
     },
     explanation: {
       children: ['direction'],
@@ -97,7 +96,6 @@ export const lightRayDirection = defineSelectOneAnswer({
           },
         },
       }),
-
     },
     answers: {
       correct: {
@@ -142,7 +140,6 @@ export const lightRayDirection = defineSelectOneAnswer({
             },
           },
         }),
-
       },
       distractors: {
         children: ['particleSize'],
@@ -186,7 +183,6 @@ export const lightRayDirection = defineSelectOneAnswer({
             },
           },
         }),
-
       },
       incorrect: {
         children: ['sourceTemperature'],
@@ -230,7 +226,6 @@ export const lightRayDirection = defineSelectOneAnswer({
             },
           },
         }),
-
       },
     },
   },

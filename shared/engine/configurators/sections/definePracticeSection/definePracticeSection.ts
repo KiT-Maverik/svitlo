@@ -113,7 +113,10 @@ type AuthoredInput<
 
 /** Stateless Section authoring with direct ordered ContentBlock placements. */
 /** Infer literal child placement keys before checking the Configurator's Build/locale constraints. */
-type DefinePracticeSectionChildKeys<Input> = Exclude<keyof Input, 'id' | 'type' | 'slug' | 'params' | 'locale' | 'children'>;
+type DefinePracticeSectionChildKeys<Input> = Exclude<
+  keyof Input,
+  'id' | 'type' | 'slug' | 'params' | 'locale' | 'children'
+>;
 type InferredDefinePracticeSectionChildren<Input> = {
   [Key in DefinePracticeSectionChildKeys<Input>]: Input[Key] extends Block ? Input[Key] : Block;
 };
@@ -361,7 +364,6 @@ const definePracticeSectionImpl = <
   return result as typeof result & LanguageScope<Languages>;
 };
 
-
 /** Preserve explicit generic authoring and infer directly keyed children from ordinary literals. */
 export const definePracticeSection: {
   <
@@ -371,7 +373,9 @@ export const definePracticeSection: {
     },
   >(
     config: Input & AuthoredInput<Input['slug'], InferredDefinePracticeSectionChildren<Input>, AllLanguageCodes>,
-  ): ReturnType<typeof definePracticeSectionImpl<Input['slug'], InferredDefinePracticeSectionChildren<Input>, AllLanguageCodes>>;
+  ): ReturnType<
+    typeof definePracticeSectionImpl<Input['slug'], InferredDefinePracticeSectionChildren<Input>, AllLanguageCodes>
+  >;
   <
     const Slug extends string,
     const Items extends Record<string, Block>,

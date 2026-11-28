@@ -88,7 +88,8 @@ test('rejects build-only Node dependencies loaded eagerly by a compiled CommonJS
     'runtime.ts': "export { value } from './consumer.js';\n",
     'consumer.js': "const { safe } = require('./barrel.js');\nexports.value = safe;\n",
     'barrel.js': "Object.assign(exports, require('./buildContext.js'));\nexports.safe = 42;\n",
-    'buildContext.js': "const { AsyncLocalStorage } = require('node:async_hooks');\nexports.scope = new AsyncLocalStorage();\n",
+    'buildContext.js':
+      "const { AsyncLocalStorage } = require('node:async_hooks');\nexports.scope = new AsyncLocalStorage();\n",
   });
   await assert.rejects(
     checkEngineRuntimeGraph(entry),

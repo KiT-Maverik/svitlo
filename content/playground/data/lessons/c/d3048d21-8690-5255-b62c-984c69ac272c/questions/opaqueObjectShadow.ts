@@ -53,7 +53,6 @@ export const opaqueObjectShadow = defineSelectOneAnswer({
           },
         },
       }),
-
     },
     explanation: {
       children: ['shadow'],
@@ -97,7 +96,6 @@ export const opaqueObjectShadow = defineSelectOneAnswer({
           },
         },
       }),
-
     },
     answers: {
       correct: {
@@ -142,7 +140,6 @@ export const opaqueObjectShadow = defineSelectOneAnswer({
             },
           },
         }),
-
       },
       distractors: {
         children: ['vacuum'],
@@ -186,7 +183,6 @@ export const opaqueObjectShadow = defineSelectOneAnswer({
             },
           },
         }),
-
       },
       incorrect: {
         children: ['newLightSource'],
@@ -230,7 +226,6 @@ export const opaqueObjectShadow = defineSelectOneAnswer({
             },
           },
         }),
-
       },
     },
   },

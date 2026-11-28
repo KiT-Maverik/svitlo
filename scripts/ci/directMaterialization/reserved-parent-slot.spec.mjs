@@ -38,18 +38,29 @@ function parent(kind, depth, directChapter = false) {
   const id = ids[kind];
   const prefix = './';
   const source =
-    'import { ' + owner + " } from '@svitlo/engine/build';\n" +
+    'import { ' +
+    owner +
+    " } from '@svitlo/engine/build';\n" +
     'import { before } from "./before/stub";\n' +
-    'import { ' + slug + ' } from "./' + slug + '/stub";\n' +
+    'import { ' +
+    slug +
+    ' } from "./' +
+    slug +
+    '/stub";\n' +
     'import { after } from "./after/stub";\n' +
     'const __placements = {\n' +
     '  before,\n' +
-    '  ' + slug + ',\n' +
+    '  ' +
+    slug +
+    ',\n' +
     '  after,\n' +
     '};\n' +
-    'export const parent = ' + owner +
+    'export const parent = ' +
+    owner +
     '({ id: "55555555-5555-4555-8555-555555555555", type: "course", slug: "parent", ' +
-    'children: ["before", ' + JSON.stringify(slug) + ', "after"], ...__placements });\n';
+    'children: ["before", ' +
+    JSON.stringify(slug) +
+    ', "after"], ...__placements });\n';
   return {
     source,
     kind,
@@ -110,7 +121,10 @@ test('read-only reservation rejects foreign, executable, aliased or malformed st
     assert.throws(() => verifyOwnedCourseStub(candidate, allocation));
     assert.throws(() => verifyPendingCourseParent(source, { ...allocation, stubSource: candidate }));
   }
-  const annotated = source.replace('const __placements', '// TODO (BLOCKER): human review is editorial only\nconst __placements');
+  const annotated = source.replace(
+    'const __placements',
+    '// TODO (BLOCKER): human review is editorial only\nconst __placements',
+  );
   assert.equal(verifyPendingCourseParent(annotated, allocation), true);
   for (const changed of [
     source.replace('import { story }', 'import { other_story }'),
@@ -173,9 +187,12 @@ test('mixed Course child stubs remain reserved independently with unchanged orde
   const source =
     'import { defineCourse } from "@svitlo/engine/build";\n' +
     slots.map(slot => 'import { ' + slot.slug + ' } from "./' + slot.slug + '/stub";\n').join('') +
-    'const __placements = { ' + slots.map(slot => slot.slug).join(', ') + ' };\n' +
+    'const __placements = { ' +
+    slots.map(slot => slot.slug).join(', ') +
+    ' };\n' +
     'export const owner = defineCourse({ children: ' +
-    JSON.stringify(slots.map(slot => slot.slug)) + ', ...__placements });\n';
+    JSON.stringify(slots.map(slot => slot.slug)) +
+    ', ...__placements });\n';
   for (const slot of slots)
     assert.equal(verifyPendingCourseParent(source, { ...slot, stubSource: stubSource(slot) }), true);
   assert.ok(slots.every(slot => source.includes('/' + slot.slug + '/stub')));
@@ -263,7 +280,8 @@ test('Assessment resolves Lesson banks from exact Course/Module/Chapter parent i
         'import { sibling } from "#lessonsData/' + siblingId.at(-1) + '/' + siblingId + '/index";',
         'import { lesson } from "#lessonsData/' + lessonId.at(-1) + '/' + lessonId + '/index";',
         'const __placements = { "other": sibling, "newLesson": ' +
-          (overridden ? 'placeLesson(lesson, {})' : 'lesson') + ' };',
+          (overridden ? 'placeLesson(lesson, {})' : 'lesson') +
+          ' };',
         'export const owner = ' + definition + '({ children: ["other", "newLesson"], ...__placements });',
       ].join('\n') + '\n'
     );

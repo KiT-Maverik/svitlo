@@ -380,7 +380,9 @@ export const defineCheckpointAnswer: {
     },
   >(
     config: Input & AuthoredInput<Input['slug'], InferredDefineCheckpointAnswerChildren<Input>, AllLanguageCodes>,
-  ): ReturnType<typeof defineCheckpointAnswerImpl<Input['slug'], InferredDefineCheckpointAnswerChildren<Input>, AllLanguageCodes>>;
+  ): ReturnType<
+    typeof defineCheckpointAnswerImpl<Input['slug'], InferredDefineCheckpointAnswerChildren<Input>, AllLanguageCodes>
+  >;
   <
     const Slug extends string,
     const Items extends Record<string, Block>,

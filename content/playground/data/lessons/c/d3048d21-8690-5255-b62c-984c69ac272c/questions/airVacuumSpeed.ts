@@ -53,7 +53,6 @@ export const airVacuumSpeed = defineSelectOneAnswer({
           },
         },
       }),
-
     },
     explanation: {
       children: ['slowerInAir'],
@@ -97,7 +96,6 @@ export const airVacuumSpeed = defineSelectOneAnswer({
           },
         },
       }),
-
     },
     answers: {
       correct: {
@@ -142,7 +140,6 @@ export const airVacuumSpeed = defineSelectOneAnswer({
             },
           },
         }),
-
       },
       distractors: {
         children: ['fasterInAir'],
@@ -186,7 +183,6 @@ export const airVacuumSpeed = defineSelectOneAnswer({
             },
           },
         }),
-
       },
       incorrect: {
         children: ['sameSpeed'],
@@ -230,7 +226,6 @@ export const airVacuumSpeed = defineSelectOneAnswer({
             },
           },
         }),
-
       },
     },
   },

@@ -433,7 +433,6 @@ const defineCarouselImpl = <
   return result as typeof result & LanguageScope<Languages>;
 };
 
-
 /** Preserve explicit generic authoring and infer directly keyed children from ordinary literals. */
 export const defineCarousel: {
   <

@@ -1,8 +1,8 @@
 import type { LanguageCode } from '@svitlo/engine/runtime';
-import type { ContentBlockViewProps } from '../../../../presentation';
 
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { ContentBlockViewProps } from '../../../../presentation';
 import { ContentBlockRenderer, type SceneRegistry } from '../../ContentBlockRenderer';
 import {
   assertNever,

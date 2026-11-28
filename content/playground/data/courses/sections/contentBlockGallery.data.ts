@@ -33,7 +33,7 @@ const formattedMarkdown = defineMarkdown({
   params: {},
   locale: {
     value:
-    '## Markdown\n\nThis block shows **bold**, *italic* and `inline code`.\n\n- First item\n- Second item\n\n> A short quotation.',
+      '## Markdown\n\nThis block shows **bold**, *italic* and `inline code`.\n\n- First item\n- Second item\n\n> A short quotation.',
   },
 });
 

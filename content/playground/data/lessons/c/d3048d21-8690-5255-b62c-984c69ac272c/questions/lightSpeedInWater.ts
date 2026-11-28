@@ -53,7 +53,6 @@ export const lightSpeedInWater = defineSelectOneAnswer({
           },
         },
       }),
-
     },
     explanation: {
       children: ['decreases'],
@@ -97,7 +96,6 @@ export const lightSpeedInWater = defineSelectOneAnswer({
           },
         },
       }),
-
     },
     answers: {
       correct: {
@@ -142,7 +140,6 @@ export const lightSpeedInWater = defineSelectOneAnswer({
             },
           },
         }),
-
       },
       distractors: {
         children: ['unchanged'],
@@ -186,7 +183,6 @@ export const lightSpeedInWater = defineSelectOneAnswer({
             },
           },
         }),
-
       },
       incorrect: {
         children: ['increases'],
@@ -230,7 +226,6 @@ export const lightSpeedInWater = defineSelectOneAnswer({
             },
           },
         }),
-
       },
     },
   },

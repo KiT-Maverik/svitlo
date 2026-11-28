@@ -3,10 +3,9 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 
-import type { QuestionViewProps } from '../../../../questionPresentation';
-
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { QuestionViewProps } from '../../../../questionPresentation';
 import type { SceneRegistry } from '../../ContentBlockRenderer';
 import { QuestionChoice } from '../response/QuestionChoice';
 import { shuffleItems } from '../response/QuestionContent';

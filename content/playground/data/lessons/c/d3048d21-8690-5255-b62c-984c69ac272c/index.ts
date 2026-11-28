@@ -56,5 +56,6 @@ export const howLightMoves = defineLesson({
   locale: { title: howLightMovesTitle },
   children: ['theory', 'practice', 'quiz'],
   theory: contentSection,
-  practice: practiceSection, quiz: quizSection,
+  practice: practiceSection,
+  quiz: quizSection,
 });

@@ -53,7 +53,6 @@ export const fastestMedium = defineSelectOneAnswer({
           },
         },
       }),
-
     },
     explanation: {
       children: ['vacuumFastest'],
@@ -97,7 +96,6 @@ export const fastestMedium = defineSelectOneAnswer({
           },
         },
       }),
-
     },
     answers: {
       correct: {
@@ -142,7 +140,6 @@ export const fastestMedium = defineSelectOneAnswer({
             },
           },
         }),
-
       },
       distractors: {
         children: ['water'],
@@ -186,7 +183,6 @@ export const fastestMedium = defineSelectOneAnswer({
             },
           },
         }),
-
       },
       incorrect: {
         children: ['air'],
@@ -230,7 +226,6 @@ export const fastestMedium = defineSelectOneAnswer({
             },
           },
         }),
-
       },
     },
   },

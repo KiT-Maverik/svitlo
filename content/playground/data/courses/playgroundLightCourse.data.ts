@@ -38,7 +38,7 @@ export const playgroundLightCourse = defineCourse({
   locale: {
     title: 'Playground · Light Journey',
     description:
-    'A demonstration Course with Modules, a Chapter, a Course-owned story Lesson and a Course-specific Lesson composition.',
+      'A demonstration Course with Modules, a Chapter, a Course-owned story Lesson and a Course-specific Lesson composition.',
   },
   children: ['lightLaboratory'],
   lightLaboratory,

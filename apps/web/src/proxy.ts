@@ -68,7 +68,10 @@ function invalidDirectCourseBase(publicRoot: string, courseId: string): boolean 
  * Preflight only the addressed child chain. Each segment must appear in its
  * owner's canonical children order; unrelated Course branches are not scanned.
  */
-function courseActivityAtPlacement(course: Record<string, unknown>, placement: readonly string[]): Record<string, unknown> | undefined {
+function courseActivityAtPlacement(
+  course: Record<string, unknown>,
+  placement: readonly string[],
+): Record<string, unknown> | undefined {
   let owner = course;
   for (const [index, key] of placement.entries()) {
     if (
@@ -76,7 +79,8 @@ function courseActivityAtPlacement(course: Record<string, unknown>, placement: r
       forbiddenPlacements.has(key) ||
       !Array.isArray(owner.children) ||
       !owner.children.includes(key)
-    ) return undefined;
+    )
+      return undefined;
     const child = owner[key];
     if (!record(child)) return undefined;
     if (index < placement.length - 1 && child.type !== 'module' && child.type !== 'chapter') return undefined;

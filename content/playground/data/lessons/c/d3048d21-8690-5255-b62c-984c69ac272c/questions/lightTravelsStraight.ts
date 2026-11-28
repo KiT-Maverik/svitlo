@@ -53,7 +53,6 @@ export const lightTravelsStraight = defineSelectOneAnswer({
           },
         },
       }),
-
     },
     explanation: {
       children: ['straightLine'],
@@ -97,7 +96,6 @@ export const lightTravelsStraight = defineSelectOneAnswer({
           },
         },
       }),
-
     },
     answers: {
       correct: {
@@ -142,7 +140,6 @@ export const lightTravelsStraight = defineSelectOneAnswer({
             },
           },
         }),
-
       },
       distractors: {
         children: ['curve'],
@@ -186,7 +183,6 @@ export const lightTravelsStraight = defineSelectOneAnswer({
             },
           },
         }),
-
       },
       incorrect: {
         children: ['circle'],
@@ -230,7 +226,6 @@ export const lightTravelsStraight = defineSelectOneAnswer({
             },
           },
         }),
-
       },
     },
   },
