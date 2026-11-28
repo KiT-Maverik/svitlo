@@ -151,14 +151,25 @@ test('pending Course stubs retain reviewed titles and type markers', () => {
     assert.ok(output.content.includes('title: ' + JSON.stringify(expected)));
     assert.match(output.content, /TODO \(BLOCKER\)/);
   }
-  assert.throws(() => renderPendingChildStub({
-    directory: 'lessonOne', kind: 'lesson', id: rootId, slug: 'lessonOne',
-    title: { en: 'Wrong language' }, sourceLanguage: 'uk',
-  }));
-  assert.throws(() => renderPendingChildStub({
-    directory: 'finalReview', kind: 'assessment', id: rootId, slug: 'finalReview',
-    sourceLanguage: 'uk',
-  }));
+  assert.throws(() =>
+    renderPendingChildStub({
+      directory: 'lessonOne',
+      kind: 'lesson',
+      id: rootId,
+      slug: 'lessonOne',
+      title: { en: 'Wrong language' },
+      sourceLanguage: 'uk',
+    }),
+  );
+  assert.throws(() =>
+    renderPendingChildStub({
+      directory: 'finalReview',
+      kind: 'assessment',
+      id: rootId,
+      slug: 'finalReview',
+      sourceLanguage: 'uk',
+    }),
+  );
 });
 
 test('Course emits its own allocated Lesson seed, not Stage 1 or a Configurator', () => {
@@ -231,7 +242,11 @@ test('Course Stage 5 composes nested modules, chapters, episode intents and new-
   assert.match(chapterContent, /lessonOne/);
   assert.match(chapterContent, /episodeOne/);
   assert.ok(first.files.find(f => f.path === root + '/directLesson/stub.ts')?.content.includes('title: "🟠 Урок"'));
-  assert.ok(first.files.find(f => f.path === root + '/moduleOne/chapterOne/episodeOne/stub.ts')?.content.includes('title: "🔵 Episode One"'));
+  assert.ok(
+    first.files
+      .find(f => f.path === root + '/moduleOne/chapterOne/episodeOne/stub.ts')
+      ?.content.includes('title: "🔵 Episode One"'),
+  );
   assert.match(chapterContent, /children: \["lessonOne","episodeOne"\]/);
   assert.doesNotMatch(rootContent, /Reviewed original content order|Pending handoffs|const languages =/);
   const constants = first.files.find(f => f.path === root + '/constants.ts').content;

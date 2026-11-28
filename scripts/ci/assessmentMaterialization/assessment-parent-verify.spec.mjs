@@ -61,17 +61,24 @@ test('trusted stub parser accepts literal marked titles, rejects code and preser
   ];
   for (const [kind, api, title, wrong] of cases) {
     const source =
-      "import { " + api + " } from '@svitlo/engine/build';\n" +
-      'export const review = ' + api + '({ id: ' + JSON.stringify(id) +
-      ', slug: "review", title: ' + JSON.stringify(title) + ' });\n';
+      'import { ' +
+      api +
+      " } from '@svitlo/engine/build';\n" +
+      'export const review = ' +
+      api +
+      '({ id: ' +
+      JSON.stringify(id) +
+      ', slug: "review", title: ' +
+      JSON.stringify(title) +
+      ' });\n';
     assert.equal(verifyOwnedCourseStub(source, { kind, id, slug }), true);
     if (kind === 'assessment')
       assert.equal(verifyPendingCourseParent(validSource, { ...allocation, stubSource: source }), true);
     assert.throws(() =>
       verifyOwnedCourseStub(source.replace(JSON.stringify(title), 'process.env.TITLE'), { kind, id, slug }),
     );
-    assert.throws(() =>
-      verifyOwnedCourseStub(source.replace(JSON.stringify(title), JSON.stringify(wrong)), { kind, id, slug }),
+    assert.throws(
+      () => verifyOwnedCourseStub(source.replace(JSON.stringify(title), JSON.stringify(wrong)), { kind, id, slug }),
       /marker/,
     );
   }
