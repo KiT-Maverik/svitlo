@@ -32,8 +32,7 @@ test('legacy two-field Course stubs remain valid for pinned child handoffs', () 
     'Not implemented',
   );
   assert.equal(
-    defineAssessmentStub({ id, slug: 'finalReview' }).build.data({ languages: ['en'], mode: 'draft' }).base.locale?
-      .title,
+    defineAssessmentStub({ id, slug: 'finalReview' }).build.data({ languages: ['en'], mode: 'draft' }).base.locale?.title,
     'Not implemented',
   );
 });
