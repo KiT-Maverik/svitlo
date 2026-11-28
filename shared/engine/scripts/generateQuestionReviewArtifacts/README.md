@@ -14,7 +14,7 @@ questions/
     <questionSlug>/          # optional nested ContentBlock modules (not a Question entrypoint)
 ```
 
-The type names are the canonical Engine questionTypes slugs. The adapter
+Current Question ContentBlock groups use direct child keys and an ordered `children`\narray. Quiz Sections likewise place ContentBlocks directly beside `children`\nat the Section root. Historic `items/order` structures are intentionally\nrejected rather than treated as alternate authoring formats.\n\nThe type names are the canonical Engine questionTypes slugs. The adapter
 validates both indexes against the physical files. It discovers all Question
 types and renders type-specific grading data, matching pairs, and source/target
 locale content including Quiz screens. Unsupported data fails rather than
