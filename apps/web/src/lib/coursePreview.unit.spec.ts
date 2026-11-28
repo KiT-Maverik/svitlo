@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  getCourseLanguageFallbackNotice,
-  getCourseLoadFailureMessages,
-  getCourseMessages,
-} from './courseMessages';
+import { getCourseLanguageFallbackNotice, getCourseLoadFailureMessages, getCourseMessages } from './courseMessages';
 import { toCoursePreview } from './coursePreview';
 import type { LocalizedCourse } from './courseResources';
 

@@ -13,7 +13,13 @@ function setup(fn) {
     fs.rmSync(root, { recursive: true, force: true });
   }
 }
-function createLesson(root, app = 'playground', id = 'd3048d21-8690-5255-b62c-984c69ac272c', slug = 'howLightMoves', legacy = false) {
+function createLesson(
+  root,
+  app = 'playground',
+  id = 'd3048d21-8690-5255-b62c-984c69ac272c',
+  slug = 'howLightMoves',
+  legacy = false,
+) {
   const dir = path.join(root, 'content', app, 'data', 'lessons', id.slice(-1), id);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, legacy ? `${slug}.data.ts` : 'index.ts'), 'export const lesson = {};\n');

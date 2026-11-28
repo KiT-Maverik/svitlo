@@ -95,7 +95,7 @@ function makeFixture(root) {
     'sections/safeSkyChoices/index.ts',
     "import { defineQuizSection } from '@svitlo/engine/build';\n" +
       "import { quizIntro } from './quizIntro';\n" +
-      "export const safeSkyChoices = defineQuizSection({\n" +
+      'export const safeSkyChoices = defineQuizSection({\n' +
       `id: '${uuid(90)}', slug: 'safeSkyChoices', type: 'quiz',\n` +
       `params: { selection: {mode: 'all', questionIds: [${names
         .slice(0, 3)
@@ -205,7 +205,10 @@ for (const [name, mutate, pattern] of [
     'invalid direct-keyed answer order',
     root => {
       const filename = sourceRoot(root) + '/questions/selectOneAnswer/identifyUnsafeOptics.ts';
-      fs.writeFileSync(filename, fs.readFileSync(filename, 'utf8').replace("children: ['correctChoice']", 'children: []'));
+      fs.writeFileSync(
+        filename,
+        fs.readFileSync(filename, 'utf8').replace("children: ['correctChoice']", 'children: []'),
+      );
     },
     /Invalid ordered Question collection/,
   ],

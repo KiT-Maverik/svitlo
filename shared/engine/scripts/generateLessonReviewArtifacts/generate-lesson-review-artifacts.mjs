@@ -99,7 +99,8 @@ export function generateLessonReviewArtifacts({
   if (lessons.length && !generatorAvailable) {
     manifest.failures.push({
       kind: 'lesson',
-      error: 'Missing required Lesson Markdown generator: shared/engine/scripts/generateLessonsMarkdown/generate-lessons-markdown.mjs',
+      error:
+        'Missing required Lesson Markdown generator: shared/engine/scripts/generateLessonsMarkdown/generate-lessons-markdown.mjs',
     });
     saveManifest();
     result.failures++;

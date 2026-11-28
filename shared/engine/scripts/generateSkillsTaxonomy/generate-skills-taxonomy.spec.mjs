@@ -225,4 +225,3 @@ test('duplicate UUID fails graph validation before generating a document', () =>
     write(directSkill, entity('Skill', 't', 'Direct Skill'));
   }
 });
-

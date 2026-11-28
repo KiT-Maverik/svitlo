@@ -130,4 +130,3 @@ test('invalid public exports and unsafe Publish CLI fail closed', t => {
   });
   assert.throws(() => resolveSelectedTextbook('unsafe', [packages]), /Scene styles without a Scene registry/);
 });
-

@@ -27,7 +27,9 @@ test('Skill Analytics resolves the selected package published base and locale', 
   expect(requested).toEqual([]);
 });
 
-test('Skill CTA follows the selected fixture UUID to the actual preview route without inventing Lessons', async ({ page }) => {
+test('Skill CTA follows the selected fixture UUID to the actual preview route without inventing Lessons', async ({
+  page,
+}) => {
   await page.goto('/skillAnalytics?lang=uk');
   const skill = page.getByTestId('skill-node-fixtureSkill');
   await skill.getByRole('button', { name: /Інформація про скіл/ }).click();

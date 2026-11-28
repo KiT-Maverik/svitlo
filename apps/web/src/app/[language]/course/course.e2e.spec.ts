@@ -179,7 +179,9 @@ test('Direct Course URLs reject malformed or absent IDs and unsupported interfac
     expect((await request.get(route)).status()).toBe(404);
 });
 
-test('Polish Course UI stays localized while the published learning content falls back to Ukrainian', async ({ page }) => {
+test('Polish Course UI stays localized while the published learning content falls back to Ukrainian', async ({
+  page,
+}) => {
   await page.goto('/pl/course/' + courseId);
   await expect(page).toHaveURL('/pl/course/' + courseId);
   await expect(page.locator('html')).toHaveAttribute('lang', 'pl-PL');
@@ -193,10 +195,7 @@ test('Polish Course UI stays localized while the published learning content fall
   await expect(page.getByRole('heading', { name: 'Контрольний курс', level: 1 })).toBeVisible();
   await expect(page.getByText('Języki kursu')).toBeVisible();
   const lesson = page.getByRole('link', { name: /Контрольний урок/ });
-  await expect(lesson).toHaveAttribute(
-    'href',
-    '/pl/course/' + courseId + '/lesson/uk/' + courseLessonPlacement,
-  );
+  await expect(lesson).toHaveAttribute('href', '/pl/course/' + courseId + '/lesson/uk/' + courseLessonPlacement);
   await lesson.click();
   await expect(page).toHaveURL('/pl/course/' + courseId + '/lesson/uk/' + courseLessonPlacement);
   await expect(page.getByRole('heading', { name: 'Контрольний урок', level: 1 })).toBeVisible();
