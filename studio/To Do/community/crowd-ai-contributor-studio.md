@@ -34,6 +34,19 @@ The site can show contextual actions rather than expecting volunteers to write p
 
 Svitlo should compile task-specific prompts from the actual Studio Persona/Skill, owning entity source and immutable baseline. An independent review must use a **different agent/context** and the proper role; it cannot be falsely claimed by running the originating generation context again. Methodology, Experience, Assessment and human QA remain distinct responsibilities.
 
+### Simpler integration-free MVP: Copy → external AI → Paste
+
+**Preferred first experiment:** no Svitlo-owned model call, external AI-provider account linking, MCP, SIWC or personal-plan token sharing is necessary.
+
+1. Svitlo extracts a versioned, strict, bounded translation JSON (ideally stable field keys and text only) from a reviewed Lesson and composes a complete user-readable prompt containing source language, target language, glossary and immutable structural constraints.
+2. The participant copies this prompt and JSON, pastes it into **their own chosen AI chat** (ChatGPT, Claude, Gemini or any sufficiently capable provider) and explicitly performs the work there according to that provider's available plan and rules.
+3. The participant pastes the **returned JSON** into Svitlo; the frontend parses/validates and previews, while the backend independently validates exact keys, source SHA, placeholders and locale scope.
+4. Structured semantic/quality review, editorial acceptance and safe Git materialization remain unchanged. The backend does not trust the client's model name, claimed reasoning effort or free-form payload.
+
+This works in principle for users of **free AI tiers** when their chosen provider grants enough capacity for the task, and avoids purchasing inference for the **generation** itself; it does not make verification/editorial/reward/infrastructure costs zero. One full Lesson task is the default. Support deterministic “repair missing keys” re-submission and selective segmentation **only where real output-size/quality measurements require it**, not an assumed thousand-field hard limit. A 1,000-field object can still exceed a particular model's _output-token_ budget.
+
+No integration is not a free pass on provider terms: disclose that the participant is sending educational content to an external service and never include private learner data or secrets in the copied prompt. **Do not claim the website can use the participant's ChatGPT subscription directly.**
+
 ## 3. Provider integration options and commercial constraints
 
 Two technically different product experiences must not be conflated:
@@ -243,9 +256,9 @@ Track: accepted unique outputs per entity x locale x stage; useful coverage delt
 
 ## 11. MVP and possible milestones
 
-**Phase 0 — viability and policy:** verify provider availability for a remote site, legality of incentivized contributions, licensing, age/child privacy, GitHub permissions and existing PR/CI/ruleset workflows; decide whether to use a standalone intake repo or controlled service. If provider approval is uncertain, pilot with ChatGPT-hosted tools or approved Svitlo-funded API without claiming user-plan sharing.
+**Phase 0 — viability and policy:** for the **Copy/Paste MVP**, confirm external-data disclosure, permissible provider use, licensing, age/child privacy, GitHub permissions and actual PR/CI/rulesets without relying on remotely hosted plan-usage access. If direct plan-based integrations are later desired, separately verify model/plan eligibility and provider authorization.
 
-**Phase 1 — read-only translation pilot:** one approved completed Lesson and a target locale; canonical field extractor, deterministic contract, source/target preview, contributor consent, staged submission, backend validation, zero repository write from contributor and no premium rewards.
+**Phase 1 — read-only translation pilot:** one approved completed Lesson and a target locale; **Copy prompt/JSON → external AI → Paste translated JSON**, canonical field extractor, deterministic contract, source/target preview, contributor consent, staged submission, backend validation, zero repository write from contributor and no premium rewards.
 
 **Phase 2 — Crowd Gate and editorial review:** signed/verified provenance, exact HEAD checks, structured advisory AI judge, warning/blocked triage, distinct reviewer and audit evidence. Red-team with malicious Markdown, fake identities, prompt injection, wrong units/negation, long strings, RTL and expired source SHAs.
 
@@ -288,6 +301,8 @@ Track: accepted unique outputs per entity x locale x stage; useful coverage delt
 - [Translation Workflow](../../skills/translation-workflow/README.md)
 - [GitHub/CI policy](../../rules/ci-workflow.md)
 - [Referral Rewards & Subscription Credits](../growth/referrals-and-subscriptions.md)
+- [Contribution Economy — Earned Access & Scholarships](./contribution-economy-and-scholarships.md)
+- [Optional Handwriting Dataset Collection](../assessment/handwriting-dataset-opt-in.md)
 - [Regional Pricing & Grants](../growth/regional-pricing-and-grants.md)
 - [Non-Toxic Reputation](./fair-reputation.md)
 - [Scientific Editorial Verification](../growth/scientific-editorial-verification.md)
