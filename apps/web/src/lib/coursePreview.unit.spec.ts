@@ -76,6 +76,7 @@ it('localizes an accessible Course fallback explanation with both language names
   expect(getCourseLanguageFallbackNotice('en', 'pl', 'uk')).toContain('Ukrainian');
   const polishNotice = getCourseLanguageFallbackNotice('pl', 'pl', 'uk');
   expect(polishNotice).toContain('Wyświetlamy dostępną wersję');
+  expect(polishNotice).toContain('polski');
   expect(polishNotice).toContain('ukraiń');
   expect(polishNotice).not.toContain('Showing the available');
 });
