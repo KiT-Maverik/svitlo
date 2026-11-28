@@ -17,7 +17,10 @@ const uniqueStep = workflow
 
 test('Engine unit discovery owns compiled and native Engine-local specs', () => {
   assert.match(engine.scripts.test, /node --test '\.test-build\/\*\*\/\*\.spec\.js' '\*\*\/\*\.spec\.mjs'/);
-  assert.equal(matchesGlob('.test-build/generators/materializers/lesson/new/nested.spec.js', '.test-build/**/*.spec.js'), true);
+  assert.equal(
+    matchesGlob('.test-build/generators/materializers/lesson/new/nested.spec.js', '.test-build/**/*.spec.js'),
+    true,
+  );
   assert.equal(matchesGlob('scripts/generateLessonProps/new/nested.spec.mjs', '**/*.spec.mjs'), true);
 });
 
@@ -25,11 +28,17 @@ test('standalone generator globs discover nested generator and tooling specs', (
   assert.ok(fullStep, 'missing complete standalone suite');
   assert.match(fullStep, /!inputs\.only_unit_unique_generator_tests/);
   for (const [pattern, file] of [
-    ['shared/engine/.test-build/generators/**/*.spec.js', 'shared/engine/.test-build/generators/materializers/lesson/new.spec.js'],
+    [
+      'shared/engine/.test-build/generators/**/*.spec.js',
+      'shared/engine/.test-build/generators/materializers/lesson/new.spec.js',
+    ],
     ['shared/engine/.test-build/assemblers/**/*.spec.js', 'shared/engine/.test-build/assemblers/courseToc/new.spec.js'],
     ['shared/engine/generators/**/*.spec.mjs', 'shared/engine/generators/materializers/course/new.spec.mjs'],
     ['shared/engine/scripts/**/*.spec.mjs', 'shared/engine/scripts/generateLessonProps/nested/new.spec.mjs'],
-    ['scripts/generateTranslationReviewArtifacts/**/*.spec.mjs', 'scripts/generateTranslationReviewArtifacts/new.spec.mjs'],
+    [
+      'scripts/generateTranslationReviewArtifacts/**/*.spec.mjs',
+      'scripts/generateTranslationReviewArtifacts/new.spec.mjs',
+    ],
     ['scripts/textbook-tooling/buildTextbook/**/*.spec.mjs', 'scripts/textbook-tooling/buildTextbook/new.spec.mjs'],
   ]) {
     assert.equal(fullStep.includes("'" + pattern + "'"), true, 'missing full selector: ' + pattern);
