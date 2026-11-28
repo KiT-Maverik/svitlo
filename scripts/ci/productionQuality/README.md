@@ -31,47 +31,17 @@ aggregate: any failed, cancelled, missing or skipped dependency must fail it.
   runs without accidentally canceling the other path or its required gate.
   This separation has a focused `production-quality.spec.mjs` regression
   test; actual simultaneous Ready main event behavior remains to be verified.
-  The Production-only targeted generator step now compares actual compiled
-  test-file paths selected by the two independent routes. Standalone Ready and
-  manual Engine generator runs retain the **entire original selection**. Only
-  the protected Production Quality caller passes
-  `only_unit_unique_generator_tests: true`: the targeted generator step
-  skips concrete files already selected by the required exhaustive root
-  Engine `npm test` job. It expands all 34 currently active generator selectors
-  and the current Engine npm test selectors, rejecting missing compiled
-  files, unrecognized root command shapes and empty generator-only scopes.
-  If the root command stops selecting a file, that file automatically
-  returns to the generator selection. All separate publisher, materializer,
-  formatting, bank/Lesson security and trusted command steps are unchanged.
-  The strict `Production Quality / verify` depends on both the unit and
-  generators jobs. The new npm-free fixture tests cover selection and
-  failure conditions. Owner-authorized [Production Quality #46067229201](https://github.com/KiT-Maverik/svitlo/actions/runs/46067229201)
-  passed all 16 jobs at exact source HEAD `6462049bb783cc96bc8647aec6260244535ff9b6`:
-  the Production-only targeted generator step executed 11 of 54 concrete test
-  files, while 43 were selected by the separate required root Engine npm test.
-  This confirmed compiled-file routing under manual `workflow_dispatch`.
-  Subsequent same-runner [Production Quality #46070793047](https://github.com/KiT-Maverik/svitlo/actions/runs/46070793047)
-  at experiment SHA `de4eb900b7d16bd2f1032b3c6257b347ab930760` completed all 16 jobs and
-  passed an A/B/B/A comparison of the **full 54-file test step** (48.936s and
-  49.095s) against **11 generator-only files** (7.692s and 7.768s): mean
-  **49.016s vs 7.730s**, or **41.286s (84.2%)** less _selected step time_.
-  This is not a matched reduction in entire workflow wall time or billed minutes.
-
-  Further [Production Quality #46076287045](https://github.com/KiT-Maverik/svitlo/actions/runs/46076287045)
-  at experiment SHA `9018cb58b07882d5edebe23aa6bbe20b9942e220` passed all 16 jobs and
-  compared **the same 43 overlapping compiled test files** using canonical
-  `node --test` plus a read-only event reporter from the repository root and
-  `shared/engine` working directories: **290 identical passing case events**
-  in each, with no skipped, todo or failing cases and no case identity/status
-  differences (normalized file, name, nesting, line, column and status).
-  Earlier exploratory diagnostic attempts did not establish parity and are
-  not passing evidence. Temporary A/B and case-parity steps were fully removed
-  after measurement: the final generator workflow blob is unchanged from its
-  pre-experiment value `0d4340341a8d483af8e6161b138fe1c45a35d5cb`.
-  This validates case selection under both CLI working directories, **not**
-  every npm lifecycle environment setting, the independent runners' hidden
-  state, or the actual Ready `develop → main` concurrency/cancellation event.
-  No compiled output is shared between runners.
+  The Production-only generator step now uses **directory-scoped globs** to run
+  only repository-owned review/scene/textbook-tooling regressions. The required
+  root Engine npm test selects compiled Engine specs and Engine-local MJS specs.
+  Standalone Ready/manual generator jobs additionally run generator/assembler
+  and Engine-script globs. There is no list of individual test files, shell
+  command parser or cross-runner compiled-output exchange. The required
+  `Production Quality / verify` gate continues to depend on **both** jobs.
+  The previous source-SHA-pinned 54/43/11 selection experiment and its
+  49.016s vs 7.730s step measurements are historical baseline evidence,
+  **not** a measurement of this new route; verify parity and runtime on
+  current-HEAD CI before claiming it preserves the recorded speedup.
 
 - `components` selects Playground and Web only. The root `npm test` already
   covers UI Kit and Math component suites. The existing workspace planner builds

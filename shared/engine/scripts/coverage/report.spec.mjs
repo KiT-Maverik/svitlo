@@ -5,25 +5,15 @@ import path from 'node:path';
 import { describe, it } from 'node:test';
 import yaml from 'yaml';
 import { buildGapReport, collectCoverageTargets, isEngineCoverageTarget, parseLcov } from './report.mjs';
-import { engineTestPatterns } from './engineTestPatterns.mjs';
 
-describe('Engine coverage invocation parsing', () => {
-  it('ignores commands chained after the Node test path list', () => {
-    assert.deepEqual(
-      engineTestPatterns(
-        'tsc -p tsconfig.test.json && node --test .test-build/lessons/*.spec.js scripts/coverage/report.spec.mjs && node ../../scripts/checkEngineRuntimeGraph/check-engine-runtime-graph.mjs',
-      ),
-      ['.test-build/lessons/*.spec.js', 'scripts/coverage/report.spec.mjs'],
+describe('Engine standard test discovery contract', () => {
+  it('uses recursive compiled and authored test globs without parsing script syntax', () => {
+    const engineRoot = path.resolve(import.meta.dirname, '../..');
+    const manifest = JSON.parse(fs.readFileSync(path.join(engineRoot, 'package.json'), 'utf8'));
+    assert.ok(
+      manifest.scripts.test.includes("node --test '.test-build/**/*.spec.js' '**/*.spec.mjs'"),
+      'Engine npm test must select compiled and authored specs recursively',
     );
-    assert.deepEqual(
-      engineTestPatterns('tsc -p tsconfig.test.json && node --test first.spec.js && node check.mjs && node --test second.spec.js third.spec.js'),
-      ['first.spec.js', 'second.spec.js', 'third.spec.js'],
-    );
-    assert.deepEqual(
-      engineTestPatterns("tsc -p tsconfig.test.json && node --test '.test-build/**/*.spec.js' '**/*.spec.mjs'"),
-      ['.test-build/**/*.spec.js', '**/*.spec.mjs'],
-    );
-    assert.throws(() => engineTestPatterns('tsc -p tsconfig.test.json'), /Unsupported Engine test command/);
   });
 });
 
@@ -31,7 +21,8 @@ describe('Engine standard runner discovery', () => {
   it('executes both Assessment and Skill-target regressions (not only TypeScript compilation)', () => {
     const engineRoot = path.resolve(import.meta.dirname, '../..');
     const manifest = JSON.parse(fs.readFileSync(path.join(engineRoot, 'package.json'), 'utf8'));
-    const selected = engineTestPatterns(manifest.scripts.test);
+    const selected = ['.test-build/**/*.spec.js', '**/*.spec.mjs'];
+    assert.ok(manifest.scripts.test.includes("node --test '.test-build/**/*.spec.js' '**/*.spec.mjs'"));
     const compiled = selected.flatMap(pattern => fs.globSync(pattern, { cwd: engineRoot }));
     const authored = [
       ...fs.globSync('**/*.spec.ts', { cwd: engineRoot }),

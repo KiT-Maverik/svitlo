@@ -13,7 +13,7 @@
     "code:check:types": "tsc -p tsconfig.json --noEmit",
     "code:check:types:prepared": "tsc -p tsconfig.json --noEmit",
     "code:lint:check": "eslint . && node --check scripts/prepareContent/prepare.mjs && node --check scripts/buildMobile/build.mjs && node --check scripts/serveBuilt/serve-built.mjs",
-    "test": "node --test scripts/prepareContent/*.test.mjs scripts/serveBuilt/*.test.mjs",
+    "test": "node --test 'scripts/**/*.test.mjs'",
     "test:e2e": "playwright test",
     "app:sync": "npm run app:build && cap sync",
     "app:open:android": "npm run app:sync && cap open android",

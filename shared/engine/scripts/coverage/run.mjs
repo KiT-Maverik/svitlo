@@ -10,7 +10,6 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { buildGapReport, collectCoverageTargets } from './report.mjs';
-import { engineTestPatterns } from './engineTestPatterns.mjs';
 
 const engineRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const output = path.join(engineRoot, '.coverage-engine');
@@ -28,19 +27,16 @@ function run(executable, args) {
 }
 
 function testPaths() {
-  const packageJson = JSON.parse(fs.readFileSync(path.join(engineRoot, 'package.json'), 'utf8'));
-  const patterns = engineTestPatterns(packageJson.scripts?.test);
+  // Match the Engine's authoritative Node test discovery rules without parsing
+  // package.json commands. Keep these two globs aligned with Engine's test script.
+  const patterns = [
+    '.test-build/**/*.spec.js',
+    '**/*.spec.mjs',
+    '../../scripts/checkEngineRuntimeGraph/check-engine-runtime-graph.spec.mjs',
+  ];
   const files = new Set();
   for (const pattern of patterns) {
-    const engineTest = /^(?:\.test-build\/[a-zA-Z0-9_.*\/-]+\.spec\.js|\*\*\/\*\.spec\.mjs)$/.test(pattern);
-    const runtimeGraphTest = pattern === '../../scripts/checkEngineRuntimeGraph/check-engine-runtime-graph.spec.mjs';
-    if (!engineTest && !runtimeGraphTest) {
-      throw new Error('Unexpected Engine test glob: ' + pattern);
-    }
-    const matches = globSync(pattern, { cwd: engineRoot }).sort();
-    // The standard Node test runner tolerates unmatched globs in transitional folders.
-    if (!matches.length) continue;
-    for (const file of matches) files.add(file);
+    for (const file of globSync(pattern, { cwd: engineRoot })) files.add(file);
   }
   if (!files.size) throw new Error('No Engine tests selected');
   return [...files].sort();
