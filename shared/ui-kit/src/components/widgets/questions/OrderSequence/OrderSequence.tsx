@@ -1,9 +1,8 @@
 'use client';
 
-import type { Question_OrderSequence_Data } from '@svitlo/engine/runtime';
-
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { QuestionViewProps } from '../../../../questionPresentation';
 import type { SceneRegistry } from '../../ContentBlockRenderer';
 import { shuffleItems, type QuestionItem } from '../response/QuestionContent';
 import { QuestionFrame, useQuestionAttempt } from '../response/QuestionFrame';
@@ -14,7 +13,7 @@ export function OrderSequence({
   sceneRegistry,
   messages,
 }: {
-  response: Question_OrderSequence_Data;
+  response: Extract<QuestionViewProps, { type: 'orderSequence' }>;
   sceneRegistry?: SceneRegistry;
   messages: UiKitMessages;
 }) {

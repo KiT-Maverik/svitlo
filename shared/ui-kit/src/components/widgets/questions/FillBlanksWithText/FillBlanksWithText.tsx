@@ -2,10 +2,9 @@
 
 import { Stack, TextField } from '@mui/material';
 
-import type { Question_FillBlanksWithText_Data } from '@svitlo/engine/runtime';
-
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { QuestionViewProps } from '../../../../questionPresentation';
 import type { SceneRegistry } from '../../ContentBlockRenderer';
 import { normalizedAnswer } from '../response/QuestionContent';
 import { QuestionFrame, useQuestionAttempt } from '../response/QuestionFrame';
@@ -15,7 +14,7 @@ export function FillBlanksWithText({
   sceneRegistry,
   messages,
 }: {
-  response: Question_FillBlanksWithText_Data;
+  response: Extract<QuestionViewProps, { type: 'fillBlanksWithText' }>;
   sceneRegistry?: SceneRegistry;
   messages: UiKitMessages;
 }) {
