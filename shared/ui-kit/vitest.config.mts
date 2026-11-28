@@ -10,12 +10,12 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: [
-      'src/**/*.unit.spec.ts',
-      'src/**/*.unit.spec.tsx',
-      'src/utils/assessmentMethods.spec.ts',
-      'scripts/generateLocales/generateLocales.spec.ts',
-      'data/definitions/assessmentMethods/assessmentMethodTaxonomy.spec.ts',
-      'data/definitions/educationStandards/catalog.spec.ts',
+      'src/**/*.spec.ts',
+      'src/**/*.spec.tsx',
+      'scripts/**/*.spec.ts',
+      'scripts/**/*.spec.tsx',
+      'data/**/*.spec.ts',
+      'data/**/*.spec.tsx',
     ],
     exclude: [...configDefaults.exclude],
     setupFiles: ['./src/testing/setup.ts'],
