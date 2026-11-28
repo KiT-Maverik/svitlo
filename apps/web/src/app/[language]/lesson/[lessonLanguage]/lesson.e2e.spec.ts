@@ -34,7 +34,8 @@ test('localized published JSON selects the corresponding Scene props', async ({ 
   expect(base.children).toEqual(['fixtureIntro', 'fixturePractice', 'fixtureQuiz']);
   expect(base.children.map((key: string) => base[key].type)).toEqual(['content', 'practice', 'quiz']);
   expect(json.locale.title).toBe('Controlled Lesson');
-  expect(json.fixtureIntro.locale.title).toBe('Explore');
+  expect(base.fixtureIntro.locale.title).toBe('Explore');
+  expect(json).not.toHaveProperty('fixtureIntro');
   await page.goto('/uk/lesson/en/' + id);
   await expect(page.locator('html')).toHaveAttribute('lang', 'uk-UA');
   await expect(page.locator('#learning-content [lang="en-US"]').first()).toBeVisible();
