@@ -52,6 +52,57 @@ test('manual status, child PR, next action and evidence stay attached to the exa
   assert.match(result, /1\.1 \| new \| .* \| Stage 2 \| #900 \| Review \| SHA abc/);
   assert.match(result, /1\.2 \| reused \| .* \| verified-reference \| —/);
 });
+test('Course handoff table tracks pending overridden Lesson independently of canonical reuse', () => {
+  const overridden = {
+    ...lesson,
+    placementPath: lesson.placementPath + 'Override',
+    sourcePath: 'content/book/data/lessons/3/' + id + '/index.ts',
+    orderPath: [0, 2],
+    kind: 'overridden',
+    status: 'pending-lesson-override',
+  };
+  const result = reconcileCourseHandoffTables('Owner', {
+    ...inventory,
+    lessons: [...inventory.lessons, overridden],
+  });
+  assert.match(result, /pending-lesson-override \| — \| Implement and verify Course-local Lesson override/);
+  assert.equal(
+    reconcileCourseHandoffTables(result, {
+      ...inventory,
+      lessons: [...inventory.lessons, overridden],
+    }),
+    result,
+  );
+});
+
+test('rematerialization updates previous generated verified status but preserves owner changes', () => {
+  const changed = {
+    ...lesson,
+    kind: 'overridden',
+    sourcePath: 'content/book/data/lessons/3/' + id + '/index.ts',
+    status: 'verified-reference',
+  };
+  const previouslyMaterialized = { ...inventory, lessons: [changed, ...inventory.lessons.slice(1)] };
+  const old = reconcileCourseHandoffTables('Owner', previouslyMaterialized);
+  const pending = { ...changed, status: 'pending-lesson-override' };
+  const next = reconcileCourseHandoffTables(old, {
+    ...inventory,
+    lessons: [pending, ...inventory.lessons.slice(1)],
+  });
+  assert.match(next, /pending-lesson-override \| — \| Implement and verify Course-local Lesson override/);
+  assert.doesNotMatch(next, /1\.1 \| overridden \| .* \| verified-reference/);
+
+  const ownerStatus = old.replace(
+    'verified-reference | — | Verify downstream publication gates | —',
+    'Human review | #123 | Verify media manually | SHA verified',
+  );
+  const retained = reconcileCourseHandoffTables(ownerStatus, {
+    ...inventory,
+    lessons: [pending, ...inventory.lessons.slice(1)],
+  });
+  assert.match(retained, /Human review \| #123 \| Verify media manually \| SHA verified/);
+});
+
 test('rejects damaged blocks, duplicate placements, unsafe paths and dropped handoffs', () => {
   const first = reconcileCourseHandoffTables('Owner', inventory);
   assert.throws(() =>

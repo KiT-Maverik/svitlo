@@ -302,7 +302,15 @@ function fakeLesson() {
   return {
     id: reusedLessonId,
     type: 'lesson',
-    config: { base: { id: reusedLessonId, type: 'lesson', skills: [skill], params: { languages: ['uk'] } } },
+    config: {
+      base: {
+        id: reusedLessonId,
+        type: 'lesson',
+        skills: [skill],
+        params: { languages: ['uk'] },
+        locale: { title: { uk: 'Самостійний урок' } },
+      },
+    },
     build: {
       data: () => ({ base: {}, locale: undefined }),
       overrides: (raw, selection) => {
@@ -370,7 +378,12 @@ test('existing Lesson preserves source-authored plain Config patch and placement
   );
   assert.match(wrapper.content, /"allowSkipping": false/);
   const main = result.files.find(file => file.path === root + '/index.ts');
-  assert.match(main.content, /import \{ directLesson \} from "\.\/directLesson"/);
+  assert.match(main.content, /import \{ directLesson \} from "\.\/directLesson\/stub"/);
+  assert.doesNotMatch(main.content, /import \{ directLesson \} from "\.\/directLesson"/);
+  const preview = result.files.find(file => file.path === root + '/directLesson/stub.ts');
+  assert.ok(preview?.content.includes('title: "🟠 Самостійний урок"'));
+  assert.match(preview.content, /defineLessonStub/);
+  assert.match(preview.content, /Course-owned Lesson placement override/);
   assert.match(main.content, /directLesson/);
   assert.doesNotMatch(main.content, /placeLesson\(/);
   assert.doesNotMatch(main.content, /authoredCourseOverrides/);
@@ -382,8 +395,25 @@ test('existing Lesson preserves source-authored plain Config patch and placement
     result.inventory.lessons.find(row => row.slug === 'directLesson').overrideSourcePath,
     root + '/directLesson/index.ts',
   );
+  const placement = result.inventory.lessons.find(row => row.slug === 'directLesson');
+  assert.equal(placement.status, 'pending-lesson-override');
+  assert.equal(placement.stubSourcePath, root + '/directLesson/stub.ts');
+  assert.equal(placement.sourcePath, 'content/playground/data/lessons/1/' + reusedLessonId + '/index.ts');
   assert.equal(result.placements.find(p => p.slug === 'directLesson').lessonId, reusedLessonId);
 });
+test('Course-overridden Lesson preview title follows the authored placement title patch', () => {
+  const input = patchedSource();
+  input.config.directLesson.production.sourcePatch.locale = { title: { uk: 'Змінена назва уроку' } };
+  const result = materializeCourseStage5(input, reuseOptions());
+  const stub = result.files.find(file => file.path === root + '/directLesson/stub.ts');
+  assert.ok(stub?.content.includes('title: "🟠 Змінена назва уроку"'));
+  const placement = result.inventory.lessons.find(row => row.slug === 'directLesson');
+  assert.equal(placement.status, 'pending-lesson-override');
+  assert.equal(placement.stubSourcePath, root + '/directLesson/stub.ts');
+  assert.equal(placement.overrideSourcePath, root + '/directLesson/index.ts');
+  assert.ok(result.files.some(file => file.path === placement.overrideSourcePath));
+});
+
 test('reused Lesson UUID may occupy two direct Course placements with independent patches', () => {
   const input = patchedSource();
   const original = input.config.directLesson;
@@ -408,13 +438,17 @@ test('reused Lesson UUID may occupy two direct Course placements with independen
     [root + '/index.ts', root + '/index.ts'],
   );
   assert.equal(references[0].sourcePath, references[1].sourcePath);
+  assert.equal(references[0].status, 'pending-lesson-override');
+  assert.equal(references[1].status, 'verified-reference');
+  assert.equal(references[1].stubSourcePath, undefined);
+  assert.match(result.files.find(f => f.path === root + '/index.ts').content, /"secondLesson": actualLesson/);
   assert.equal(
     result.files.some(file => file.path === root + '/secondLesson/index.ts'),
     false,
   );
   const index = result.files.find(file => file.path === root + '/index.ts').content;
   assert.match(index, /directLesson/);
-  assert.match(index, /import \{ directLesson \} from "\.\/directLesson"/);
+  assert.match(index, /import \{ directLesson \} from "\.\/directLesson\/stub"/);
   assert.match(index, /"secondLesson": actualLesson/);
   assert.match(index, /children: \["moduleOne","directLesson","secondLesson"\]/);
   assert.deepEqual(result.files, materializeCourseStage5(input, reuseOptions()).files);
@@ -613,7 +647,7 @@ const assessmentSlot = (...dependencies) => ({
   production: { purpose: 'Check understanding after upstream Lessons', lessonDependencies: dependencies },
 });
 
-test('reviewed Course preview with four Episodes, three Assessments and two new Lessons has nine owned stubs', () => {
+test('reviewed Course preview with four Episodes, three Assessments, two new and one overridden Lesson has ten owned stubs', () => {
   const input = patchedSource();
   const top = input.config;
   const module = top.moduleOne.config;
@@ -648,10 +682,10 @@ test('reviewed Course preview with four Episodes, three Assessments and two new 
   const rows = [...plan.inventory.episodes, ...plan.inventory.assessments, ...plan.inventory.lessons].filter(row =>
     row.status.startsWith('pending'),
   );
-  assert.equal(rows.length, 9);
+  assert.equal(rows.length, 10);
   const stubFiles = plan.files.filter(file => file.path.endsWith('/stub.ts'));
-  assert.equal(stubFiles.length, 9);
-  assert.equal(new Set(stubFiles.map(file => file.path)).size, 9);
+  assert.equal(stubFiles.length, 10);
+  assert.equal(new Set(stubFiles.map(file => file.path)).size, 10);
   const apis = { lesson: 'defineLessonStub', episode: 'defineEpisodeStub', assessment: 'defineAssessmentStub' };
   for (const row of rows) {
     const stub = stubFiles.find(file => file.path === row.stubSourcePath);
@@ -671,7 +705,7 @@ test('reviewed Course preview with four Episodes, three Assessments and two new 
     assert.match(lines[imported - 1], /Coding Agent replaces this import/);
     assert.match(lines[imported - 1], /TypeScript\/preview checks/);
     assert.doesNotMatch(parent.content, new RegExp(apis[row.type] + '\\('));
-    assert.ok(row.sourcePath.endsWith('/draft.ts'));
+    assert.ok(row.sourcePath.endsWith(row.kind === 'overridden' ? '/index.ts' : '/draft.ts'));
     assert.notEqual(row.sourcePath, row.stubSourcePath);
   }
   assert.deepEqual(plan.files, materializeCourseStage5(input, reuseOptions()).files);
@@ -1042,7 +1076,7 @@ test('Course direct Section references bind only verified Sections and retain re
   const index = plan.files.find(file => file.path === root + '/index.ts').content;
   const wrapper = plan.files.find(file => file.path === root + '/reused/index.ts').content;
   const section = plan.files.find(file => file.path === root + '/reused/sections/practice/index.ts').content;
-  assert.match(index, /import \{ reused \} from "\.\/reused"/);
+  assert.match(index, /import \{ reused \} from "\.\/reused\/stub"/);
   assert.match(wrapper, /import \{ practice \} from "\.\/sections\/practice"/);
   assert.match(section, /import \{ practice \} from "#lessonsData\/1\//);
   assert.match(wrapper, /,\s*(?:practice|"practice"\s*:\s*practice)\}\s+satisfies CourseLessonBoundPatch/);
