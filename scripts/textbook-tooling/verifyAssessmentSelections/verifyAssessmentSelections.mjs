@@ -35,8 +35,10 @@ function orderedChildren(node, label) {
 
 function lessonSections(lesson, label) {
   const sections = orderedChildren(lesson, label);
-  if (sections.some(section => !uuid.test(section.id ?? '') || pendingId(section.id)))
-    throw new Error('Unresolved or invalid generated assessment Section UUID in ' + label);
+  if (sections.some(section => pendingId(section.id)))
+    throw new Error('Unresolved generated assessment Section UUID in ' + label);
+  if (sections.some(section => !uuid.test(section.id ?? '')))
+    throw new Error('Invalid generated assessment Section UUID in ' + label);
   return sections;
 }
 
