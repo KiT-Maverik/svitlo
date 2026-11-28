@@ -32,6 +32,8 @@ const manifest = {
       {
         type: 'episode',
         id,
+        slug: 'episode',
+        displayTitle: 'Opening Mission',
         kind: 'new',
         status: 'pending-episode-scenario',
         placementPath: root + '/episode',
