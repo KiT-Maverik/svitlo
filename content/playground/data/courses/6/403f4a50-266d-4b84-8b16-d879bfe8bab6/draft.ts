@@ -38,7 +38,7 @@ export default {
         matching: {
           methodologySourcePath:
             'content/playground/data/lessons/c/d3048d21-8690-5255-b62c-984c69ac272c/methodology.md',
-          sourceSha: '807ed987c60f15d2783cbeae8c3bb34ae1c70df7',
+          sourceSha: '8e232ec4ae25de8c544359a50580029851674c99',
           matchingRationale:
             'Reuse the real light-propagation fixture with theory, practice and its existing Quiz. The source includes ray models, speed comparisons and an opaque-object-shadow Question. Technical E2E reuse is explicitly authorized by the owner; educational quality and age-fit certification are outside this fixture test. The canonical retrospective methodology.md integrated via PR #809 documents the unchanged Lesson, Skill, Sections, assessment ownership and locale scope. Trusted materialization remains subject to the actual technical and source verification gates.',
           languageEvidence:
@@ -493,7 +493,7 @@ export default {
             matching: {
               methodologySourcePath:
                 'content/playground/data/lessons/c/d3048d21-8690-5255-b62c-984c69ac272c/methodology.md',
-              sourceSha: '807ed987c60f15d2783cbeae8c3bb34ae1c70df7',
+              sourceSha: '8e232ec4ae25de8c544359a50580029851674c99',
               matchingRationale:
                 'Revisit the same light Skill through the existing theory, practice and Quiz while requiring the ordered experience rather than skipping. The source includes ray models, speed comparisons and an opaque-object-shadow Question. Technical E2E reuse is explicitly authorized by the owner; educational quality and age-fit certification are outside this fixture test. The canonical retrospective methodology.md integrated via PR #809 documents the unchanged Lesson, Skill, Sections, assessment ownership and locale scope. Trusted materialization remains subject to the actual technical and source verification gates.',
               languageEvidence:
