@@ -615,10 +615,7 @@ test('trusted publisher accepts all pending stub kinds in a direct Course Chapte
     row => row.stubSourcePath,
   );
   assert.equal(rows.length, 4);
-  assert.equal(
-    rows.filter(row => row.placementSourcePath.endsWith('/directChapter/index.ts')).length,
-    3,
-  );
+  assert.equal(rows.filter(row => row.placementSourcePath.endsWith('/directChapter/index.ts')).length, 3);
   const overriddenRow = rows.find(row => row.kind === 'overridden');
   assert.equal(overriddenRow?.status, 'pending-lesson-override');
   assert.equal(overriddenRow?.stubSourcePath, overriddenRow?.placementPath + '/stub.ts');
