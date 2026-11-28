@@ -87,7 +87,7 @@ function locate(body, kind, repository) {
         if (!link && /^\[/.test(match[1])) throw Error('Malformed Course child PR link');
         const identity = key(match[2], match[3]);
         if (prior.has(identity)) throw Error('Duplicate managed Course placement');
-        prior.set(identity, prUrl(link?.[1], repository));
+        prior.set(identity, prUrl(link?.[2], repository));
       }
     }
     found.push({ a, b: b + end.length, prior, version });
@@ -195,8 +195,8 @@ function render(kind, rows, previous, lessons, lessonLinks) {
  */
 function pruneArchived(body) {
   const pattern =
-    /\n### (Lessons|Episodes|Assessments)\n+(?:\*\*[^\n]+\*\*\n+)?<!-- (archived-svitlo-course-[a-z0-9-]+:v1):begin -->[\s\S]*?<!-- \2:end -->\n?/g;
-  const cleaned = body.replace(pattern, '\n');
+    /\n### (Lessons|Episodes|Assessments)\n+(?:\*\*[^\n]+\*\*\n+)?<!-- (archived-svitlo-course-[a-z0-9-]+:v1):begin -->[\s\S]*?<!-- \2:end -->(?=\n|$)/g;
+  const cleaned = body.replace(pattern, '');
   if (cleaned.includes('<!-- archived-svitlo-course-'))
     throw Error('Malformed or unrecognized archived Course inventory block');
   return cleaned;
