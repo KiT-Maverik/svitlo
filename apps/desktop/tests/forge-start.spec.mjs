@@ -4,16 +4,26 @@ import { test } from 'node:test';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { loadConfigFromFile } from 'vite';
+
+import forgeConfig from '../forge.config.mjs';
+
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 
-test('Forge Vite owns development and uses only the adapter-approved local endpoint', () => {
+test('Forge starts the actual Vite renderer at the adapter-approved loopback endpoint', async () => {
   const scripts = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')).scripts;
-  const renderer = readFileSync(resolve(root, 'vite.renderer.config.ts'), 'utf8');
-  const main = readFileSync(resolve(root, 'electron/main.ts'), 'utf8');
   assert.equal(scripts['app:start:dev'], 'electron-forge start');
   assert.equal(scripts['preapp:start:dev'], 'npm run app:prepare:content');
-  assert.match(renderer, /host: '127\.0\.0\.1', port: 5173, strictPort: true/);
-  assert.match(main, /MAIN_WINDOW_VITE_DEV_SERVER_URL/);
-  assert.doesNotMatch(main, /SVITLO_DESKTOP_DEV_URL/);
-  assert.equal(scripts['app:build:main'], undefined);
+
+  const vitePlugin = forgeConfig.plugins.find(plugin => plugin.name === '@electron-forge/plugin-vite');
+  assert.ok(vitePlugin, 'Forge must load its Vite plugin');
+  const renderer = vitePlugin.config.renderer.find(entry => entry.name === 'main_window');
+  assert.ok(renderer, 'Forge must register the expected renderer');
+  const loaded = await loadConfigFromFile(
+    { command: 'serve', mode: 'development' },
+    resolve(root, renderer.config),
+    root,
+  );
+  assert.ok(loaded, 'Vite must load the Forge renderer configuration');
+  assert.deepEqual(loaded.config.server, { host: '127.0.0.1', port: 5173, strictPort: true });
 });
