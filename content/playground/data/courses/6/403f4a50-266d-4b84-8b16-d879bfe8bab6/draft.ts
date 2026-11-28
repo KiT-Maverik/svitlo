@@ -38,7 +38,7 @@ export default {
         matching: {
           methodologySourcePath:
             'content/playground/data/lessons/c/d3048d21-8690-5255-b62c-984c69ac272c/methodology.md',
-          sourceSha: 'a88123a28df5db5c2aa78fdd4af73071a688a901',
+          sourceSha: '807ed987c60f15d2783cbeae8c3bb34ae1c70df7',
           matchingRationale:
             'Reuse the real light-propagation fixture with theory, practice and its existing Quiz. The source includes ray models, speed comparisons and an opaque-object-shadow Question. Technical E2E reuse is explicitly authorized by the owner; educational quality and age-fit certification are outside this fixture test. The canonical retrospective methodology.md integrated via PR #809 documents the unchanged Lesson, Skill, Sections, assessment ownership and locale scope. Trusted materialization remains subject to the actual technical and source verification gates.',
           languageEvidence:
@@ -106,7 +106,7 @@ export default {
           production: {
             purpose:
               'Check independent transfer of circle recognition after the Chapter Lesson, with genuine reviewed Questions selected only during the Assessment workflow. Keep this Course fixture assessment blocked until its upstream Lesson Bank is available.',
-            lessonDependencies: ['content/familiarCircles/circleRecognition'],
+            lessonDependencies: ['familiarCircles/circleRecognition'],
           },
         },
       },
@@ -147,7 +147,7 @@ export default {
             existing: { id: 'd3048d21-8690-5255-b62c-984c69ac272c' },
             sourcePatch: {
               params: { sections: { allowSkipping: false } },
-              children: ['content', 'practice', 'quiz', 'exhibitionNotes'],
+              children: ['theory', 'practice', 'quiz', 'exhibitionNotes'],
               practice: {
                 params: { skippable: false },
                 task: {
@@ -493,7 +493,7 @@ export default {
             matching: {
               methodologySourcePath:
                 'content/playground/data/lessons/c/d3048d21-8690-5255-b62c-984c69ac272c/methodology.md',
-              sourceSha: 'a88123a28df5db5c2aa78fdd4af73071a688a901',
+              sourceSha: '807ed987c60f15d2783cbeae8c3bb34ae1c70df7',
               matchingRationale:
                 'Revisit the same light Skill through the existing theory, practice and Quiz while requiring the ordered experience rather than skipping. The source includes ray models, speed comparisons and an opaque-object-shadow Question. Technical E2E reuse is explicitly authorized by the owner; educational quality and age-fit certification are outside this fixture test. The canonical retrospective methodology.md integrated via PR #809 documents the unchanged Lesson, Skill, Sections, assessment ownership and locale scope. Trusted materialization remains subject to the actual technical and source verification gates.',
               languageEvidence:
@@ -584,8 +584,8 @@ export default {
             purpose:
               'Evaluate the two previously practised light and shape Skills in a fresh context, using independently reviewed Lesson-owned Question Banks and a separately authorized Assessment Quiz.',
             lessonDependencies: [
-              'content/exhibitionPractice/shadowPractice',
-              'content/exhibitionPractice/combinedObservations/combinedPractice',
+              'exhibitionPractice/shadowPractice',
+              'exhibitionPractice/combinedObservations/combinedPractice',
             ],
           },
         },
@@ -613,9 +613,9 @@ export default {
         purpose:
           'Independently assess the two Course outcomes through a final cross-Lesson evaluation. Real Questions, Quiz and human review are deferred to the Assessment workflow; do not invent completed resources in Course Stage 5.',
         lessonDependencies: [
-          'content/lightBasics',
-          'content/familiarCircles/circleRecognition',
-          'content/exhibitionPractice/combinedObservations/combinedPractice',
+          'lightBasics',
+          'familiarCircles/circleRecognition',
+          'exhibitionPractice/combinedObservations/combinedPractice',
         ],
       },
     },
