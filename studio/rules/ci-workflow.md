@@ -253,7 +253,7 @@ Run actual validation before merging: `node --test scripts/ci/quietRun/quiet-run
 
 The default branch is now `develop`; the two active protection rulesets target their literal branches. Comment-triggered workflows use code deployed to the current default branch.
 
-Dedicated EducationStandard catalog/reference GitHub workflows are removed. Existing UI Kit `test:locales` validates definitions and localized outputs in its separate test suite; FastGate does not run generator tests. The on-demand `/agent-artifacts generate education-standards` functionality remains available.
+Dedicated EducationStandard catalog/reference GitHub workflows are removed. UI Kit `test:logic` runs typechecking, authored-definition and generated-JSON regressions discovered under `scripts/` and `data/`; FastGate does not run generator tests. The on-demand `/agent-artifacts generate education-standards` functionality remains available.
 
 **Historical branch-protection audit (2026-11-19):** GitHub had `develop` as default, with `Protect main` and `Protect develop` rulesets requiring pull requests. At that time both required the now-deleted `Agent CI Artifacts / clean` check alongside Affected content and Blocker TODOs. `main` also required `Production Quality / verify`, and `develop` required `FastGate / verify`. **This is a historical snapshot, not the current ruleset state.** Deleting workflow YAML does not alter GitHub rulesets; the owner must remove the obsolete required context before any merge that would otherwise wait for it. Verify current rulesets directly.
 

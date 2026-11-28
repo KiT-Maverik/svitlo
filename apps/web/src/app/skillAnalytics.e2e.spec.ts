@@ -32,13 +32,23 @@ test('Skill CTA follows the selected fixture UUID to the actual preview route wi
 }) => {
   await page.goto('/skillAnalytics?lang=uk');
   const skill = page.getByTestId('skill-node-fixtureSkill');
-  await skill.getByRole('button', { name: /Інформація про скіл/ }).click();
+  // The card owns this CTA only after expansion. Assert that state transition
+  // rather than racing its conditional rendering after the first click.
+  const toggle = skill.getByRole('button', { name: /Інформація про скіл/ });
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   const link = skill.getByRole('link', { name: /Прокачати навичку/ });
+  await expect(link).toBeVisible();
   await expect(link).toHaveAttribute('href', '/skills/' + skillId + '/learn?lang=uk');
   await link.click();
   await expect(page).toHaveURL('/skills/' + skillId + '/learn?lang=uk');
-  await expect(page.getByRole('heading', { name: 'Контрольна навичка' })).toBeVisible();
-  await expect(page.getByText(/Поки немає пов/)).toBeVisible();
+  // Assert the routed main content, not an unrestricted text locator: Next
+  // transitions may momentarily render duplicate matching heading elements.
+  const main = page.getByRole('main');
+  await expect(main).toHaveCount(1);
+  await expect(main.getByRole('heading', { name: 'Контрольна навичка' })).toBeVisible();
+  await expect(main).toContainText("Поки немає пов'язаних матеріалів");
   await expect(page.getByRole('link', { name: /Повернутися до аналітики навичок/ })).toHaveAttribute(
     'href',
     '/skillAnalytics?lang=uk',
