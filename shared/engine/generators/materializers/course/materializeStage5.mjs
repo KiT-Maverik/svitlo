@@ -465,12 +465,21 @@ export function materializeCourseStage5(input, options = {}) {
     } else if (production.overrideRationale !== undefined) {
       throw new Error(context.directory + ': override rationale without a Course-local patch');
     }
+    // A Course-local patch is not a completed playable placement. Keep its
+    // generated adapter and fragments, but expose only a draft stub in the TOC.
+    const patchTitle = hasPatch ? production.sourcePatch?.locale?.title : undefined;
+    const inheritedTitle = lesson.configurator.config.base.locale?.title;
+    const stubTitle =
+      typeof patchTitle === 'string' || (record(patchTitle) && Object.hasOwn(patchTitle, sourceLanguage))
+        ? patchTitle
+        : inheritedTitle;
     recordPlacement(context.directory, {
       type: 'lesson',
       id: existing.id,
       slug: placementSlug,
       kind: hasPatch ? 'overridden' : 'reused',
-      status: 'verified-reference',
+      status: hasPatch ? 'pending-lesson-override' : 'verified-reference',
+      ...(hasPatch ? { stubSourcePath: root + '/' + context.directory + '/stub.ts' } : {}),
       sourcePath:
         textbookRoot +
         '/data/lessons/' +
@@ -489,6 +498,8 @@ export function materializeCourseStage5(input, options = {}) {
       exportName: placementSlug,
       sourceExportName: hasPatch ? placementSlug : lesson.exportName,
       importPath: hasPatch ? './' + placementSlug : lesson.importPath,
+      pendingOverride: hasPatch,
+      ...(hasPatch ? { stubTitle } : {}),
       files: placementFiles,
       diagnostics: placementDiagnostics,
     };

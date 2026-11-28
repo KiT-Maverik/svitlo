@@ -26,7 +26,7 @@ export function buildPlacementInventory(input, rendered, root, files) {
       seen.add(path);
       if (!entries.has(result.placementSourcePath))
         throw Error('Course inventory placement source is not in generated plan: ' + path);
-      if (result.status.startsWith('pending') && !entries.has(result.sourcePath))
+      if (result.status.startsWith('pending') && result.kind !== 'overridden' && !entries.has(result.sourcePath))
         throw Error('Course inventory pending source is not in generated plan: ' + path);
       const pending = result.status.startsWith('pending');
       const stubPath = root + '/' + path + '/stub.ts';

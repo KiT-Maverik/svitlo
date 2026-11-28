@@ -68,6 +68,7 @@ function render(kind, rows, previous) {
       !['new', 'reused', 'overridden'].includes(row.kind) ||
       ![
         'pending-lesson-stage1',
+        'pending-lesson-override',
         'pending-episode-scenario',
         'pending-assessment-design',
         'verified-reference',
@@ -90,6 +91,8 @@ function render(kind, rows, previous) {
     const next =
       row.status === 'pending-lesson-stage1'
         ? 'Authorize Lesson Stage 1'
+        : row.status === 'pending-lesson-override'
+          ? 'Implement and verify Course-local Lesson override'
         : row.status === 'pending-episode-scenario'
           ? 'Authorize Episode Stage 1'
           : row.status === 'pending-assessment-design'
