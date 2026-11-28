@@ -33,4 +33,4 @@ jobs:
           cache: npm
       - run: node scripts/ci/quietRun/quiet-run.mjs -- npm ci --no-audit --no-fund
       - name: Typecheck Engine and execute ContentBlock regression tests
-        run: node scripts/ci/quietRun/quiet-run.mjs -- npm run test:contentblocks --workspace @svitlo/engine
+        run: node scripts/ci/quietRun/quiet-run.mjs -- npm run test:content-blocks --workspace @svitlo/engine
