@@ -113,8 +113,7 @@ function render(kind, rows, previous) {
     const displayedStatus = previousIsGenerated ? row.status : (previousStatus ?? row.status);
     const previousAction = old?.[statusColumn + 2];
     const displayedNext =
-      previousAction === undefined ||
-      (previousIsGenerated && previousAction === actionFor(previousStatus))
+      previousAction === undefined || (previousIsGenerated && previousAction === actionFor(previousStatus))
         ? next
         : previousAction;
     return (
