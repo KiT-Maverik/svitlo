@@ -244,6 +244,22 @@ test('Course publication rejects missing standalone Lessons and unresolved overr
     };
     put(root, filename, course);
     assert.equal(verifyAssessmentSelections(root), 6);
+    // The same Lesson reference must remain selected through a nested Module.
+    course.children = ['module'];
+    course.module = {
+      id: '00000000-0000-4000-8000-000000000008',
+      type: 'module',
+      slug: 'module',
+      children: ['lesson'],
+      lesson: node,
+    };
+    delete course.lesson;
+    put(root, filename, course);
+    assert.equal(verifyAssessmentSelections(root), 6);
+    course.module.children = ['missing'];
+    put(root, filename, course);
+    assert.throws(() => verifyAssessmentSelections(root), /Invalid Course .* child placement/);
+    course.module.children = ['lesson'];
     node.id = otherLessonId;
     put(root, filename, course);
     assert.throws(() => verifyAssessmentSelections(root), /unpublished Lesson/);
