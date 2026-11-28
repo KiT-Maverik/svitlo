@@ -14,14 +14,10 @@ const input = (refs = [a, b]) => ({
   config: {
     type: 'course',
     params: { outcomes: { skills: refs }, prerequisites: { skills: [b] } },
-    content: {
-      items: {
-        moduleOne: {
-          config: { type: 'module', content: { items: {}, order: [] } },
-          production: { outcomes: { skills: [a] }, prerequisites: { skills: [] } },
-        },
-      },
-      order: ['moduleOne'],
+    children: ['moduleOne'],
+    moduleOne: {
+      config: { type: 'module', children: [] },
+      production: { outcomes: { skills: [a] }, prerequisites: { skills: [] } },
     },
   },
 });
@@ -31,16 +27,18 @@ test('Course dependency inventory is deterministic and bound to semantic target 
   assert.deepEqual(courseSkillReferences(input([])), [a, b].sort());
   assert.throws(() => courseSkillReferences(input(['not-a-uuid'])), /invalid Skill UUID/);
   const nested = input();
-  nested.config.content.items.moduleOne.config.content.items.chapterOne = {
+  nested.config.moduleOne.config.chapterOne = {
     config: {
       type: 'chapter',
       params: { prerequisites: { skills: ['cccccccc-cccc-4ccc-8ccc-cccccccccccc'] } },
-      content: { items: {}, order: [] },
+      children: [],
     },
     production: { outcomes: { skills: [] }, prerequisites: { skills: [] } },
   };
-  nested.config.content.items.moduleOne.config.content.order.push('chapterOne');
+  nested.config.moduleOne.config.children.push('chapterOne');
   assert.equal(courseSkillReferences(nested).length, 3);
+  nested.config.moduleOne.config.children.push('missingPlacement');
+  assert.throws(() => courseSkillReferences(nested), /missing reviewed direct children/);
 });
 
 test('real Playground Skill taxonomy resolves both canonical leaf exports without candidate code', () => {
