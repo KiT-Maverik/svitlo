@@ -23,11 +23,15 @@ function put(root, name, value) {
 function fixture(root) {
   const lesson = {
     id: lessonId,
+    type: 'lesson',
     params: { languages: ['en', 'uk'] },
-    section: [
-      { id: sectionId, type: 'quiz', params: { selection: { mode: 'all', questionIds: [questionId] } } },
-      { id: sectionId, type: 'flashcards', params: { selection: { flashcardIds: [cardId] } } },
-    ],
+    children: ['quiz', 'cards'],
+    quiz: { id: sectionId, type: 'quiz', params: { selection: { mode: 'all', questionIds: [questionId] } } },
+    cards: {
+      id: '00000000-0000-4000-8000-000000000006',
+      type: 'flashcards',
+      params: { selection: { flashcardIds: [cardId] } },
+    },
   };
   const manifest = {
     entries: {
@@ -96,7 +100,7 @@ test('a Quiz may select a deliberate subset from multiple approved Question bank
     put(root, upstreamPath + '/base.json', { id: upstreamQuestion, type: 'selectOneAnswer' });
     for (const language of ['en', 'uk'])
       put(root, upstreamPath + '/' + language + '.json', { locale: { title: language } });
-    lesson.section[0].params.selection = {
+    lesson.quiz.params.selection = {
       mode: 'all',
       questionIds: [questionId, upstreamQuestion],
     };
@@ -113,14 +117,16 @@ test('a Quiz may select a deliberate subset from multiple approved Question bank
 
 test('independent Question banks remain valid even when no Lesson has a Quiz', () =>
   withFixture((root, { lesson }) => {
-    lesson.section = [];
+    lesson.children = [];
+    delete lesson.quiz;
+    delete lesson.cards;
     put(root, owner + '/base.json', lesson);
     assert.equal(verifyAssessmentSelections(root), 0);
   }));
 
 test('duplicate selected UUIDs are rejected by the actual publication gate', () =>
   withFixture((root, { lesson }) => {
-    lesson.section[0].params.selection.questionIds = [questionId, questionId];
+    lesson.quiz.params.selection.questionIds = [questionId, questionId];
     put(root, owner + '/base.json', lesson);
     assert.throws(() => verifyAssessmentSelections(root), /Duplicate selected questionIds/);
   }));
@@ -128,7 +134,7 @@ test('duplicate selected UUIDs are rejected by the actual publication gate', () 
 test('every selected candidate ID is checked, including Quiz candidates not sampled in play', () =>
   withFixture((root, { lesson }) => {
     const missing = '00000000-0000-4000-8000-000000000009';
-    lesson.section[0].params.selection = { mode: 'sample', questionIds: [questionId, missing], count: 1 };
+    lesson.quiz.params.selection = { mode: 'sample', questionIds: [questionId, missing], count: 1 };
     put(root, owner + '/base.json', lesson);
     assert.throws(() => verifyAssessmentSelections(root), new RegExp(missing));
   }));
@@ -167,7 +173,7 @@ test('truly invariant-only bank data can serve a selected locale without transla
 
 test('disabled Sections and unselected bank items do not impose publication dependencies', () =>
   withFixture((root, { lesson, manifest }) => {
-    lesson.section[1].params.disabled = true;
+    lesson.cards.params.disabled = true;
     delete manifest.entries[cardId];
     put(root, owner + '/base.json', lesson);
     put(root, manifestPath, manifest);
@@ -177,7 +183,7 @@ test('disabled Sections and unselected bank items do not impose publication depe
 test('unresolved provisional UUID cannot publish even with a forged manifest entry and files', () =>
   withFixture((root, { lesson, manifest }) => {
     const pending = 'feedc0de-1234-8abc-abcd-0123456789ab';
-    lesson.section[0].params.selection.questionIds = [pending];
+    lesson.quiz.params.selection.questionIds = [pending];
     put(root, owner + '/base.json', lesson);
     manifest.entries[pending] = {
       ...manifest.entries[questionId],
@@ -191,14 +197,14 @@ test('unresolved provisional UUID cannot publish even with a forged manifest ent
 
 test('an unresolved draft Section label cannot reach production despite real bank references', () =>
   withFixture((root, { lesson }) => {
-    lesson.section[0].locale = { title: 'PENDING QUIZ', navigationLabel: 'PENDING QUIZ' };
+    lesson.quiz.locale = { title: 'PENDING QUIZ', navigationLabel: 'PENDING QUIZ' };
     put(root, owner + '/base.json', lesson);
     assert.throws(() => verifyAssessmentSelections(root), /Unresolved assessment Section draft label/);
   }));
 
 test('reserved generated Section identity cannot pass publication even with real selected resources', () =>
   withFixture((root, { lesson }) => {
-    lesson.section[0].id = 'feedc0de-1234-8abc-abcd-0123456789ab';
+    lesson.quiz.id = 'feedc0de-1234-8abc-abcd-0123456789ab';
     put(root, owner + '/base.json', lesson);
     assert.throws(() => verifyAssessmentSelections(root), /Unresolved generated assessment Section UUID/);
   }));
@@ -206,9 +212,22 @@ test('reserved generated Section identity cannot pass publication even with real
 test('sparse source-language Section labels cannot bypass production checks with real UUIDs', () =>
   withFixture(root => {
     put(root, owner + '/uk.json', {
-      section: [{ locale: { title: 'PENDING QUIZ', navigationLabel: 'PENDING QUIZ' } }],
+      quiz: { locale: { title: 'PENDING QUIZ', navigationLabel: 'PENDING QUIZ' } },
     });
     assert.throws(() => verifyAssessmentSelections(root), /Unresolved assessment Section draft label/);
+  }));
+
+test('canonical ordered Section keys reject broken or repeated placement references', () =>
+  withFixture((root, { lesson }) => {
+    lesson.children = ['quiz', 'quiz'];
+    put(root, owner + '/base.json', lesson);
+    assert.throws(() => verifyAssessmentSelections(root), /Invalid Lesson .* child placement/);
+    lesson.children = ['quiz', 'missing'];
+    put(root, owner + '/base.json', lesson);
+    assert.throws(() => verifyAssessmentSelections(root), /Invalid Lesson .* child placement/);
+    lesson.children = ['constructor'];
+    put(root, owner + '/base.json', lesson);
+    assert.throws(() => verifyAssessmentSelections(root), /Invalid Lesson .* child placement/);
   }));
 
 test('Course publication rejects missing standalone Lessons and unresolved override banks', () =>
@@ -220,7 +239,8 @@ test('Course publication rejects missing standalone Lessons and unresolved overr
       id: courseId,
       type: 'course',
       params: { languages: ['en', 'uk'] },
-      content: { items: { lesson: node }, order: ['lesson'] },
+      children: ['lesson'],
+      lesson: node,
     };
     put(root, filename, course);
     assert.equal(verifyAssessmentSelections(root), 6);
@@ -228,7 +248,7 @@ test('Course publication rejects missing standalone Lessons and unresolved overr
     put(root, filename, course);
     assert.throws(() => verifyAssessmentSelections(root), /unpublished Lesson/);
     node.id = lessonId;
-    node.overrides = { section: [{ ...lesson.section[0], params: { selection: { questionIds: [otherLessonId] } } }] };
+    node.overrides = { quiz: { params: { selection: { questionIds: [otherLessonId] } } } };
     put(root, filename, course);
     assert.throws(() => verifyAssessmentSelections(root), /Missing or wrong-kind question/);
   }));
