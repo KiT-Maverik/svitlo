@@ -138,7 +138,7 @@ test('Ready main runs the full Engine generator suite once through required Prod
     generatorTests,
     /github\.event_name == 'workflow_dispatch' \|\|\s*\n\s*\(!github\.event\.pull_request\.draft &&\s*\n\s*\(github\.event\.pull_request\.base\.ref != 'main' \|\| inputs\.run_full_generator_tests\)\)/,
   );
-  assert.match(generatorTests, /Run targeted generator and CLI regression tests/);
+  assert.match(generatorTests, /Run full generator and CLI regressions \\(standalone\\)/);
   assert.match(generatorTests, /Test typed Bank source and PR-command security/);
   assert.match(generatorTests, /Test typed Lesson Stage 6 source and PR-command security/);
   assert.match(
@@ -151,19 +151,15 @@ test('Ready main runs the full Engine generator suite once through required Prod
   );
 });
 
-test('production-exclusive generator selection requires exhaustive unit and strict verify', () => {
+test('Production Quality routes generator globs without duplicating Engine specs', () => {
   const target = engineGeneratorsWorkflow.split('  generator-tests:\n')[1];
   assert.ok(target);
-  assert.match(
-    engineGeneratorsWorkflow,
-    /only_unit_unique_generator_tests:\s*\n        type: boolean\s*\n        default: false/,
-  );
-  assert.match(target, /SVITLO_CI_ONLY_UNIQUE_GENERATOR_TESTS: \$\{\{ inputs\.only_unit_unique_generator_tests \}\}/);
-  assert.match(target, /run: node scripts\/ci\/productionQuality\/select-generator-tests\.mjs/);
-  assert.match(
-    engineGeneratorsWorkflow,
-    /scripts\/ci\/productionQuality\/production-quality\.spec\.mjs scripts\/ci\/productionQuality\/select-generator-tests\.spec\.mjs/,
-  );
+  assert.ok(target.includes('Run full generator and CLI regressions (standalone)'));
+  assert.ok(target.includes('Run generator-only regressions (Production Quality)'));
+  assert.ok(target.includes('if: ${{ !inputs.only_unit_unique_generator_tests }}'));
+  assert.ok(target.includes('if: ${{ inputs.only_unit_unique_generator_tests }}'));
+  assert.ok(engineGeneratorsWorkflow.includes('scripts/ci/productionQuality/*.spec.mjs'));
+  assert.doesNotMatch(target, /select-generator-tests/);
   assert.match(workflow, /only_unit_unique_generator_tests: true/);
   assert.match(workflow, /run_full_generator_tests: true/);
   assert.match(workflow, /name: Test every eligible workspace[\s\S]*?-- npm test/);
