@@ -110,10 +110,7 @@ assert(
   existsSync(resolve(root, 'apps/web/src/app/[language]/lesson/[lessonLanguage]/[lessonId]/page.tsx')),
   'Web must host the UUID-addressed lesson route',
 );
-assert(
-  !playground.dependencies?.next,
-  'Playground must remain independent of Next.js',
-);
+assert(!playground.dependencies?.next, 'Playground must remain independent of Next.js');
 assert(
   !web.dependencies?.[playground.name] && !web.devDependencies?.[playground.name],
   'Web must not depend on Playground',

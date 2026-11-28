@@ -47,4 +47,3 @@ test('import sorting applies only to TypeScript, leaving existing JavaScript too
   const formatted = await format(source, { ...config, filepath: jsFilename });
   assert(formatted.indexOf("from './local'") < formatted.indexOf("from 'node:fs'"));
 });
-
