@@ -365,7 +365,12 @@ function orderedChildren(group, context, { empty = false, metadata = [] } = {}) 
     (!empty && !group.children.length) ||
     group.children.length !== names.length ||
     new Set(group.children).size !== group.children.length ||
-    group.children.some(key => !NAME.test(key) || !Object.hasOwn(group, key))
+    group.children.some(
+      key =>
+        !NAME.test(key) ||
+        ['constructor', '__proto__', 'prototype', 'items', 'order', 'children'].includes(key) ||
+        !Object.hasOwn(group, key),
+    )
   ) {
     throw Error('Invalid ordered Question collection: ' + context);
   }
