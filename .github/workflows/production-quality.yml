@@ -131,7 +131,7 @@ jobs:
       # Required on main promotions: direct Engine generators skips only
       # its duplicate expensive job; this reuse must run the complete suite.
       run_full_generator_tests: true
-      # Mandatory unit job runs the exhaustive Engine npm test.
+      # Avoid rerunning Engine-local files; the mandatory unit job owns them.
       only_unit_unique_generator_tests: true
 
   components:
