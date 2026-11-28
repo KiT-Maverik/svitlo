@@ -84,7 +84,7 @@ export function renderPendingChildImport({ kind, slug, location, pendingOverride
   return (
     renderBlockerTodo(
       pendingOverride
-        ? 'Keep this pending Lesson override stub imported until the Course-owned placement and all resources pass TypeScript/preview and editorial verification; then the Coding Agent replaces this import with the reviewed placement index.ts and deletes only this child stub.ts. The original Lesson remains unchanged.'
+        ? 'Keep this pending Lesson override stub imported until the Course-owned placement and all resources pass TypeScript/preview checks and editorial verification; then the Coding Agent replaces this import with the reviewed placement index.ts and deletes only this child stub.ts. The original Lesson remains unchanged.'
         : 'Keep this pending ' +
             kind +
             ' stub imported until the child Configurator, resources, Scenes, banks, translations and TypeScript/preview checks are verified for Course integration; then the Coding Agent replaces this import with the canonical real Configurator import and deletes only this child stub.ts. Materialization alone never activates the child.',
