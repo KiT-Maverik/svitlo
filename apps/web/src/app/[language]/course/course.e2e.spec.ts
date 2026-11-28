@@ -232,7 +232,10 @@ test('Mismatched published Course TOC displays an accessible recovery path', asy
 
 test('Polish publication errors retain accessible recovery controls in the interface language', async ({ page }) => {
   await page.goto('/pl/course/11111111-1111-4111-8111-0000000002fc');
-  await expect(page.getByRole('alert')).toContainText('Nie udało się załadować kursu');
+  const error = page.getByTestId('course-load-error');
+  await expect(error).toHaveAttribute('role', 'alert');
+  await expect(error).toBeVisible();
+  await expect(error).toContainText('Nie udało się załadować kursu');
   await expect(page.getByRole('button', { name: 'Spróbuj ponownie' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Wszystkie kursy' })).toHaveAttribute('href', '/pl/courses');
 });
