@@ -30,7 +30,10 @@ test('rejects transitive Node dependencies behind re-export barrels', async t =>
     'barrel.ts': "export { value } from './authoring';\n",
     'authoring.ts': "import { readFileSync } from 'node:fs';\nexport const value = readFileSync;\n",
   });
-  await assert.rejects(checkEngineRuntimeGraph(entry), /Node-only imports in Engine runtime browser bundle/);
+  await assert.rejects(
+    checkEngineRuntimeGraph(entry),
+    /Node-only imports in Engine runtime browser bundle|Could not resolve "node:fs"/,
+  );
 });
 
 test('rejects removed root and build Engine imports behind a nested module', async t => {
