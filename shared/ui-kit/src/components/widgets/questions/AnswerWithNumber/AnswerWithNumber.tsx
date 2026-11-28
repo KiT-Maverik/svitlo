@@ -2,10 +2,9 @@
 
 import { TextField } from '@mui/material';
 
-import type { Question_AnswerWithNumber_Data } from '@svitlo/engine/runtime';
-
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { QuestionViewProps } from '../../../../questionPresentation';
 import type { SceneRegistry } from '../../ContentBlockRenderer';
 import { QuestionFrame, useQuestionAttempt } from '../response/QuestionFrame';
 
@@ -21,7 +20,7 @@ export function AnswerWithNumber({
   sceneRegistry,
   messages,
 }: {
-  response: Question_AnswerWithNumber_Data;
+  response: Extract<QuestionViewProps, { type: 'answerWithNumber' }>;
   sceneRegistry?: SceneRegistry;
   messages: UiKitMessages;
 }) {

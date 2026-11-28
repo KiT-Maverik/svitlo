@@ -11,6 +11,11 @@ Use `import { defineSkill } from '@svitlo/engine/build'` in authored textbook fi
 
 The browser graph check `node scripts/check-engine-runtime-graph.mjs` bundles `shared/engine/runtime.ts` for the browser, rejecting Node dependencies and build-only input modules. The Engine test script invokes this guard.
 
+`npm test --workspace @svitlo/engine` compiles the TypeScript tests and runs every
+compiled `*.spec.js` plus every Engine-owned `*.spec.mjs` through recursive
+globs. New test files under the Engine source tree enter the standard suite
+without adding paths to `package.json`.
+
 Migration from legacy Engine subpath imports is provided by `node scripts/migrateEngineImports/migrate-engine-imports.mjs --write`, with `--check` for verification. Imports that depend on retired contracts without a canonical Engine export require manual migration; the utility fails explicitly instead of emitting invalid imports. The legacy package root is not exported. App code must depend on the runtime entrypoint; authored content imports the build entrypoint.
 
 ## On-demand coverage for coding agents

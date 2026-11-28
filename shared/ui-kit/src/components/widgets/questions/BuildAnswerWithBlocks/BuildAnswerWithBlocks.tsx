@@ -2,10 +2,9 @@
 
 import { Stack, Typography } from '@mui/material';
 
-import type { Question_BuildAnswerWithBlocks_Data } from '@svitlo/engine/runtime';
-
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { QuestionViewProps } from '../../../../questionPresentation';
 import type { SceneRegistry } from '../../ContentBlockRenderer';
 import { QuestionChoice } from '../response/QuestionChoice';
 import { shuffleItems, type QuestionItem } from '../response/QuestionContent';
@@ -17,7 +16,7 @@ export function BuildAnswerWithBlocks({
   sceneRegistry,
   messages,
 }: {
-  response: Question_BuildAnswerWithBlocks_Data;
+  response: Extract<QuestionViewProps, { type: 'buildAnswerWithBlocks' }>;
   sceneRegistry?: SceneRegistry;
   messages: UiKitMessages;
 }) {
