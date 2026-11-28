@@ -171,7 +171,7 @@ function render(kind, rows, previous, lessons, lessonLinks) {
  */
 function pruneArchived(body) {
   const pattern = /\n### (Lessons|Episodes|Assessments)\n\n(?:\*\*[^\n]+\*\*\n\n)?<!-- (archived-svitlo-course-[a-z0-9-]+:v1):begin -->[\s\S]*?<!-- \2:end -->\n?/g;
-  const cleaned = body.replace(pattern, '');
+  const cleaned = body.replace(pattern, '\n');
   if (cleaned.includes('<!-- archived-svitlo-course-'))
     throw Error('Malformed or unrecognized archived Course inventory block');
   return cleaned;
@@ -185,7 +185,7 @@ export function reconcileCourseHandoffTables(body, inventory, { repository } = {
   if (typeof body !== 'string') throw Error('Current PR body required');
   const cleaned = pruneArchived(body);
   for (const kind of kinds) validate(kind, inventory?.[kind] ?? (kind === 'assessments' ? [] : undefined));
-  const locations = new Map(kinds.map(kind => [kind, locate(body, kind, repository)]));
+  const locations = new Map(kinds.map(kind => [kind, locate(cleaned, kind, repository)]));
   const lessons = new Map(inventory.lessons.map(row => [row.placementPath, row]));
   if (lessons.size !== inventory.lessons.length) throw Error('Duplicate Course Lesson placement path');
   const lessonLinks = new Map();

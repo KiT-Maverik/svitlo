@@ -92,7 +92,7 @@ test('manual PR links survive rerenders by exact UUID and placement, not title o
   const next = render(edited, modified);
   assert.match(next, /How Light Travels.*pull\/900/);
   assert.equal((next.match(/pull\/900/g) ?? []).length, 2); // exact Lesson + Assessment dependency
-  assert.doesNotMatch(next.split(marker(lesson))[0], /pull\/900/);
+  assert.ok(next.includes('- ' + plain(lesson) + ' ' + marker(lesson)));
   assert.equal(render(next, modified), next);
 });
 
