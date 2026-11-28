@@ -61,7 +61,7 @@ export function rootEngineTestSelectors(testScript) {
   const paths = match[1]
     .trim()
     .split(/\s+/)
-    .map(path => 'shared/engine/' + path);
+    .map(path => 'shared/engine/' + path.replace(/^(['"])(.*)\1$/, '$2'));
   if (!paths.length) throw new Error('Empty Engine npm test selection');
   return paths;
 }

@@ -13,7 +13,7 @@ function resources() {
     type: 'content',
     params: {},
     locale: { title: 'Introduction', navigationLabel: '1' },
-    content: [],
+    children: [],
   };
   return {
     base: {
@@ -27,11 +27,12 @@ function resources() {
         quizRequiredForCompletion: false,
         sections: { allowNavigation: true, allowSkipping: true, showIndexes: true },
       },
-      section: [section],
+      children: [section.slug],
+      [section.slug]: section,
     },
     uk: {
       locale: { title: 'Світло' },
-      section: [{ ...section, locale: { title: 'Вступ', navigationLabel: 'Початок' } }],
+      intro: { locale: { title: 'Вступ', navigationLabel: 'Початок' } },
     },
   };
 }
@@ -47,8 +48,8 @@ test('Electron resolves new Lesson Props base and sparse locale without legacy r
   const lesson = await loadPublishedLesson(id, 'uk');
   assert.equal(lesson.id, id);
   assert.equal(lesson.locale.title, 'Світло');
-  assert.equal(lesson.section[0].locale.title, 'Вступ');
-  assert.equal(lesson.section[0].locale.navigationLabel, 'Початок');
+  assert.equal(lesson.intro.locale.title, 'Вступ');
+  assert.equal(lesson.intro.locale.navigationLabel, 'Початок');
   assert.deepEqual(requested.sort(), [path + '/base.json', path + '/uk.json'].sort());
 });
 
@@ -59,7 +60,7 @@ test('Electron accepts missing locale file only when invariant Lesson Props are 
   );
   const lesson = await loadPublishedLesson(id, 'en');
   assert.equal(lesson.locale.title, 'Shared title');
-  assert.equal(lesson.section[0].locale.title, 'Introduction');
+  assert.equal(lesson.intro.locale.title, 'Introduction');
 });
 
 test('Electron rejects missing base, invalid locale payload and unsupported languages', async t => {
@@ -77,7 +78,7 @@ test('Electron rejects missing base, invalid locale payload and unsupported lang
     status: 200,
     json: async () => (url.endsWith('/base.json') ? data.base : { locale: { title: 42 } }),
   }));
-  await assert.rejects(loadPublishedLesson(id, 'uk'), /Invalid assembled Lesson Props/);
+  await assert.rejects(loadPublishedLesson(id, 'uk'), /Invalid assembled Lesson Data/);
 });
 
 test('Electron assessment loading uses only the packaged local manifest', async t => {

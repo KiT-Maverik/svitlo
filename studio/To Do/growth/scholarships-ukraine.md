@@ -35,6 +35,18 @@ Offer subsidized/free access to eligible Ukrainian families and service-connecte
 
 **Open editorial question:** Confirm whether «Дякую за освіту» was meant for educators, or as an umbrella name for the mentioned service professions (firefighters, electricians and possibly other professions). Keep the originally proposed title visible rather than silently reassigning it.
 
+## Proposed support from earned contribution credits
+
+The [Contribution Economy](../community/contribution-economy-and-scholarships.md) proposes that a contributor may voluntarily **allocate approved internal Svitlo contribution credits toward scholarship access entitlements** instead of redeeming them for their own optional Premium access. This is a **separate, unfunded concept**, not a launched donation mechanism, a right to recipient selection or a change to scholarship eligibility.
+
+- Treat internal credits as **non-cash, non-withdrawable Svitlo benefits**, not tax-deductible charitable donations or real currency. Show the number/duration of actual access entitlements issued, not an unverified dollar “donated” amount.
+- Maintain a **funded/capped scholarship entitlement pool** and apply this scholarship program's independent eligibility and child safeguarding process. Contributors must not pick or contact children or receive personally identifying eligibility evidence.
+- Preserve dignity, privacy and equal access. “Велика родина” is a plausible _named program_ for community-provided access, but a scholarship beneficiary's family circumstances remain private; children of single-parent households and orphans are not synonymous categories.
+- Distinguish credits _pledged_, entitlements _actually allocated_, and access _redeemed/used_. Never claim the child benefited before issuance or usage is confirmed in privacy-safe aggregate reporting.
+- The ability to earn/spend credits must not become a prerequisite for accessing core education, and the scholarship program must not depend on compulsory labor by minors.
+
+Actual money donations, if introduced, require a separate lawful collection/accounting/partner pathway with clear receipts and regulatory review. No credits-to-cash conversion is implied.
+
 ## Open decisions and constraints
 
 Define funding pool, legal eligibility, child rights, appropriate accessible application UX, non-discriminatory verification and consent; review whether the mandatory response requirement creates legal or access barriers.

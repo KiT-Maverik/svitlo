@@ -8,8 +8,8 @@ import type {
   QuizSection_Data,
 } from '@svitlo/engine/runtime';
 
-import type { QuestionResponse } from '#types/questions';
-
+import type { SectionViewProps } from '../../presentation';
+import type { DomainQuestion } from '../../questionPresentation';
 import { enUiKitMessages } from '../../testing/uiKitMessages.unit.fx';
 import { parseQuestionNumber } from '../widgets/questions/AnswerWithNumber/AnswerWithNumber';
 import { questionBlockLabel } from '../widgets/questions/response/QuestionContent';
@@ -23,26 +23,33 @@ const text = (n: number, value: string): ContentBlock_Text_Data => ({
   params: {},
   locale: { value },
 });
+const ordered = (...blocks: ContentBlock_Text_Data[]) => ({
+  children: blocks.map(block => block.slug),
+  ...Object.fromEntries(blocks.map(block => [block.slug, block])),
+});
 const base = (n: number) => ({
   id: uuid(n),
   slug: 'question' + n,
   params: { assessmentMethod: 'retrieval' as const, restrictions: [] },
   locale: {},
-  content: { question: [text(n + 100, 'Prompt ' + n)] as [ContentBlock_Text_Data] },
+  content: { question: ordered(text(n + 100, 'Prompt ' + n)) },
 });
 
 const choices = {
-  correct: { yes: text(201, 'Yes') },
-  incorrect: { no: text(202, 'No') },
-  distractors: {},
+  correct: ordered({ ...text(201, 'Yes'), slug: 'yes' }),
+  incorrect: ordered({ ...text(202, 'No'), slug: 'no' }),
+  distractors: { children: [] },
 };
-const questions: QuestionResponse[] = [
+const questions: DomainQuestion[] = [
   { ...base(1), type: 'selectOneAnswer', content: { ...base(1).content, answers: choices } },
   { ...base(2), type: 'selectMultipleAnswers', content: { ...base(2).content, answers: choices } },
   {
     ...base(3),
     type: 'matchBlocks',
-    content: { ...base(3).content, pairs: { first: { left: text(203, 'Left'), right: text(204, 'Right') } } },
+    content: {
+      ...base(3).content,
+      pairs: { children: ['first'], first: { left: text(203, 'Left'), right: text(204, 'Right') } },
+    },
   },
   { ...base(4), type: 'answerWithText', locale: { correctAnswers: ['Answer'], placeholder: 'Write' } },
   {
@@ -54,15 +61,15 @@ const questions: QuestionResponse[] = [
   {
     ...base(6),
     type: 'orderSequence',
-    content: { ...base(6).content, sequence: [text(205, 'First'), text(206, 'Second')] },
+    content: { ...base(6).content, sequence: ordered(text(205, 'First'), text(206, 'Second')) },
   },
   {
     ...base(7),
     type: 'buildAnswerWithBlocks',
     content: {
       ...base(7).content,
-      correctSequence: [text(207, 'Alpha'), text(208, 'Beta')],
-      distractors: [text(209, 'Gamma')],
+      correctSequence: ordered(text(207, 'Alpha'), text(208, 'Beta')),
+      distractors: ordered(text(209, 'Gamma')),
     },
     locale: { placeholder: 'Build' },
   },
@@ -71,15 +78,15 @@ const questions: QuestionResponse[] = [
     type: 'fillBlanksWithBlocks',
     content: {
       ...base(8).content,
-      slots: [{ selector: 'blank', correctAnswer: text(210, 'Target') }],
-      distractors: [text(211, 'Other')],
+      slots: { children: ['blank'], blank: { correctAnswer: text(210, 'Target') } },
+      distractors: ordered(text(211, 'Other')),
     },
     locale: { placeholder: 'Choose' },
   },
   {
     ...base(9),
     type: 'fillBlanksWithText',
-    locale: { slots: [{ selector: 'blank', correctAnswers: ['Answer'] }], placeholder: 'Fill' },
+    locale: { slots: { children: ['blank'], blank: { correctAnswers: ['Answer'] } }, placeholder: 'Fill' },
   },
 ];
 
@@ -89,9 +96,9 @@ function anotherChoice(n: number): Question_SelectOneAnswer_Data {
 }
 
 function quiz(
-  selected: readonly QuestionResponse[],
+  selected: readonly DomainQuestion[],
   overrides: Partial<QuizSection_Data['params']> = {},
-): QuizSection_Data {
+): Extract<SectionViewProps, { type: 'quiz' }> {
   return {
     id: uuid(90),
     slug: 'regressionQuiz',
@@ -119,7 +126,7 @@ function quiz(
   };
 }
 
-function loader(items: readonly QuestionResponse[] = questions): AssessmentResourceLoader {
+function loader(items: readonly DomainQuestion[] = questions): AssessmentResourceLoader {
   return {
     loadQuestions: async ({ ids }) => ({
       items: items.filter(question => ids.includes(question.id)),
@@ -130,7 +137,7 @@ function loader(items: readonly QuestionResponse[] = questions): AssessmentResou
 }
 
 function mount(
-  selected: readonly QuestionResponse[],
+  selected: readonly DomainQuestion[],
   onComplete = vi.fn(),
   resourceLoader = loader(selected),
   overrides: Partial<QuizSection_Data['params']> = {},
@@ -148,7 +155,7 @@ function mount(
   return onComplete;
 }
 
-function chooseCorrect(type: QuestionResponse['type']) {
+function chooseCorrect(type: DomainQuestion['type']) {
   switch (type) {
     case 'selectOneAnswer':
       fireEvent.click(screen.getByRole('radio', { name: 'Yes' }));
@@ -293,7 +300,7 @@ describe('active Engine Quiz renderer', () => {
     try {
       const complete = mount(selected, vi.fn(), loader(selected), { timeLimitSeconds: 2 });
       await screen.findByText('Prompt 1');
-      act(() => vi.advanceTimersByTime(2000));
+      await act(async () => vi.advanceTimersByTimeAsync(2000));
       expect(screen.getByRole('timer')).toHaveTextContent('0:00');
       expect(complete).toHaveBeenCalledWith({ passed: false, correct: 0, total: 1, timedOut: true });
       expect(complete).toHaveBeenCalledTimes(1);

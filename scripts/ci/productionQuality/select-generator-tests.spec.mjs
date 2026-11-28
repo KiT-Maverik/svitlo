@@ -29,12 +29,15 @@ function fixture(t) {
         scripts: {
           test:
             'tsc -p tsconfig.test.json && node --test ' +
-            selector +
+            selector
+              .split(/\s+/)
+              .map(path => "'" + path + "'")
+              .join(' ') +
             ' && node ../../scripts/checkEngineRuntimeGraph/check-engine-runtime-graph.mjs && node --test ../../scripts/checkEngineRuntimeGraph/check-engine-runtime-graph.spec.mjs',
         },
       }),
     );
-  writeRoot('.test-build/generators/lessons/*.spec.js');
+  writeRoot('.test-build/**/*.spec.js');
   const selectors = ['shared/engine/.test-build/generators/lessons/*.spec.js', c];
   return { root, a, b, c, selectors, writeRoot };
 }
@@ -102,12 +105,12 @@ test('the optimized selection is opt-in only for an explicit true input', () => 
   assert.throws(() => selectMode('1'), /Expected SVITLO_CI_ONLY_UNIQUE_GENERATOR_TESTS/);
 });
 
-test('Engine npm unit selector parser accounts for every direct input', () => {
+test('Engine npm unit selector parser accounts for recursive globs', () => {
   const command =
-    'tsc -p tsconfig.test.json && node --test .test-build/a/*.spec.js generators/skills/publishSkillTree.spec.mjs && node ../../scripts/checkEngineRuntimeGraph/check-engine-runtime-graph.mjs && node --test ../../scripts/checkEngineRuntimeGraph/check-engine-runtime-graph.spec.mjs';
+    "tsc -p tsconfig.test.json && node --test '.test-build/**/*.spec.js' '**/*.spec.mjs' && node ../../scripts/checkEngineRuntimeGraph/check-engine-runtime-graph.mjs && node --test ../../scripts/checkEngineRuntimeGraph/check-engine-runtime-graph.spec.mjs";
   assert.deepEqual(rootEngineTestSelectors(command), [
-    'shared/engine/.test-build/a/*.spec.js',
-    'shared/engine/generators/skills/publishSkillTree.spec.mjs',
+    'shared/engine/.test-build/**/*.spec.js',
+    'shared/engine/**/*.spec.mjs',
   ]);
   assert.throws(() => rootEngineTestSelectors('node --test .test-build/a/*.spec.js'), /routing changed/);
 });
