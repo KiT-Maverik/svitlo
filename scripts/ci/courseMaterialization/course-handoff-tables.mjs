@@ -28,7 +28,7 @@ function prUrl(value, repository) {
   if (!value || value === '—') return null;
   let raw = value.trim();
   const markdown = /^\[(.*)\]\((https:\/\/github\.com\/[^()\s]+)\)$/.exec(raw);
-  if (markdown) raw = markdown[1];
+  if (markdown) raw = markdown[2];
   let match = /^#([1-9]\d*)$/.exec(raw);
   if (match) {
     if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository ?? ''))
@@ -195,7 +195,7 @@ function render(kind, rows, previous, lessons, lessonLinks) {
  */
 function pruneArchived(body) {
   const pattern =
-    /\n### (Lessons|Episodes|Assessments)\n\n(?:\*\*[^\n]+\*\*\n\n)?<!-- (archived-svitlo-course-[a-z0-9-]+:v1):begin -->[\s\S]*?<!-- \2:end -->\n?/g;
+    /\n### (Lessons|Episodes|Assessments)\n+(?:\*\*[^\n]+\*\*\n+)?<!-- (archived-svitlo-course-[a-z0-9-]+:v1):begin -->[\s\S]*?<!-- \2:end -->\n?/g;
   const cleaned = body.replace(pattern, '\n');
   if (cleaned.includes('<!-- archived-svitlo-course-'))
     throw Error('Malformed or unrecognized archived Course inventory block');
