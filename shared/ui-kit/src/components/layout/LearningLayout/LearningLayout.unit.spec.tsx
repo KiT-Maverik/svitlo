@@ -136,7 +136,7 @@ describe('LearningLayout preparation', () => {
         progress={{ ready: true, step: 0, lastStep: 1, testDone: false }}
         topics={[]}
         actions={{ back: vi.fn(), next: vi.fn(), skip: vi.fn() }}
-        profileSettingsHref="#"
+        profileSettingsHref="/uk/profile/settings"
       >
         <p>Вміст уроку</p>
       </LearningLayout>,
@@ -144,9 +144,30 @@ describe('LearningLayout preparation', () => {
 
     fireEvent.click(screen.getByRole('button', { name: uk.actions.profile }));
     const profileSettings = screen.getByRole('menuitem', { name: uk.actions.profileSettings });
-    expect(profileSettings).toHaveAttribute('href', '#');
+    expect(profileSettings).toHaveAttribute('href', '/uk/profile/settings');
     fireEvent.click(profileSettings);
     expect(screen.getByRole('button', { name: uk.actions.openSettings })).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('keeps quick settings usable without an account settings route', () => {
+    render(
+      <LearningLayout
+        locale="uk-UA"
+        messages={uk}
+        pathname="/uk/lesson/uk/test"
+        progress={{ ready: true, step: 0, lastStep: 1, testDone: false }}
+        topics={[]}
+        actions={{ back: vi.fn(), next: vi.fn(), skip: vi.fn() }}
+      >
+        <p>Вміст уроку</p>
+      </LearningLayout>,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: uk.actions.profile }));
+    expect(screen.queryByRole('menuitem', { name: uk.actions.profileSettings })).not.toBeInTheDocument();
+    fireEvent.keyDown(document, { key: 'Escape' });
+    fireEvent.click(screen.getByRole('button', { name: uk.actions.openSettings }));
+    expect(screen.getByRole('heading', { name: uk.settingsTitle })).toBeVisible();
   });
 
   it('shows an accessible error and offers retry while keeping lesson content inert', () => {

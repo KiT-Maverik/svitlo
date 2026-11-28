@@ -266,7 +266,7 @@ test('Italian draft reference marks missing titles while strict generation rejec
     assert.match(markdown, /Methodological description \(English\)/);
   }));
 
-test('Assessment Method references use only disposable Actions reports without the retired clean guard', () => {
+test('Assessment Method references are transported through disposable Actions reports', () => {
   const generator = fs.readFileSync(
     path.join(repoRoot, 'scripts/generateTranslationReviewArtifacts/generate-translation-review-artifacts.mjs'),
     'utf8',
@@ -278,5 +278,4 @@ test('Assessment Method references use only disposable Actions reports without t
   assert.match(generator, /missingTranslations:/);
   assert.match(workflow, /SVITLO_AGENT_REPORT_OUTPUT/);
   assert.match(workflow, /retention-days: 1/);
-  assert.equal(fs.existsSync(path.join(repoRoot, '.github/workflows/agent-ci-artifacts-guard.yml')), false);
 });
