@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
-import { defineCode, readCodeSource } from './index';
+import { code_Data_Schema, defineCode, readCodeSource } from './index';
 
 const id = 'e5235ac2-2c44-4c10-8c48-3c7bad649011';
 const scope = { languages: ['uk'] as const };
@@ -33,8 +33,11 @@ describe('Configurators', () => {
             params: { language: 'python', codeAsText: source },
             locale: {},
           });
-          assert.equal(block.build.props(scope).base.params.codeAsText, source);
-          assert.equal(JSON.stringify(block.build.props(scope)).includes('code.py'), false);
+          const published = block.build.data(scope);
+          assert.equal(published.base.params.codeAsText, source);
+          assert.equal(code_Data_Schema.safeParse(published.base).success, true);
+          assert.equal(published.locale, undefined);
+          assert.equal(JSON.stringify(published).includes('code.py'), false);
         } finally {
           rmSync(root, { recursive: true, force: true });
         }
@@ -55,7 +58,7 @@ describe('Configurators', () => {
 
       test('publishes original source and requested replacement values', () => {
         const code = defineCode<'sample', ['en', 'uk']>(config());
-        const resource = code.build.props(scope);
+        const resource = code.build.data(scope);
         assert.equal(resource.base.params.codeAsText, 'print(%_%NAME%_%)');
         assert.deepEqual(resource.locale, { uk: { locale: { variables: { NAME: "'Ада'" } } } });
         assert.equal(JSON.stringify(resource).includes("'Ada'"), false);
@@ -69,7 +72,7 @@ describe('Configurators', () => {
         );
         const patch = code.build.overrides({ locale: { variables: { NAME: { uk: "'Оля'" } } } }, scope);
         assert.deepEqual(patch.locale, { uk: { locale: { variables: { NAME: "'Оля'" } } } });
-        assert.equal(code.build.props(scope).locale?.uk?.locale.variables?.NAME, "'Ада'");
+        assert.equal(code.build.data(scope).locale?.uk?.locale.variables?.NAME, "'Ада'");
       });
     });
   });

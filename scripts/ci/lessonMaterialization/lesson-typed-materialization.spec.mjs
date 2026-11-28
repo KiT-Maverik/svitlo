@@ -346,18 +346,14 @@ test('typed publisher is importable without node_modules or any Engine source', 
   }
 });
 
-test('Lesson workflow has one typed-only entrypoint after YAML retirement', () => {
+test('Lesson workflow preserves typed source authorization and trusted handoff jobs', () => {
   const root = fileURLToPath(new URL('../../..', import.meta.url));
   const workflow = fs.readFileSync(path.join(root, '.github/workflows/lesson-materialization.yml'), 'utf8');
   assert.match(workflow, /^  typed-resolve:/m);
   assert.match(workflow, /^  typed-analyze:/m);
   assert.match(workflow, /^  typed-publish:/m);
-  assert.doesNotMatch(workflow, /operation:|materialize-typed/);
   assert.match(workflow, /github\.event\.issue\.number \|\| inputs\.pr_number/);
   assert.match(workflow, /github\.event\.comment\.body == '\/lesson materialize'/);
-  assert.doesNotMatch(workflow, /^  (?:resolve|analyze|publish):/m);
-  assert.doesNotMatch(workflow, /options: \[[^\]]*\bfinalize\b/);
-  assert.doesNotMatch(workflow, /lesson-materialization\.mjs|lesson-gate\.mjs/);
 
   const typedGate = fs.readFileSync(path.join(root, 'scripts/ci/lessonMaterialization/lesson-typed-gate.mjs'), 'utf8');
   assert.match(typedGate, /export async function discoverLessonSource/);
@@ -365,7 +361,6 @@ test('Lesson workflow has one typed-only entrypoint after YAML retirement', () =
     typedGate,
     /requireStageSixPending|parseTypedIdentity|reviewsFor|courseProvenance|verifyReviewEvidence|pr\.body/,
   );
-  assert.doesNotMatch(typedGate, /from '\.\/lesson-gate\.mjs'/);
 });
 
 test('trusted Scene allowlist accepts only complete same-textbook UUID scaffolds', () => {

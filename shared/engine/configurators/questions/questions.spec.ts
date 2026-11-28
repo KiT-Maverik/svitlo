@@ -13,13 +13,24 @@ import {
   defineOrderSequence,
   defineSelectMultipleAnswers,
   defineSelectOneAnswer,
-  selectOneAnswer_Props_Schema,
+  selectOneAnswer_Data_Schema,
 } from './index';
 
 describe('Configurators', () => {
   describe('Questions', () => {
     describe('question configurators', () => {
       const scope = { languages: ['en', 'uk'] as const };
+      const atPath = (value: unknown, ...keys: string[]): unknown => {
+        let current: unknown = value;
+        for (const key of keys) {
+          assert.ok(
+            current !== null && typeof current === 'object' && key in current,
+            'Missing output property: ' + key,
+          );
+          current = (current as Record<string, unknown>)[key];
+        }
+        return current;
+      };
       const id = 'b775647f-203d-481a-a1c7-4d331c779d6a';
       const block = <const Slug extends string>(slug: Slug, text: string) =>
         defineText({ id, slug, type: 'text', params: {}, locale: { value: text } });
@@ -28,10 +39,8 @@ describe('Configurators', () => {
       const no = block('no', 'No');
       const maybe = block('maybe', 'Maybe');
       const extra = block('extra', 'Extra');
-      const collection = <const Slug extends string, T extends { slug: Slug }>(value: T) => ({
-        items: { [value.slug]: value } as Record<Slug, T>,
-        order: [value.slug] as Slug[],
-      });
+      const collection = <const Slug extends string, T extends { slug: Slug }>(value: T) =>
+        ({ children: [value.slug], [value.slug]: value }) as { children: Slug[] } & Record<Slug, T>;
       const prompt = { question: collection(promptBlock) };
       const params = { assessmentMethod: 'retrieval' as const, restrictions: ['dyslexia' as const] };
       const localized = { en: 'Answer', uk: 'Відповідь' } as const;
@@ -62,7 +71,7 @@ describe('Configurators', () => {
           (() => {
             const config = {
               ...common('matchBlocks'),
-              content: { ...prompt, pairs: { items: { pairOne: { left: yes, right: no } }, order: ['pairOne'] } },
+              content: { ...prompt, pairs: { pairOne: { left: yes, right: no }, children: ['pairOne'] } },
             };
             return defineMatchBlocks<typeof config.slug, typeof config.content, ['en', 'uk']>(config);
           })(),
@@ -102,7 +111,7 @@ describe('Configurators', () => {
               locale: { placeholder: localized },
               content: {
                 ...prompt,
-                slots: { items: { slotOne: { correctAnswer: yes } }, order: ['slotOne'] },
+                slots: { slotOne: { correctAnswer: yes }, children: ['slotOne'] },
                 distractors: collection(no),
               },
             };
@@ -115,8 +124,8 @@ describe('Configurators', () => {
               content: {
                 ...prompt,
                 slots: {
-                  items: { slotOne: { correctAnswers: { first: 'Yes', second: localized } } },
-                  order: ['slotOne'],
+                  slotOne: { correctAnswers: { first: 'Yes', second: localized } },
+                  children: ['slotOne'],
                 },
               },
             };
@@ -128,15 +137,15 @@ describe('Configurators', () => {
           assert.equal(question.id, id);
           assert.equal(question.slug, 'questionOne');
           assert.equal(question.config.base.type, question.type);
-          assert.equal(typeof question.build.props, 'function');
+          assert.equal(typeof question.build.data, 'function');
           assert.equal(typeof question.build.overrides, 'function');
           assert.equal('override' in question, false);
           assert.equal('disable' in question, false);
           assert.equal('overrides' in question.config, false);
-          const a = question.build.props(scope);
-          const b = question.build.props(scope);
+          const a = question.build.data(scope);
+          const b = question.build.data(scope);
           assert.deepEqual(a, b);
-          assert.deepEqual((a.base.content as { question: { slug: string }[] }).question[0].slug, 'promptBlock');
+          assert.equal(atPath(a.base.content, 'question', 'promptBlock', 'slug'), 'promptBlock');
           assert.doesNotThrow(() => JSON.stringify(a));
           const override = question.build.overrides as (patch: never, options: typeof scope) => unknown;
           assert.doesNotThrow(() => JSON.stringify(override({ params: { disabled: true } } as never, scope)));
@@ -145,7 +154,7 @@ describe('Configurators', () => {
         }
         assert.equal(
           (
-            instances[0].build.props(scope).base.content as unknown as {
+            instances[0].build.data(scope).base.content as unknown as {
               answers: { correct: { yes: { slug: string } } };
             }
           ).answers.correct.yes.slug,
@@ -153,30 +162,20 @@ describe('Configurators', () => {
         );
         assert.equal(
           (
-            instances[2].build.props(scope).base.content as unknown as {
+            instances[2].build.data(scope).base.content as unknown as {
               pairs: { pairOne: { left: { slug: string } } };
             }
           ).pairs.pairOne.left.slug,
           'yes',
         );
-        assert.equal(
-          (instances[5].build.props(scope).base.content as { sequence: { slug: string }[] }).sequence[0].slug,
-          'yes',
-        );
+        assert.equal(atPath(instances[5].build.data(scope).base.content, 'sequence', 'yes', 'slug'), 'yes');
+        assert.equal(atPath(instances[6].build.data(scope).base.content, 'correctSequence', 'yes', 'slug'), 'yes');
         assert.equal(
           (
-            instances[6].build.props(scope).base.content as {
-              correctSequence: { slug: string }[];
+            instances[7].build.data(scope).base.content as {
+              slots: { children: string[] };
             }
-          ).correctSequence[0].slug,
-          'yes',
-        );
-        assert.equal(
-          (
-            instances[7].build.props(scope).base.content as {
-              slots: { selector: string }[];
-            }
-          ).slots[0].selector,
+          ).slots.children[0],
           'slotOne',
         );
       });
@@ -194,59 +193,149 @@ describe('Configurators', () => {
           {
             content: {
               question: {
-                items: { promptBlock: false },
-                additionalItems: { extra },
-                order: ['extra'],
+                promptBlock: false,
+                extra,
+                children: ['extra'],
               },
             },
           },
           scope,
         );
-        assert.deepEqual(
-          (override.base.content as { question: { slug: string }[] }).question.map(item => item.slug),
-          ['extra'],
-        );
+        assert.deepEqual((override.base.content as { question: { children: string[] } }).question.children, ['extra']);
         assert.throws(
           () =>
             question.build.overrides(
               {
-                content: { question: { items: { promptBlock: false } } },
+                content: { question: { promptBlock: false } },
               },
               scope,
             ),
-          /order/,
+          /children/,
         );
         assert.throws(
           () =>
             question.build.overrides(
               {
-                content: { question: { order: ['notFound'] } },
+                content: { question: { children: ['notFound'] as never } },
               },
               scope,
             ),
-          /Unknown slug/,
+          /Unknown or disabled child/,
         );
         assert.throws(
           () =>
             question.build.overrides(
               {
-                content: { question: { items: { promptBlock: { id: 'changed' } as never } } },
+                content: { question: { promptBlock: { id: 'changed' } as never } },
               },
               scope,
             ),
           /overrides/,
         );
         assert.deepEqual(
-          (
-            question.build.props(scope).base.content as {
-              question: { slug: string }[];
-            }
-          ).question[0].slug,
+          atPath(question.build.data(scope).base.content, 'question', 'promptBlock', 'slug'),
           'promptBlock',
         );
       });
 
-      test('Question localized answers and slots publish full Props-shaped arrays and sparse language patches', () => {
+      test('Question prompt and scoring groups publish only explicit sparse child patches', () => {
+        const note = defineText<'note', ['en', 'uk']>({
+          id: 'b775647f-203d-481a-a1c7-4d331c779d6b',
+          slug: 'note',
+          type: 'text',
+          params: {},
+          locale: { value: { en: 'Read carefully', uk: 'Читайте уважно' } },
+        });
+        const config = {
+          ...common('answerWithNumber'),
+          params: { ...params, correctAnswers: [5] },
+          locale: { placeholder: localized },
+          content: {
+            question: { children: ['promptBlock', 'note'], promptBlock, note },
+          },
+        };
+        const question = defineAnswerWithNumber<typeof config.slug, typeof config.content, ['en', 'uk']>(config);
+
+        assert.deepEqual(question.build.overrides({}, scope), { base: {}, locale: undefined });
+        assert.deepEqual(question.build.overrides({ content: { question: {} } }, scope), {
+          base: {},
+          locale: undefined,
+        });
+        const oneChild = question.build.overrides(
+          { content: { question: { promptBlock: { params: { disabled: true } } } } },
+          scope,
+        );
+        assert.deepEqual(oneChild.base, {
+          content: { question: { promptBlock: { params: { disabled: true } } } },
+        });
+        assert.equal(oneChild.locale, undefined);
+        const localizedPatch = question.build.overrides(
+          { content: { question: { note: { locale: { value: { uk: 'Оновлено' } } } } } },
+          { languages: ['uk'] },
+        );
+        assert.deepEqual(localizedPatch.base, {});
+        assert.deepEqual(localizedPatch.locale?.uk, {
+          content: { question: { note: { locale: { value: 'Оновлено' } } } },
+        });
+        assert.equal(localizedPatch.locale?.en, undefined);
+        const structural = question.build.overrides(
+          { content: { question: { note: false, children: ['promptBlock'] } } },
+          scope,
+        );
+        assert.deepEqual((structural.base.content as { question: { children: string[] } }).question.children, [
+          'promptBlock',
+        ]);
+        assert.equal('note' in (structural.base.content as { question: Record<string, unknown> }).question, false);
+        assert.deepEqual(
+          (question.build.data(scope).base.content as { question: { children: string[] } }).question.children,
+          ['promptBlock', 'note'],
+        );
+
+        const selectConfig = { ...common('selectOneAnswer'), content: { ...prompt, answers } };
+        const select = defineSelectOneAnswer<typeof selectConfig.slug, typeof selectConfig.content, ['en', 'uk']>(
+          selectConfig,
+        );
+        assert.deepEqual(select.build.overrides({ content: { answers: { correct: {} } } }, scope), {
+          base: {},
+          locale: undefined,
+        });
+        assert.deepEqual(
+          select.build.overrides(
+            {
+              content: { answers: { incorrect: { no: { params: { disabled: true } } } } },
+            },
+            scope,
+          ).base,
+          { content: { answers: { incorrect: { no: { params: { disabled: true } } } } } },
+        );
+      });
+
+      test('Question matching pairs keep semantic child roles sparse', () => {
+        const config = {
+          ...common('matchBlocks'),
+          content: {
+            ...prompt,
+            pairs: { children: ['pairOne'], pairOne: { left: yes, right: no } },
+          },
+        };
+        const question = defineMatchBlocks<typeof config.slug, typeof config.content, ['en', 'uk']>(config);
+        assert.deepEqual(question.build.overrides({ content: { pairs: {} } }, scope), { base: {}, locale: undefined });
+        const localized = question.build.overrides(
+          { content: { pairs: { pairOne: { left: { locale: { value: { uk: 'Ліворуч' } } } } } } },
+          { languages: ['uk'] },
+        );
+        assert.deepEqual(localized.base, {});
+        assert.deepEqual(localized.locale?.uk, {
+          content: { pairs: { pairOne: { left: { locale: { value: 'Ліворуч' } } } } },
+        });
+        assert.equal(JSON.stringify(localized).includes('"right"'), false);
+        assert.deepEqual(
+          (question.build.data(scope).base.content as { pairs: { children: string[] } }).pairs.children,
+          ['pairOne'],
+        );
+      });
+
+      test('Question localized answers and slots preserve semantic Data groups and sparse languages', () => {
         const text = (() => {
           const config = {
             ...common('answerWithText'),
@@ -254,7 +343,7 @@ describe('Configurators', () => {
           };
           return defineAnswerWithText<typeof config.slug, typeof config.content, ['en', 'uk']>(config);
         })();
-        const props = text.build.props(scope);
+        const props = text.build.data(scope);
         assert.deepEqual((props.locale?.uk as { locale: { correctAnswers: string[] } }).locale.correctAnswers, [
           'Yes',
           'Відповідь',
@@ -277,22 +366,38 @@ describe('Configurators', () => {
             locale: { placeholder: localized },
             content: {
               ...prompt,
-              slots: { items: { one: { correctAnswers: { yes: 'Yes', another: localized } } }, order: ['one'] },
+              slots: { one: { correctAnswers: { yes: 'Yes', another: localized } }, children: ['one'] },
             },
           };
           return defineFillBlanksWithText<typeof config.slug, typeof config.content, ['en', 'uk']>(config);
         })();
-        assert.deepEqual((blanks.build.props(scope).locale?.uk as { locale: { slots: unknown[] } }).locale.slots, [
-          { selector: 'one', correctAnswers: ['Yes', 'Відповідь'] },
-        ]);
+        assert.deepEqual(
+          (
+            blanks.build.data(scope).locale?.uk as {
+              locale: { slots: { children: string[]; one: { correctAnswers: string[] } } };
+            }
+          ).locale.slots,
+          {
+            children: ['one'],
+            one: { correctAnswers: ['Yes', 'Відповідь'] },
+          },
+        );
         const sparse = blanks.build.overrides(
-          { content: { slots: { items: { one: { correctAnswers: { another: { uk: 'Так' } } } } } } },
+          { content: { slots: { one: { correctAnswers: { another: { uk: 'Так' } } } } } },
           scope,
         );
         assert.equal(sparse.locale?.en, undefined);
-        assert.deepEqual((sparse.locale?.uk as { locale: { slots: unknown[] } }).locale.slots, [
-          { selector: 'one', correctAnswers: ['Yes', 'Так'] },
-        ]);
+        assert.deepEqual(
+          (
+            sparse.locale?.uk as {
+              locale: { slots: { children: string[]; one: { correctAnswers: string[] } } };
+            }
+          ).locale.slots,
+          {
+            children: ['one'],
+            one: { correctAnswers: ['Yes', 'Так'] },
+          },
+        );
       });
 
       test('numeric scoring values remain atomic and Question build results are isolated', () => {
@@ -303,17 +408,17 @@ describe('Configurators', () => {
         };
         const question = defineAnswerWithNumber<typeof input.slug, typeof input.content, ['en', 'uk']>(input);
         assert.equal(answerWithNumber_Config_Schema.safeParse(input).success, true);
-        const first = question.build.props(scope);
+        const first = question.build.data(scope);
         const patch = question.build.overrides({ params: { correctAnswers: [7], restrictions: [] } }, scope);
         assert.deepEqual((patch.base.params as { correctAnswers: number[] }).correctAnswers, [7]);
         (patch.base.params as { correctAnswers: number[] }).correctAnswers.push(8);
         assert.deepEqual(
-          (question.build.props(scope).base.params as { correctAnswers: number[] }).correctAnswers,
+          (question.build.data(scope).base.params as { correctAnswers: number[] }).correctAnswers,
           [1, 2],
         );
         (first.base.params as { correctAnswers: number[] }).correctAnswers.push(3);
         assert.deepEqual(
-          (question.build.props(scope).base.params as { correctAnswers: number[] }).correctAnswers,
+          (question.build.data(scope).base.params as { correctAnswers: number[] }).correctAnswers,
           [1, 2],
         );
         assert.throws(() => question.build.overrides({ params: { correctAnswers: ['two'] } } as never, scope));
@@ -326,10 +431,7 @@ describe('Configurators', () => {
         })();
         assert.throws(
           () =>
-            one.build.overrides(
-              { content: { answers: { correct: { items: { yes: { params: { disabled: true } } } } } } },
-              scope,
-            ),
+            one.build.overrides({ content: { answers: { correct: { yes: { params: { disabled: true } } } } } }, scope),
           /enabled ContentBlock/,
         );
 
@@ -343,7 +445,7 @@ describe('Configurators', () => {
         assert.throws(
           () =>
             multiple.build.overrides(
-              { content: { answers: { correct: { items: { yes: { params: { disabled: true } } } } } } },
+              { content: { answers: { correct: { yes: { params: { disabled: true } } } } } },
               scope,
             ),
           /enabled ContentBlock/,
@@ -352,16 +454,13 @@ describe('Configurators', () => {
         const match = (() => {
           const config = {
             ...common('matchBlocks'),
-            content: { ...prompt, pairs: { items: { pairOne: { left: yes, right: no } }, order: ['pairOne'] } },
+            content: { ...prompt, pairs: { pairOne: { left: yes, right: no }, children: ['pairOne'] } },
           };
           return defineMatchBlocks<typeof config.slug, typeof config.content, ['en', 'uk']>(config);
         })();
         assert.throws(
           () =>
-            match.build.overrides(
-              { content: { pairs: { items: { pairOne: { left: { params: { disabled: true } } } } } } },
-              scope,
-            ),
+            match.build.overrides({ content: { pairs: { pairOne: { left: { params: { disabled: true } } } } } }, scope),
           /enabled ContentBlock/,
         );
 
@@ -371,7 +470,7 @@ describe('Configurators', () => {
             locale: { placeholder: 'Fill' },
             content: {
               ...prompt,
-              slots: { items: { slotOne: { correctAnswer: yes } }, order: ['slotOne'] },
+              slots: { slotOne: { correctAnswer: yes }, children: ['slotOne'] },
               distractors: collection(no),
             },
           };
@@ -381,7 +480,7 @@ describe('Configurators', () => {
           () =>
             blanks.build.overrides(
               {
-                content: { slots: { items: { slotOne: { correctAnswer: { params: { disabled: true } } } } } },
+                content: { slots: { slotOne: { correctAnswer: { params: { disabled: true } } } } },
               },
               scope,
             ),
@@ -396,11 +495,7 @@ describe('Configurators', () => {
           return defineOrderSequence<typeof config.slug, typeof config.content, ['en', 'uk']>(config);
         })();
         assert.throws(
-          () =>
-            sequence.build.overrides(
-              { content: { sequence: { items: { yes: { params: { disabled: true } } } } } },
-              scope,
-            ),
+          () => sequence.build.overrides({ content: { sequence: { yes: { params: { disabled: true } } } } }, scope),
           /enabled ContentBlock/,
         );
 
@@ -413,24 +508,26 @@ describe('Configurators', () => {
           return defineBuildAnswerWithBlocks<typeof config.slug, typeof config.content, ['en', 'uk']>(config);
         })();
         assert.throws(
-          () =>
-            built.build.overrides(
-              { content: { correctSequence: { items: { yes: { params: { disabled: true } } } } } },
-              scope,
-            ),
+          () => built.build.overrides({ content: { correctSequence: { yes: { params: { disabled: true } } } } }, scope),
           /enabled ContentBlock/,
         );
       });
 
       test('SelectMultipleAnswers rejects partially disabled correct answer sets', () => {
-        const secondCorrect = block('secondCorrect', 'Second correct answer');
+        const secondCorrect = defineText({
+          id: 'b775647f-203d-481a-a1c7-4d331c779d6b',
+          slug: 'secondCorrect',
+          type: 'text',
+          params: {},
+          locale: { value: 'Second correct answer' },
+        });
         const multi = (() => {
           const config = {
             ...common('selectMultipleAnswers'),
             content: {
               ...prompt,
               answers: {
-                correct: { items: { yes, secondCorrect }, order: ['yes', 'secondCorrect'] },
+                correct: { yes, secondCorrect, children: ['yes', 'secondCorrect'] },
                 incorrect: collection(no),
                 distractors: collection(maybe),
               },
@@ -442,7 +539,7 @@ describe('Configurators', () => {
           () =>
             multi.build.overrides(
               {
-                content: { answers: { correct: { items: { yes: { params: { disabled: true } } } } } },
+                content: { answers: { correct: { yes: { params: { disabled: true } } } } },
               },
               scope,
             ),
@@ -458,10 +555,10 @@ describe('Configurators', () => {
           };
           return defineSelectOneAnswer<typeof config.slug, typeof config.content, ['en', 'uk']>(config);
         })();
-        const built = question.build.props(scope);
+        const built = question.build.data(scope);
         assert.deepEqual(built.base.locale, {});
         assert.equal(built.locale, undefined);
-        assert.equal(selectOneAnswer_Props_Schema.safeParse(built.base).success, true);
+        assert.equal(selectOneAnswer_Data_Schema.safeParse(built.base).success, true);
         // A sparse patch must not inject empty locale data.
         const patch = question.build.overrides({ params: { restrictions: [] } }, scope);
         assert.equal(Object.hasOwn(patch.base, 'locale'), false);
@@ -481,7 +578,7 @@ describe('Configurators', () => {
           };
           return defineAnswerWithText<typeof config.slug, typeof config.content, ['en', 'uk', 'pl']>(config);
         })();
-        const published = question.build.props({ languages: ['uk'] });
+        const published = question.build.data({ languages: ['uk'] });
         assert.deepEqual(Object.keys(published.locale ?? {}), ['uk']);
         assert.deepEqual((published.locale?.uk as { locale: { correctAnswers: string[] } }).locale.correctAnswers, [
           'Так',
@@ -502,10 +599,10 @@ describe('Configurators', () => {
           undefined,
         );
 
-        assert.throws(() => question.build.props({ languages: [] }), /nonempty languages/);
-        assert.throws(() => question.build.props({ languages: ['uk', 'uk'] }), /unique/);
-        assert.throws(() => question.build.props({ languages: ['bad'] as never }));
-        assert.throws(() => (question.build.props as (options?: unknown) => unknown)(), /languages/);
+        assert.throws(() => question.build.data({ languages: [] }), /nonempty languages/);
+        assert.throws(() => question.build.data({ languages: ['uk', 'uk'] }), /unique/);
+        assert.throws(() => question.build.data({ languages: ['bad'] as never }));
+        assert.throws(() => (question.build.data as (options?: unknown) => unknown)(), /languages/);
       });
 
       test('publication validates selected child translations without requiring unselected ones', () => {
@@ -525,7 +622,7 @@ describe('Configurators', () => {
           };
           return defineAnswerWithNumber<typeof config.slug, typeof config.content, ['en', 'uk']>(config);
         })();
-        assert.deepEqual(Object.keys(question.build.props({ languages: ['uk'] }).locale ?? {}), ['uk']);
+        assert.deepEqual(Object.keys(question.build.data({ languages: ['uk'] }).locale ?? {}), ['uk']);
 
         const missing = defineText<'missingEnglish', ['uk']>({
           id,
@@ -543,10 +640,10 @@ describe('Configurators', () => {
           };
           return defineAnswerWithNumber<typeof config.slug, typeof config.content, ['uk']>(config);
         })();
-        assert.doesNotThrow(() => badQuestion.build.props({ languages: ['uk'] }));
+        assert.doesNotThrow(() => badQuestion.build.data({ languages: ['uk'] }));
         // Requesting an unsupported locale here is intentional: exercise the runtime guard.
         assert.throws(
-          () => badQuestion.build.props({ languages: ['en' as never] }),
+          () => badQuestion.build.data({ languages: ['en' as never] }),
           /ContentBlock publication|Invalid publication for language en/,
         );
       });
@@ -559,7 +656,7 @@ describe('Configurators', () => {
           };
           return defineOrderSequence<typeof config.slug, typeof config.content, ['en', 'uk']>(config);
         })();
-        assert.equal(question.build.props({ languages: ['uk', 'en'] }).locale, undefined);
+        assert.equal(question.build.data({ languages: ['uk', 'en'] }).locale, undefined);
       });
 
       test('nested child overrides publish only the explicitly requested locale', () => {
@@ -583,18 +680,17 @@ describe('Configurators', () => {
           {
             content: {
               question: {
-                items: {
-                  translatedPrompt: { locale: { value: { uk: 'Оновлено', en: 'Updated', pl: 'Zmienione' } } },
-                },
+                translatedPrompt: { locale: { value: { uk: 'Оновлено', en: 'Updated', pl: 'Zmienione' } } },
               },
             },
           },
           { languages: ['uk'] },
         );
         assert.deepEqual(Object.keys(patch.locale ?? {}), ['uk']);
-        const blocks = (patch.locale?.uk as { content: { question: { locale: { value: string } }[] } }).content
-          .question;
-        assert.equal(blocks[0].locale.value, 'Оновлено');
+        assert.equal(
+          atPath(patch.locale?.uk, 'content', 'question', 'translatedPrompt', 'locale', 'value'),
+          'Оновлено',
+        );
       });
 
       test('localized answer and text-slot projections reject only missing selected translations', () => {
@@ -605,9 +701,9 @@ describe('Configurators', () => {
           };
           return defineAnswerWithText<typeof config.slug, typeof config.content, ['uk']>(config);
         })();
-        assert.doesNotThrow(() => answer.build.props({ languages: ['uk'] }));
+        assert.doesNotThrow(() => answer.build.data({ languages: ['uk'] }));
         // Explicitly bypass the compile-time scope to verify the runtime rejection.
-        assert.throws(() => answer.build.props({ languages: ['en' as never] }), /Incomplete accepted-answer set/);
+        assert.throws(() => answer.build.data({ languages: ['en' as never] }), /Incomplete accepted-answer set/);
 
         const slot = (() => {
           const config = {
@@ -615,13 +711,13 @@ describe('Configurators', () => {
             locale: { placeholder: 'Answer' },
             content: {
               ...prompt,
-              slots: { items: { firstSlot: { correctAnswers: { yes: { uk: 'Так' } } } }, order: ['firstSlot'] },
+              slots: { firstSlot: { correctAnswers: { yes: { uk: 'Так' } } }, children: ['firstSlot'] },
             },
           };
           return defineFillBlanksWithText<typeof config.slug, typeof config.content, ['uk']>(config);
         })();
-        assert.doesNotThrow(() => slot.build.props({ languages: ['uk'] }));
-        assert.throws(() => slot.build.props({ languages: ['en' as never] }), /Incomplete text slot/);
+        assert.doesNotThrow(() => slot.build.data({ languages: ['uk'] }));
+        assert.throws(() => slot.build.data({ languages: ['en' as never] }), /Incomplete text slot/);
       });
     });
   });

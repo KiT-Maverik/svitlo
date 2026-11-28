@@ -53,22 +53,34 @@ describe('ProfileMenu', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
-  it('links to profile settings without opening quick settings', async () => {
+  it('omits unavailable profile settings and supports keyboard opening and dismissal', async () => {
+    const user = userEvent.setup();
     render(<ProfileMenu messages={messages} />);
-    await userEvent.click(screen.getByRole('button', { name: messages.actions.profile }));
-    const settings = screen.getByRole('menuitem', { name: messages.actions.profileSettings });
-    expect(settings).toHaveAttribute('href', '#');
-    await userEvent.click(settings);
+    const trigger = screen.getByRole('button', { name: messages.actions.profile });
+    trigger.focus();
+    await user.keyboard('{Enter}');
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.queryByRole('menuitem', { name: messages.actions.profileSettings })).not.toBeInTheDocument();
+    await user.keyboard('{Escape}');
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
-  it('accepts a host-provided settings URL', async () => {
+  it('exposes a keyboard-focusable host-provided settings destination, not an action stub', async () => {
+    const user = userEvent.setup();
     render(<ProfileMenu messages={messages} settingsHref="/uk/profile/settings" />);
+    await user.click(screen.getByRole('button', { name: messages.actions.profile }));
+    const settings = screen.getByRole('menuitem', { name: messages.actions.profileSettings });
+    expect(settings).toHaveAttribute('href', '/uk/profile/settings');
+    settings.focus();
+    expect(settings).toHaveFocus();
+    await user.keyboard('{Escape}');
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
+  });
+
+  it.each(['#', '  '])('rejects an explicitly supplied placeholder settings route %s', async href => {
+    render(<ProfileMenu messages={messages} settingsHref={href} />);
     await userEvent.click(screen.getByRole('button', { name: messages.actions.profile }));
-    expect(screen.getByRole('menuitem', { name: messages.actions.profileSettings })).toHaveAttribute(
-      'href',
-      '/uk/profile/settings',
-    );
+    expect(screen.queryByRole('menuitem', { name: messages.actions.profileSettings })).not.toBeInTheDocument();
   });
 
   it('runs the host logout action only when supplied', async () => {
@@ -86,13 +98,9 @@ describe('ProfileMenu', () => {
     expect(onLogout).not.toHaveBeenCalled();
   });
 
-  it('uses the supplied RTL localization', async () => {
+  it('uses the supplied Arabic accessible names', async () => {
     const ar = learningLayout.ar;
-    render(
-      <div dir="rtl" lang="ar-SA">
-        <ProfileMenu messages={ar} />
-      </div>,
-    );
+    render(<ProfileMenu messages={ar} settingsHref="/ar/profile/settings" />);
     await userEvent.click(screen.getByRole('button', { name: ar.actions.profile }));
     expect(screen.getByRole('menuitem', { name: ar.actions.switchProfile })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: ar.actions.profileSettings })).toBeInTheDocument();

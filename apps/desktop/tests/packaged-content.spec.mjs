@@ -3,10 +3,10 @@ import { test } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { allLanguageCodes } from '@svitlo/engine/runtime';
+import { allLanguageCodes, assembleLessonData } from '@svitlo/engine/runtime';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
-const renderer = join(root, 'dist-renderer');
+const renderer = join(root, '.vite/renderer/main_window');
 const id = 'd3048d21-8690-5255-b62c-984c69ac272c';
 const resources = join(renderer, 'data/lessons/c', id);
 
@@ -15,7 +15,7 @@ test('renderer has no Next.js server or external entrypoint', () => {
   assert.match(html, /Content-Security-Policy/);
   assert.match(html, /script-src/);
   assert.doesNotMatch(html, /https?:\/\/(?:localhost|127\.0\.0\.1)/);
-  assert.ok(existsSync(join(root, 'dist-main/main.cjs')));
+  assert.ok(existsSync(join(root, '.vite/build/main.cjs')));
 });
 test('build bundles the complete Lesson Props base and sparse selected locale', () => {
   const baseFile = join(resources, 'base.json');
@@ -23,13 +23,38 @@ test('build bundles the complete Lesson Props base and sparse selected locale', 
   const lessonBase = JSON.parse(readFileSync(baseFile, 'utf8'));
   assert.equal(lessonBase.id, id);
   assert.equal(lessonBase.type, 'lesson');
-  assert.ok(Array.isArray(lessonBase.section));
+  assert.ok(Array.isArray(lessonBase.children));
+  for (const slug of lessonBase.children) assert.equal(typeof lessonBase[slug], 'object');
   // Questions and Flashcards are separate resources, not embedded in Lesson Props.
   assert.equal(Object.hasOwn(lessonBase, 'flashcards'), false);
   assert.equal(Object.hasOwn(lessonBase, 'questions'), false);
-  assert.ok(lessonBase.params.languages.includes('uk'));
-  const ukFile = join(resources, 'uk.json');
-  if (existsSync(ukFile)) assert.ok(JSON.parse(readFileSync(ukFile, 'utf8')));
+  const published = JSON.parse(readFileSync(join(renderer, '.svitlo/publish-playground.json'), 'utf8'));
+  const lessonPrefix = 'data/lessons/c/' + id + '/';
+  assert.ok(published.files.includes(lessonPrefix + 'base.json'), 'Lesson base must be publisher-owned');
+
+  // Locale JSON is sparse: a missing file is valid only when the assembled
+  // published base already carries the complete localized data.
+  for (const [language, expectedTitle] of [
+    ['uk', 'Як рухається світло'],
+    ['en', 'How Light Travels'],
+  ]) {
+    assert.ok(lessonBase.params.languages.includes(language), 'Selected Lesson must support ' + language);
+    const relativePath = lessonPrefix + language + '.json';
+    const localeFile = join(resources, language + '.json');
+    const hasLocale = existsSync(localeFile);
+    assert.equal(
+      published.files.includes(relativePath),
+      hasLocale,
+      'The ownership manifest must match the packaged ' + language + ' locale',
+    );
+    const locale = hasLocale ? JSON.parse(readFileSync(localeFile, 'utf8')) : undefined;
+    const assembled = assembleLessonData({ base: lessonBase, locale: { [language]: locale } }, language);
+    assert.equal(assembled.locale.title, expectedTitle, 'Incorrect published Lesson title for ' + language);
+    assert.deepEqual(assembled.children, lessonBase.children);
+    for (const slug of assembled.children) {
+      assert.equal(typeof assembled[slug], 'object', 'Missing localized Lesson child ' + slug);
+    }
+  }
   assert.ok(existsSync(join(renderer, 'data/uiKit/components/uk.json')));
   const methodsRoot = join(renderer, 'data/uiKit/assessmentMethods');
   const base = JSON.parse(readFileSync(join(methodsRoot, 'base.json'), 'utf8'));
@@ -56,7 +81,6 @@ test('build bundles the complete Lesson Props base and sparse selected locale', 
   assert.ok(existsSync(join(renderer, 'data/skills/base.json')));
   assert.ok(existsSync(join(renderer, 'data/skills/uk.json')));
   assert.ok(existsSync(join(renderer, 'flags/ua.svg')));
-  const published = JSON.parse(readFileSync(join(renderer, '.svitlo/publish-playground.json'), 'utf8'));
   assert.equal(published.textbook, 'playground');
   assert.ok(published.files.some(name => name.startsWith('data/lessons/')));
   assert.ok(published.files.includes('data/skills/base.json'));
@@ -69,18 +93,4 @@ test('statically registered Scene modules are emitted as local JavaScript chunks
   const styles = readdirSync(assets).filter(name => name.endsWith('.css'));
   assert.ok(styles.length > 0, 'expected compiled textbook Scene styles');
   assert.ok(javascript.some(name => name.startsWith('2abe959c-0908-4779-afbb-b2da6c1aa4d4-')));
-});
-
-test('CI packages the existing Desktop build while standalone packaging remains self-contained', () => {
-  const scripts = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).scripts;
-  const workflow = readFileSync(resolve(root, '../../.github/workflows/desktop-ci.yml'), 'utf8');
-  assert.equal(scripts['app:pack'], 'npm run app:build && npm run app:pack:prepared');
-  assert.equal(scripts['app:pack:prepared'], 'electron-forge package');
-  assert.equal(scripts['app:pack:make:prepared'], 'electron-forge make');
-  assert.equal(scripts['app:pack:linux'], 'npm run app:build && npm run app:pack:make:prepared');
-  assert.match(workflow, /npm run app:build --workspace @svitlo\/desktop/);
-  assert.match(workflow, /npm run test:integration --workspace @svitlo\/desktop/);
-  assert.match(workflow, /npm run app:pack:prepared --workspace @svitlo\/desktop/);
-  assert.doesNotMatch(workflow, /npm run app:pack --workspace @svitlo\/desktop/);
-  assert.match(workflow, /test:packaged --workspace @svitlo\/desktop/);
 });

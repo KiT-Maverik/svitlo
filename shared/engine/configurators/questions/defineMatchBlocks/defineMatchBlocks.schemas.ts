@@ -8,12 +8,12 @@ import {
   primitiveContentBlockConfigurator_Schema,
   primitiveContentBlockResolved_Schema,
 } from '../../contentBlocks/contentBlock.schemas';
-import type { ContentBlock_Primitive_Props } from '../../contentBlocks/contentBlock.types';
+import type { ContentBlock_Primitive_Data } from '../../contentBlocks/contentBlock.types';
 import {
   createQuestionBaseSchema,
   questionBlockCollection_Config_Schema,
   questionCommonContent_Config_Schema,
-  questionCommonContent_Props_Schema,
+  questionCommonContent_Data_Schema,
   type QuestionContent,
   type QuestionMetadataOverrides,
   type QuestionPublishedContent,
@@ -26,13 +26,7 @@ export const matchBlocks_Config_Schema = questionBase.extend({
   params,
   ...addUnifiedLocale({}),
   content: questionCommonContent_Config_Schema.extend({
-    pairs: z.object({
-      items: z.record(
-        z.string(),
-        z.object({ left: primitiveContentBlockConfigurator_Schema, right: primitiveContentBlockConfigurator_Schema }),
-      ),
-      order: z.array(z.string()),
-    }),
+    pairs: z.looseObject({ children: z.array(z.string()) }),
   }),
 });
 export type Question_MatchBlocks_Config = z.infer<typeof matchBlocks_Config_Schema>;
@@ -48,18 +42,36 @@ export const matchBlocks_Override_Config_Schema: z.ZodType<Question_MatchBlocks_
   ),
 );
 
-export const matchBlocks_Props_Schema = questionBase.extend({
+export const matchBlocks_Data_Schema = questionBase.extend({
   params,
   ...addUnifiedLocale({}),
-  content: questionCommonContent_Props_Schema.extend({
-    pairs: z.record(
-      z.string(),
-      z.object({ left: primitiveContentBlockResolved_Schema, right: primitiveContentBlockResolved_Schema }),
-    ),
+  content: questionCommonContent_Data_Schema.extend({
+    pairs: z.looseObject({ children: z.array(z.string()) }).superRefine((pairs, ctx) => {
+      const keys = Object.keys(pairs).filter(key => key !== 'children');
+      if (
+        new Set(pairs.children).size !== pairs.children.length ||
+        pairs.children.length !== keys.length ||
+        keys.some(key => !pairs.children.includes(key))
+      ) {
+        ctx.addIssue({ code: 'custom', message: 'Invalid pair order' });
+      }
+      for (const key of keys) {
+        if (['constructor', '__proto__', 'prototype', 'children', 'items', 'order'].includes(key)) {
+          ctx.addIssue({ code: 'custom', path: [key], message: 'Reserved pair placement key' });
+        }
+        if (
+          !z
+            .strictObject({ left: primitiveContentBlockResolved_Schema, right: primitiveContentBlockResolved_Schema })
+            .safeParse(pairs[key]).success
+        ) {
+          ctx.addIssue({ code: 'custom', path: [key], message: 'Invalid matching pair' });
+        }
+      }
+    }),
   }),
 });
-export type Question_MatchBlocks_Props = Omit<z.infer<typeof matchBlocks_Props_Schema>, 'content'> & {
-  content: QuestionPublishedContent<ContentBlock_Primitive_Props> & {
-    pairs: Record<string, { left: ContentBlock_Primitive_Props; right: ContentBlock_Primitive_Props }>;
+export type Question_MatchBlocks_Data = Omit<z.infer<typeof matchBlocks_Data_Schema>, 'content'> & {
+  content: QuestionPublishedContent<ContentBlock_Primitive_Data> & {
+    pairs: { children: string[] } & Record<string, unknown>;
   };
 };

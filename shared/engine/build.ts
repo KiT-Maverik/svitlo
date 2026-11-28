@@ -11,7 +11,7 @@ export {
 export type * from './types/workflow/questionBankWorkflow.types';
 export type * from './types/workflow/flashcardBankWorkflow.types';
 export {
-  hashLessonReviewProps,
+  hashLessonReviewData,
   lessonReviewIdentifier,
 } from './utils/generators/hashLessonReviewProps/hashLessonReviewProps.utils';
 
@@ -89,6 +89,7 @@ export { materializeEpisodeStage5 } from './generators/materializers/episode/mat
 // Inert Course-local Lesson additions use approved Section references, not live objects.
 export type {
   CourseLessonSourcePatch,
+  CourseLessonBoundPatch,
   CourseLessonSectionReference,
 } from './types/workflow/courseLessonSourcePatch.types';
 

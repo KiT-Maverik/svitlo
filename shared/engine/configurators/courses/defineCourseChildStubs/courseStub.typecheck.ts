@@ -17,10 +17,10 @@ const chapter = defineChapter({
   type: 'chapter',
   params: {},
   locale: { title: 'Chapter' },
-  content: {
-    items: { lessonSlot: lesson, episodeSlot: episode, assessmentSlot: assessment },
-    order: ['lessonSlot', 'episodeSlot', 'assessmentSlot'],
-  },
+  children: ['lessonSlot', 'episodeSlot', 'assessmentSlot'],
+  lessonSlot: lesson,
+  episodeSlot: episode,
+  assessmentSlot: assessment,
 });
 const module = defineModule({
   id,
@@ -28,7 +28,8 @@ const module = defineModule({
   type: 'module',
   params: {},
   locale: { title: 'Module' },
-  content: { items: { chapter }, order: ['chapter'] },
+  children: ['chapter'],
+  chapter,
 });
 const course = defineCourse({
   id,
@@ -36,9 +37,10 @@ const course = defineCourse({
   type: 'course',
   params: { languages: ['en'] as const },
   locale: { title: 'Course', description: 'Draft' },
-  content: { items: { module }, order: ['module'] },
+  children: ['module'],
+  module,
 });
-course.build.props({ languages: ['en'] });
+course.build.data({ languages: ['en'] });
 
 // No stub can masquerade as the completed Configurator API.
 // @ts-expect-error A stub is never a completed Lesson.
@@ -50,7 +52,7 @@ const completedAssessment: Assessment_Configurator = assessment;
 // @ts-expect-error Stub overrides are not authorable.
 lesson.build.overrides({}, { languages: ['en'] });
 // @ts-expect-error Course authoring declares only English here.
-course.build.props({ languages: ['pl'] });
+course.build.data({ languages: ['pl'] });
 
 void completedLesson;
 void completedEpisode;

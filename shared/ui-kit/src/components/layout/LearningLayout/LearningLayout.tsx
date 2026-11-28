@@ -46,7 +46,7 @@ export interface LearningLayoutProps {
   profiles?: readonly LearningProfile[];
   onProfileChange?: (profileId: string) => void;
   onLogout?: () => void;
-  /** Profile-settings destination; defaults to a placeholder hash. */
+  /** Optional host-owned profile-settings destination; absent routes are not shown. */
   profileSettingsHref?: string;
   /** Optional page-specific controls inside the existing right settings drawer. */
   settingsContent?: ReactNode | ((actions: { closeSettings: () => void }) => ReactNode);

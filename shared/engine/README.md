@@ -11,6 +11,11 @@ Use `import { defineSkill } from '@svitlo/engine/build'` in authored textbook fi
 
 The browser graph check `node scripts/check-engine-runtime-graph.mjs` bundles `shared/engine/runtime.ts` for the browser, rejecting Node dependencies and build-only input modules. The Engine test script invokes this guard.
 
+`npm test --workspace @svitlo/engine` compiles the TypeScript tests and runs every
+compiled `*.spec.js` plus every Engine-owned `*.spec.mjs` through recursive
+globs. New test files under the Engine source tree enter the standard suite
+without adding paths to `package.json`.
+
 Migration from legacy Engine subpath imports is provided by `node scripts/migrateEngineImports/migrate-engine-imports.mjs --write`, with `--check` for verification. Imports that depend on retired contracts without a canonical Engine export require manual migration; the utility fails explicitly instead of emitting invalid imports. The legacy package root is not exported. App code must depend on the runtime entrypoint; authored content imports the build entrypoint.
 
 ## On-demand coverage for coding agents
@@ -46,7 +51,7 @@ percentage alone does not establish that the assertions detect realistic bugs.
 
 ## Staged educational production versus resource generation
 
-Course, Episode, Assessment, Lesson, Question Bank and Flashcard Bank use canonical Stage-specific TypeScript editorial objects with independent review evidence in their owning PRs. The `generators/materializers/` source emitters produce deterministic Configurator modules and methodology/specification files, not runtime JSON or Props. Reviewed Course Stage 5, Episode Stage 5, Assessment Stage 4, Lesson Stage 6.1 and assessment Bank Stage 5 source transitions are wired through separate SHA-pinned trusted GitHub commands; deployment to the default branch is a separate operation.
+Course, Episode, Assessment, Lesson, Question Bank and Flashcard Bank use canonical Stage-specific TypeScript editorial objects with independent review evidence in their owning PRs. The `generators/materializers/` source emitters produce deterministic Configurator modules and methodology/specification files, not runtime JSON or Data. Reviewed Course Stage 5, Episode Stage 5, Assessment Stage 4, Lesson Stage 6.1 and assessment Bank Stage 5 source transitions are wired through separate SHA-pinned trusted GitHub commands; deployment to the default branch is a separate operation.
 
 The YAML-only editors/builders and their derived JSON Schema tooling were retired in #775. Existing `content/math/**/lesson.yaml` remain historical, not an alternate current pipeline. Only completed `define*` authored resources enter `generateLessonProps`, `generateCourseProps` and `generateAssessmentResources`. Production must reject unresolved asset/Scene/Question/Flashcard, locale or review blockers.
 
@@ -58,4 +63,4 @@ The build-time CLI entrypoints are under `scripts/generateLessonProps/` and `scr
 
 ## EducationStandard authoring
 
-`defineEducationStandard` is a standalone Build-only, single-method configurator. The official name and English methodological explanation are invariant; the short frontend description must cover every canonical Engine language. `standard.build.props({ languages: ['uk'] })` publishes invariant `base` plus only the requested Props-shaped `locale.uk` fragment. Engine Runtime exports its schemas/types, not its factory. See the [EducationStandard entity contract](../../studio/docs/entities/education-standard.md). No authored production standards, default-locale package, Course alignment APIs or runtime registry are installed by this contract.
+`defineEducationStandard` is a standalone Build-only, single-method configurator. The official name and English methodological explanation are invariant; the short frontend description must cover every canonical Engine language. `standard.build.data({ languages: ['uk'] })` publishes invariant `base` plus only the requested Data-shaped `locale.uk` fragment. Engine Runtime exports its schemas/types, not its factory. See the [EducationStandard entity contract](../../studio/docs/entities/education-standard.md). No authored production standards, default-locale package, Course alignment APIs or runtime registry are installed by this contract.

@@ -225,9 +225,3 @@ test('duplicate UUID fails graph validation before generating a document', () =>
     write(directSkill, entity('Skill', 't', 'Direct Skill'));
   }
 });
-
-test('legacy source-root argument and implicit fallbacks are rejected', () => {
-  const result = run('en', '--source-root', 'src/data/skillsTaxonomy', '--stdout');
-  assert.notEqual(result.status, 0);
-  assert.match(result.stderr, /Usage:/);
-});

@@ -41,7 +41,7 @@ beforeEach(() => {
     type: 'course',
     params: { languages: ['en', 'uk'] },
     locale: { title: 'Published ' + id },
-    content: { items: {}, order: [] },
+    children: [],
   }));
 });
 afterEach(() => {
@@ -68,18 +68,12 @@ it('respects language filtering without assembling a Course in a non-declared lo
   expect(await loadPublishedCourseCatalog('uk')).toHaveLength(1);
 });
 
-it('rejects malformed published bases and incomplete localized publications', async () => {
+it('rejects malformed published bases and missing bases with localized entries', async () => {
   base(selectedId);
   writeFileSync(join(directory(orphanId), 'base.json'), '{not-json');
   await expect(loadPublishedCourseCatalog('en')).rejects.toThrow();
   rmSync(join(directory(orphanId), 'base.json'));
   writeFileSync(join(directory(orphanId), 'en.json'), '{}');
-  await expect(loadPublishedCourseCatalog('en')).rejects.toThrow('Missing Course publication base');
-});
-
-it('surfaces incomplete nonempty directories even without a base resource', async () => {
-  directory(selectedId);
-  writeFileSync(join(directory(selectedId), 'unowned.txt'), 'not empty');
   await expect(loadPublishedCourseCatalog('en')).rejects.toThrow('Missing Course publication base');
 });
 

@@ -1,32 +1,32 @@
 import {
-  lesson_Props_Schema,
-  type Lesson_Props,
-  type Lesson_PropsBase,
+  lesson_Data_Schema,
+  type Lesson_Data,
+  type Lesson_DataBase,
 } from '../../configurators/lessons/defineLesson/defineLesson.schemas';
 import { languageCode_Schema, type LanguageCode } from '../../schemas/languages.schemas';
 import type { DeepPartial } from '../../types/transformer.types';
 
-/** Published locale files are sparse Props-shaped fragments, not authoring configs. */
-export type LessonPropsFragment = DeepPartial<Lesson_Props>;
+/** Published locale files are sparse Data-shaped fragments, not authoring configs. */
+export type LessonDataFragment = DeepPartial<Lesson_Data>;
 
-export type PublishedLessonPropsResource = {
-  base: Lesson_PropsBase;
-  locale?: Partial<Record<LanguageCode, LessonPropsFragment>>;
+export type PublishedLessonDataResource = {
+  base: Lesson_DataBase;
+  locale?: Partial<Record<LanguageCode, LessonDataFragment>>;
 };
 
 /**
  * Published overrides never replace Lesson identity or language scope.
- * Nested Section arrays are complete atomic Props values, not recursively
- * partial entries. Question/Flashcard resources are published independently.
+ * Collections use direct placement slugs; child deletions are published as false tombstones. Question/Flashcard resources are published independently.
  */
 export type LessonOverrideFragment = {
-  params?: DeepPartial<Omit<Lesson_Props['params'], 'languages'>>;
-  locale?: DeepPartial<Lesson_Props['locale']>;
-  section?: Lesson_PropsBase['section'];
-  events?: Lesson_Props['events'];
+  params?: DeepPartial<Omit<Lesson_Data['params'], 'languages'>>;
+  locale?: DeepPartial<Lesson_Data['locale']>;
+  children?: string[];
+  [placementSlug: string]: unknown;
+  events?: Lesson_Data['events'];
 };
 
-export type PublishedLessonPropsOverride = {
+export type PublishedLessonDataOverride = {
   base?: LessonOverrideFragment;
   locale?: Partial<Record<LanguageCode, LessonOverrideFragment>>;
 };
@@ -36,14 +36,19 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 const unsafeKeys = new Set(['__proto__', 'constructor', 'prototype']);
 
-/** Objects merge by key; arrays and primitive values replace their predecessors. */
+/** Objects merge by key; arrays replace atomically. False placement tombstones delete child keys. */
 function merge(previous: unknown, next: unknown): unknown {
   if (next === undefined) return previous;
   if (!isRecord(previous) || !isRecord(next)) return next;
 
   const result: Record<string, unknown> = { ...previous };
+  const childKeys = new Set(Array.isArray(previous.children) ? previous.children : []);
   for (const [key, value] of Object.entries(next)) {
     if (unsafeKeys.has(key)) throw new Error('Unsafe published Lesson property: ' + key);
+    if (value === false && childKeys.has(key)) {
+      delete result[key];
+      continue;
+    }
     result[key] = merge(previous[key], value);
   }
   return result;
@@ -51,7 +56,7 @@ function merge(previous: unknown, next: unknown): unknown {
 
 function checkFragment(fragment: unknown, label: string): void {
   if (fragment === undefined) return;
-  if (!isRecord(fragment)) throw new Error('Invalid published Lesson ' + label + ': expected Props object');
+  if (!isRecord(fragment)) throw new Error('Invalid published Lesson ' + label + ': expected Data object');
 
   for (const field of ['id', 'slug', 'type']) {
     if (Object.hasOwn(fragment, field)) {
@@ -65,20 +70,20 @@ function checkFragment(fragment: unknown, label: string): void {
 
 /**
  * Pure, cross-platform Lesson assembler. Hosts read the files; this function
- * resolves exactly one requested language and produces validated frontend Props.
+ * resolves exactly one requested language and produces validated domain Data.
  *
  * Precedence: resource.base -> resource.locale[language] ->
  *             override.base -> override.locale[language].
- * A published Props array always replaces the complete earlier array.
+ * A published Data array always replaces the complete earlier array.
  */
-export function assembleLessonProps(
-  resource: PublishedLessonPropsResource,
+export function assembleLessonData(
+  resource: PublishedLessonDataResource,
   language: LanguageCode,
-  override?: PublishedLessonPropsOverride,
-): Lesson_Props {
+  override?: PublishedLessonDataOverride,
+): Lesson_Data {
   const selected = languageCode_Schema.parse(language);
   if (!isRecord(resource) || !isRecord(resource.base)) {
-    throw new Error('Invalid published Lesson resource: missing base Props object');
+    throw new Error('Invalid published Lesson resource: missing base Data object');
   }
 
   const { base } = resource;
@@ -98,9 +103,9 @@ export function assembleLessonProps(
   }
 
   try {
-    // Zod parses a fresh Props value; clone the unknown child payloads as well.
-    return structuredClone(lesson_Props_Schema.parse(resolved)) as Lesson_Props;
+    // Zod parses a fresh Data value; clone the unknown child payloads as well.
+    return structuredClone(lesson_Data_Schema.parse(resolved)) as Lesson_Data;
   } catch (error) {
-    throw new Error('Invalid assembled Lesson Props for ' + selected, { cause: error });
+    throw new Error('Invalid assembled Lesson Data for ' + selected, { cause: error });
   }
 }

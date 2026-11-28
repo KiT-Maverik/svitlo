@@ -3,10 +3,9 @@
 import { Box, Stack, Typography } from '@mui/material';
 import { useState } from 'react';
 
-import type { Question_MatchBlocks_Props } from '@svitlo/engine/runtime';
-
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { QuestionViewProps } from '../../../../questionPresentation';
 import type { SceneRegistry } from '../../ContentBlockRenderer';
 import { QuestionChoice } from '../response/QuestionChoice';
 import { shuffleItems } from '../response/QuestionContent';
@@ -17,7 +16,7 @@ export function MatchBlocks({
   sceneRegistry,
   messages,
 }: {
-  response: Question_MatchBlocks_Props;
+  response: Extract<QuestionViewProps, { type: 'matchBlocks' }>;
   sceneRegistry?: SceneRegistry;
   messages: UiKitMessages;
 }) {

@@ -12,7 +12,8 @@ export type {
   CourseWorkflowStage1StandardAlignment,
   CourseWorkflowStage2,
   CourseWorkflowStage2Config,
-  CourseWorkflowStage2Content,
+  CourseWorkflowStage2ModuleChild,
+  CourseWorkflowStage2ChapterChild,
   CourseWorkflowStage2Module,
   CourseWorkflowStage2Chapter,
   CourseWorkflowStage2LessonSlot,
@@ -21,7 +22,8 @@ export type {
   CourseWorkflowStage2UnitProduction,
   CourseWorkflowStage3,
   CourseWorkflowStage3Config,
-  CourseWorkflowStage3Content,
+  CourseWorkflowStage3ModuleChild,
+  CourseWorkflowStage3ChapterChild,
   CourseWorkflowStage3Module,
   CourseWorkflowStage3Chapter,
   CourseWorkflowStage3LessonSlot,
@@ -39,5 +41,5 @@ export type {
   LessonReview,
   LessonReviewStage,
 } from './types';
-export { renderLessonPropsFiles } from './generators/lessons/generateLessonProps.utils';
-export type { LessonPropsPublication, LessonPublicationEntry } from './generators/lessons/generateLessonProps.utils';
+export { renderLessonDataFiles } from './generators/lessons/generateLessonProps.utils';
+export type { LessonDataPublication, LessonPublicationEntry } from './generators/lessons/generateLessonProps.utils';

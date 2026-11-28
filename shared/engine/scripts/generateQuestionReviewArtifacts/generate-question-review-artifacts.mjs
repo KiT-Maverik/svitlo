@@ -355,20 +355,30 @@ function verifyBlock(block, origin, seen, context) {
   verifyLocalized(block.locale.value, origin, context);
   addId(seen, block.id, context);
 }
-function verifyCollection(group, context, origin, seen, { empty = false, item } = {}) {
-  exactKeys(group, ['items', 'order'], context);
+/** Strict current slug-keyed authored groups, never historical items/order. */
+function orderedChildren(group, context, { empty = false, metadata = [] } = {}) {
+  if (!record(group) || !Array.isArray(group.children)) {
+    throw Error('Invalid ordered Question collection: ' + context);
+  }
+  const names = Object.keys(group).filter(key => key !== 'children' && !metadata.includes(key));
   if (
-    !record(group.items) ||
-    !Array.isArray(group.order) ||
-    (!empty && !group.order.length) ||
-    new Set(group.order).size !== group.order.length ||
-    Object.keys(group.items).length !== group.order.length ||
-    group.order.some(key => !NAME.test(key) || !Object.hasOwn(group.items, key))
+    (!empty && !group.children.length) ||
+    group.children.length !== names.length ||
+    new Set(group.children).size !== group.children.length ||
+    group.children.some(
+      key =>
+        !NAME.test(key) ||
+        ['constructor', '__proto__', 'prototype', 'items', 'order', 'children'].includes(key) ||
+        !Object.hasOwn(group, key),
+    )
   ) {
     throw Error('Invalid ordered Question collection: ' + context);
   }
-  for (const slug of group.order) {
-    const value = group.items[slug];
+  return group.children;
+}
+function verifyCollection(group, context, origin, seen, { empty = false, item } = {}) {
+  for (const slug of orderedChildren(group, context, { empty })) {
+    const value = group[slug];
     if (item) item(value, context + '.' + slug);
     else {
       if (value?.slug !== slug) throw Error('Question ContentBlock slug mismatch: ' + context + '.' + slug);
@@ -407,7 +417,7 @@ function verifyQuestions(questions, seen, origin) {
         verifyCollection(q.content.answers[field], context + '.answers.' + field, origin, seen, {
           empty: field !== 'correct',
         });
-      const correct = q.content.answers.correct.order.length;
+      const correct = q.content.answers.correct.children.length;
       if ((q.type === 'selectOneAnswer' && correct !== 1) || (q.type === 'selectMultipleAnswers' && correct < 1)) {
         throw Error('Incorrect answer cardinality: ' + context);
       }
@@ -527,18 +537,12 @@ function readQuizSections(resolver, lessonRoot, questionIds, seen) {
     if (!record(section.locale?.title) || !record(section.locale?.navigationLabel)) {
       throw Error('Missing localized Quiz labels: ' + dir.name);
     }
-    exactKeys(section.content, ['items', 'order'], 'Quiz ' + dir.name + '.content');
-    if (
-      !record(section.content.items) ||
-      !Array.isArray(section.content.order) ||
-      section.content.order.length !== Object.keys(section.content.items).length ||
-      new Set(section.content.order).size !== section.content.order.length ||
-      section.content.order.some(key => !Object.hasOwn(section.content.items, key))
-    ) {
-      throw Error('Invalid Quiz Section content: ' + dir.name);
-    }
-    for (const name of section.content.order) {
-      const item = section.content.items[name];
+    // Quiz has top-level direct slug-addressed ContentBlock fields.
+    for (const name of orderedChildren(section, 'Quiz ' + dir.name, {
+      empty: true,
+      metadata: ['id', 'slug', 'type', 'params', 'locale'],
+    })) {
+      const item = section[name];
       if (
         !item ||
         !['markdown', 'text'].includes(item.type) ||
@@ -743,16 +747,16 @@ export function generateQuestionReviewArtifacts({
             const answer = q.content.answers.correct;
             lines.push(
               '- Correct options (' +
-                answer.order.length +
+                answer.children.length +
                 '): ' +
-                answer.order.map(slug => slug + ' (' + answer.items[slug].id + ')').join(', '),
+                answer.children.map(slug => slug + ' (' + answer[slug].id + ')').join(', '),
               '',
             );
           }
           if (q.content.pairs) {
-            lines.push('- Matching pairs (ordered): ' + q.content.pairs.order.length, '');
-            for (const slug of q.content.pairs.order) {
-              const pair = q.content.pairs.items[slug];
+            lines.push('- Matching pairs (ordered): ' + q.content.pairs.children.length, '');
+            for (const slug of q.content.pairs.children) {
+              const pair = q.content.pairs[slug];
               lines.push('- Pair ' + slug + ': ' + pair.left.id + ' → ' + pair.right.id);
             }
             lines.push('');
@@ -767,8 +771,8 @@ export function generateQuestionReviewArtifacts({
               accumulate(emitField(lines, node, label, origin, locale, destination, root));
               return;
             }
-            if (record(node) && Object.hasOwn(node, 'items') && Object.hasOwn(node, 'order')) {
-              for (const slug of node.order) emitNode(node.items[slug], label + '/' + slug);
+            if (record(node) && Array.isArray(node.children)) {
+              for (const slug of node.children) emitNode(node[slug], label + '/' + slug);
               return;
             }
             if (record(node) && typeof node[origin] === 'string') {
@@ -818,8 +822,8 @@ export function generateQuestionReviewArtifacts({
               true,
             );
           }
-          for (const name of section.content.order) {
-            const block = section.content.items[name];
+          for (const name of section.children) {
+            const block = section[name];
             accumulate(emitField(lines, block, 'Quiz content/' + name, origin, locale, destination, root), true);
           }
         }

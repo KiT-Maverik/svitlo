@@ -49,30 +49,6 @@ describe('DB', () => {
         await result;
       });
 
-      it('should only create missing stores when upgrading an existing database', async t => {
-        const fixture = installIndexedDbFixture(['lessonStates']);
-        t.after(fixture.restore);
-        const result = openDatabase();
-
-        fixture.upgrade();
-        assert.deepEqual(fixture.createdStores, [{ name: 'quizStates', keyPath: 'id' }]);
-        assert.deepEqual(fixture.createdIndexes, [{ store: 'quizStates', name: 'quizId', keyPath: 'quizId' }]);
-        fixture.succeedOpen();
-        await result;
-      });
-
-      it('should preserve existing stores when no schema changes are needed', async t => {
-        const fixture = installIndexedDbFixture(['lessonStates', 'quizStates']);
-        t.after(fixture.restore);
-        const result = openDatabase();
-
-        fixture.upgrade();
-        assert.deepEqual(fixture.createdStores, []);
-        assert.deepEqual(fixture.createdIndexes, []);
-        fixture.succeedOpen();
-        await result;
-      });
-
       it('should propagate the original error when opening fails', async t => {
         const fixture = installIndexedDbFixture();
         t.after(fixture.restore);

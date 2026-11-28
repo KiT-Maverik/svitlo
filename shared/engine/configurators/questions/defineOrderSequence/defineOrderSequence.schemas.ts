@@ -5,12 +5,13 @@ import type { DeepPartial } from '#types';
 
 import { addUnifiedLocale } from '../../_shared__configurators/addUnifiedLocale/addUnifiedLocale.utils';
 import { primitiveContentBlockResolved_Schema } from '../../contentBlocks/contentBlock.schemas';
-import type { ContentBlock_Primitive_Props } from '../../contentBlocks/contentBlock.types';
+import type { ContentBlock_Primitive_Data } from '../../contentBlocks/contentBlock.types';
 import {
   createQuestionBaseSchema,
   questionBlockCollection_Config_Schema,
+  questionBlockCollection_Data_Schema,
   questionCommonContent_Config_Schema,
-  questionCommonContent_Props_Schema,
+  questionCommonContent_Data_Schema,
   type QuestionContent,
   type QuestionMetadataOverrides,
   type QuestionPublishedContent,
@@ -37,13 +38,15 @@ export const orderSequence_Override_Config_Schema: z.ZodType<Question_OrderSeque
   ),
 );
 
-export const orderSequence_Props_Schema = questionBase.extend({
+export const orderSequence_Data_Schema = questionBase.extend({
   params,
   ...addUnifiedLocale({}),
-  content: questionCommonContent_Props_Schema.extend({
-    sequence: z.array(primitiveContentBlockResolved_Schema).min(1),
+  content: questionCommonContent_Data_Schema.extend({
+    sequence: questionBlockCollection_Data_Schema.refine(group => group.children.length > 0, 'A sequence is required'),
   }),
 });
-export type Question_OrderSequence_Props = Omit<z.infer<typeof orderSequence_Props_Schema>, 'content'> & {
-  content: QuestionPublishedContent<ContentBlock_Primitive_Props> & { sequence: ContentBlock_Primitive_Props[] };
+export type Question_OrderSequence_Data = Omit<z.infer<typeof orderSequence_Data_Schema>, 'content'> & {
+  content: QuestionPublishedContent<ContentBlock_Primitive_Data> & {
+    sequence: QuestionPublishedContent<ContentBlock_Primitive_Data>['question'];
+  };
 };

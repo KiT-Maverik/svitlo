@@ -21,7 +21,8 @@ for (const lesson of index.lessons) {
   assert.equal(base.id, lesson.id);
   assert.equal(base.type, 'lesson');
   assert.deepEqual(base.params.languages, lesson.languages);
-  assert.ok(Array.isArray(base.section));
+  assert.ok(Array.isArray(base.children));
+  for (const slug of base.children) assert.equal(typeof base[slug], 'object');
   // Assessment banks are published independently; Lesson Props must not embed them.
   assert.equal(Object.hasOwn(base, 'flashcards'), false);
   assert.equal(Object.hasOwn(base, 'questions'), false);

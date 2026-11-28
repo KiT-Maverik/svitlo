@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -129,11 +129,4 @@ test('invalid public exports and unsafe Publish CLI fail closed', t => {
     },
   });
   assert.throws(() => resolveSelectedTextbook('unsafe', [packages]), /Scene styles without a Scene registry/);
-});
-
-test('Web source does not declare any experimental textbook dependency or catalog', async () => {
-  const { readFileSync } = await import('node:fs');
-  const manifest = JSON.parse(readFileSync(join(webRoot, 'package.json'), 'utf8'));
-  assert.equal(manifest.dependencies?.['@svitlo/playground'], undefined);
-  assert.equal(existsSync(join(webRoot, 'textbooks.json')), false);
 });

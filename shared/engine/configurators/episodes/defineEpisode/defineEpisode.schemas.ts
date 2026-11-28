@@ -5,10 +5,15 @@ import type { DeepPartial } from '#types';
 
 import { addUnifiedLocale } from '../../_shared__configurators/addUnifiedLocale/addUnifiedLocale.utils';
 import { identityBase_Schema, paramsBase_Schema } from '../../_shared__configurators/common.schemas';
+import {
+  validateSlugAddressedContainer,
+  type SafePlacementMap,
+} from '../../_shared__configurators/slugAddressedContainer/slugAddressedContainer.utils';
 import { localizationSwitch as contentBlockLocalizationSwitch } from '../../contentBlocks/contentBlock.schemas';
-import { contentSection_Props_Schema } from '../../sections/defineContentSection/defineContentSection.schemas';
+import { text_Data_Schema } from '../../contentBlocks/primitive/defineText/defineText.schemas';
+import { contentSection_Data_Schema } from '../../sections/defineContentSection/defineContentSection.schemas';
 import { sectionTypes } from '../../sections/section.constants';
-import type { Section_Configurator, Section_Props } from '../../sections/section.types';
+import type { Section_Configurator } from '../../sections/section.types';
 
 /**
  * A Course-owned narrative activity. Episode is not a Lesson subtype:
@@ -23,69 +28,105 @@ const identity = identityBase_Schema.extend({
   params: paramsBase_Schema.shape.params.extend({ languages }),
 });
 
-const sectionCollection = z.strictObject({
-  items: z.record(z.string(), z.custom<Section_Configurator>()),
-  order: z.array(z.string()),
-});
+/** Events are semantic Episode metadata, never a dynamic Section placement. */
+const withoutSemanticFields = (value: Record<string, unknown>) => {
+  const { events: _events, draft: _draft, ...placements } = value;
+  return placements;
+};
+const refineSectionPlacements = (value: Record<string, unknown>, ctx: z.RefinementCtx) => {
+  for (const issue of validateSlugAddressedContainer(withoutSemanticFields(value), sectionTypes)) {
+    ctx.addIssue({ code: 'custom', path: issue.path, message: issue.message });
+  }
+};
 
-export const episode_Config_Schema = identity
+/** Authored and completed data have no Draft marker; Draft has a separate schema. */
+const refineNonDraftPlacements = (value: Record<string, unknown>, ctx: z.RefinementCtx) => {
+  if (Object.hasOwn(value, 'draft')) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['draft'],
+      message: 'Episode Config and completed Data must not declare draft',
+    });
+  }
+  refineSectionPlacements(value, ctx);
+};
+
+/**
+ * A Draft preview is structurally a collection of Content Sections. Every
+ * Section must validate, and the required placeholder must be a valid Text
+ * ContentBlock inside an enabled Section rather than an arbitrary object.
+ */
+const refineDraftSections = (value: Record<string, unknown>, ctx: z.RefinementCtx) => {
+  let hasPlaceholder = false;
+  for (const sectionSlug of value.children as string[]) {
+    const parsed = contentSection_Data_Schema.safeParse(value[sectionSlug]);
+    if (!parsed.success) {
+      for (const issue of parsed.error.issues) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [sectionSlug, ...issue.path],
+          message: issue.message,
+        });
+      }
+      continue;
+    }
+    if (parsed.data.params.disabled === true) continue;
+    for (const blockSlug of parsed.data.children) {
+      const text = text_Data_Schema.safeParse(parsed.data[blockSlug]);
+      if (text.success && text.data.locale.value === 'Not implemented') {
+        hasPlaceholder = true;
+      }
+    }
+  }
+  if (!hasPlaceholder) {
+    ctx.addIssue({ code: 'custom', message: 'Episode draft needs the Not implemented Text ContentBlock' });
+  }
+};
+
+export const episode_Metadata_Config_Schema = identity
   .extend({
     ...addUnifiedLocale({ title: contentBlockLocalizationSwitch.config }),
-    section: sectionCollection,
     events: z.record(z.string(), z.json()).optional(),
   })
   .strict();
+
+export type Episode_Metadata_Config = z.infer<typeof episode_Metadata_Config_Schema>;
+export const episode_Config_Schema = episode_Metadata_Config_Schema
+  .extend({ children: z.array(z.string()) })
+  .catchall(z.unknown())
+  .superRefine(refineNonDraftPlacements);
 export type Episode_Config = z.infer<typeof episode_Config_Schema>;
 
-const sectionResolved = z
-  .object({
-    id: z.uuid(),
-    slug: z.string().min(1),
-    type: z.enum(sectionTypes),
-  })
-  .catchall(z.unknown());
-
-export const episode_Completed_Props_Schema = identity
+export const episode_Completed_Data_Schema = identity
   .extend({
-    ...addUnifiedLocale({ title: contentBlockLocalizationSwitch.props }),
-    section: z.array(sectionResolved),
+    ...addUnifiedLocale({ title: contentBlockLocalizationSwitch.data }),
+    children: z.array(z.string()),
     events: z.record(z.string(), z.json()).optional(),
   })
-  .strict();
+  .catchall(z.unknown())
+  .superRefine(refineNonDraftPlacements);
 /** Explicit draft preview; it cannot pass the completed Episode schema. */
-export const episode_Draft_Props_Schema = identity
+export const episode_Draft_Data_Schema = identity
   .extend({
-    ...addUnifiedLocale({ title: contentBlockLocalizationSwitch.props }),
+    ...addUnifiedLocale({ title: contentBlockLocalizationSwitch.data }),
     draft: z.literal(true),
-    section: z.array(contentSection_Props_Schema).nonempty(),
+    children: z.array(z.string()).nonempty(),
     events: z.record(z.string(), z.json()).optional(),
   })
-  .strict()
-  .refine(
-    value =>
-      value.section.some(
-        section =>
-          section.params.disabled !== true &&
-          section.content.some(
-            block =>
-              block.type === 'text' &&
-              typeof block.locale === 'object' &&
-              block.locale !== null &&
-              'value' in block.locale &&
-              block.locale.value === 'Not implemented',
-          ),
-      ),
-    'Episode draft needs the Not implemented Text ContentBlock',
-  );
-export const episode_Props_Schema = z.union([episode_Completed_Props_Schema, episode_Draft_Props_Schema]);
-export type Episode_Draft_Props = z.infer<typeof episode_Draft_Props_Schema>;
-export type Episode_Props = Omit<z.infer<typeof episode_Completed_Props_Schema>, 'section'> & {
-  section: Section_Props[];
-};
-export type Episode_PropsBase = Pick<Episode_Props, 'id' | 'slug' | 'type' | 'params'> & {
+  .catchall(z.unknown())
+  .superRefine((value, ctx) => {
+    refineSectionPlacements(value, ctx);
+    refineDraftSections(value, ctx);
+  });
+
+export const episode_Data_Schema = z.union([episode_Completed_Data_Schema, episode_Draft_Data_Schema]);
+export type Episode_Draft_Data = z.infer<typeof episode_Draft_Data_Schema>;
+export type Episode_Data = z.infer<typeof episode_Completed_Data_Schema>;
+export type Episode_DataBase = Pick<Episode_Data, 'id' | 'slug' | 'type' | 'params'> & {
   locale?: { title?: string };
-  section: ReturnType<Section_Configurator['build']['props']>['base'][];
+  children: string[];
   events?: Record<string, unknown>;
+  [placementSlug: string]: unknown;
 };
 
 export type Episode_Metadata_Overrides = {
@@ -96,8 +137,10 @@ export type Episode_Metadata_Overrides = {
 // JSON event payloads can be recursive: keep them outside deepPartial to
 // avoid unbounded Zod/TypeScript schema expansion.
 export const episode_Override_Metadata_Schema: z.ZodType<Episode_Metadata_Overrides> = z.strictObject({
-  params: z.deepPartial(deepStrict_Schema(episode_Config_Schema.shape.params.omit({ languages: true }))).optional(),
-  locale: z.deepPartial(deepStrict_Schema(episode_Config_Schema.shape.locale)).optional(),
+  params: z
+    .deepPartial(deepStrict_Schema(episode_Metadata_Config_Schema.shape.params.omit({ languages: true })))
+    .optional(),
+  locale: z.deepPartial(deepStrict_Schema(episode_Metadata_Config_Schema.shape.locale)).optional(),
   events: z.record(z.string(), z.json()).optional(),
 });
 
@@ -105,20 +148,18 @@ export type Episode_Overrides<
   Sections extends Record<string, Section_Configurator>,
   Added extends Record<string, Section_Configurator> = {},
 > = Episode_Metadata_Overrides & {
-  section?: {
-    items?: {
-      [Key in keyof Sections]?: Parameters<Sections[Key]['build']['overrides']>[0] | false;
-    };
-    additionalItems?: Added & { [Key in keyof Sections]?: never };
-    order?: Extract<keyof Sections | keyof NoInfer<Added>, string>[];
-  };
-};
+  /** Replacing order is mandatory for additional or disabled placements. */
+  children?: Extract<keyof Sections | keyof NoInfer<Added>, string>[];
+} & {
+  [Key in keyof Sections]?: Parameters<Sections[Key]['build']['overrides']>[0] | false;
+} & Added &
+  SafePlacementMap<Added> & { [Key in keyof Sections & keyof Added]?: never };
 
 export const episodeConfigurator_Schema = z.custom<{
   readonly id: string;
   readonly slug: string;
   readonly type: 'episode';
-  readonly build: { readonly props: () => unknown; readonly overrides: (patch: never) => unknown };
+  readonly build: { readonly data: () => unknown; readonly overrides: (patch: never) => unknown };
 }>(
   value =>
     value !== null &&
@@ -133,8 +174,8 @@ export const episodeConfigurator_Schema = z.custom<{
     'build' in value &&
     value.build !== null &&
     typeof value.build === 'object' &&
-    'props' in value.build &&
-    typeof value.build.props === 'function' &&
+    'data' in value.build &&
+    typeof value.build.data === 'function' &&
     'overrides' in value.build &&
     typeof value.build.overrides === 'function',
   { message: 'Expected defineEpisode Build configurator, not authored Episode data' },

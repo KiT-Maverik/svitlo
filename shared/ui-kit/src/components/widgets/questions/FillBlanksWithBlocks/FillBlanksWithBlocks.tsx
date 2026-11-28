@@ -2,10 +2,9 @@
 
 import { Box, ButtonBase, Stack, Typography } from '@mui/material';
 
-import type { Question_FillBlanksWithBlocks_Props } from '@svitlo/engine/runtime';
-
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { QuestionViewProps } from '../../../../questionPresentation';
 import type { SceneRegistry } from '../../ContentBlockRenderer';
 import { QuestionChoice } from '../response/QuestionChoice';
 import { QuestionContent, shuffleItems, type QuestionItem } from '../response/QuestionContent';
@@ -16,7 +15,7 @@ export function FillBlanksWithBlocks({
   sceneRegistry,
   messages,
 }: {
-  response: Question_FillBlanksWithBlocks_Props;
+  response: Extract<QuestionViewProps, { type: 'fillBlanksWithBlocks' }>;
   sceneRegistry?: SceneRegistry;
   messages: UiKitMessages;
 }) {

@@ -13,10 +13,16 @@ function setup(fn) {
     fs.rmSync(root, { recursive: true, force: true });
   }
 }
-function createLesson(root, app = 'playground', id = 'd3048d21-8690-5255-b62c-984c69ac272c', slug = 'howLightMoves') {
+function createLesson(
+  root,
+  app = 'playground',
+  id = 'd3048d21-8690-5255-b62c-984c69ac272c',
+  slug = 'howLightMoves',
+  legacy = false,
+) {
   const dir = path.join(root, 'content', app, 'data', 'lessons', id.slice(-1), id);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, `${slug}.data.ts`), 'export const lesson = {};\n');
+  fs.writeFileSync(path.join(dir, legacy ? `${slug}.data.ts` : 'index.ts'), 'export const lesson = {};\n');
 }
 function createGenerator(root) {
   const dir = path.join(root, 'shared/engine/scripts/generateLessonsMarkdown');
@@ -41,11 +47,11 @@ function run(root, languages = ['en', 'uk']) {
   return { result, manifest, output };
 }
 
-test('discovers only canonical UUID-addressed lessons with actual data files in deterministic order', () =>
+test('discovers current index.ts and historical data.ts Lessons in deterministic canonical order', () =>
   setup(root => {
     createLesson(root, 'playground', '00000000-0000-5000-8000-000000000002', 'someLesson');
     createLesson(root, 'playground', 'd3048d21-8690-5255-b62c-984c69ac272c', 'howLightMoves');
-    createLesson(root, 'math', '00000000-0000-5000-8000-000000000003', 'numbers');
+    createLesson(root, 'math', '00000000-0000-5000-8000-000000000003', 'numbers', true);
     const invalid = path.join(root, 'content', 'playground', 'data', 'lessons', 'misc', 'bogus');
     fs.mkdirSync(invalid, { recursive: true });
     fs.writeFileSync(path.join(invalid, 'bogus.data.ts'), '');
@@ -57,7 +63,7 @@ test('discovers only canonical UUID-addressed lessons with actual data files in 
     ]);
   }));
 
-test('discovers composed index.ts Lessons without retired data files', () =>
+test('discovers materialized index.ts Lessons without historical data files', () =>
   setup(root => {
     const id = 'd3048d21-8690-5255-b62c-984c69ac272c';
     const directory = path.join(root, 'content/playground/data/lessons/c', id);
@@ -86,7 +92,7 @@ test('generates locale-specific Markdown and records ZIP-root-relative paths', (
     );
     assert.equal(
       fs.readFileSync(
-        path.join(root, 'content/playground/data/lessons/c/d3048d21-8690-5255-b62c-984c69ac272c/howLightMoves.data.ts'),
+        path.join(root, 'content/playground/data/lessons/c/d3048d21-8690-5255-b62c-984c69ac272c/index.ts'),
         'utf8',
       ),
       'export const lesson = {};\n',
@@ -106,12 +112,12 @@ test('records individual locale failures while generating other locales', () =>
     assert.match(manifest.failures[0].error, /No qm translation/);
   }));
 
-test('clearly records a missing Agent 4 generator without inventing Markdown', () =>
+test('missing required Lesson Markdown generator fails closed without inventing Markdown', () =>
   setup(root => {
     createLesson(root);
     const { result, manifest, output } = run(root);
     assert.deepEqual(result, { discoveredLessons: 1, generated: 0, failures: 1 });
-    assert.match(manifest.failures[0].error, /Agent 4 dependency/);
+    assert.match(manifest.failures[0].error, /Missing required Lesson Markdown generator/);
     assert.deepEqual(fs.readdirSync(path.join(output, 'lessons')), []);
   }));
 

@@ -2,10 +2,9 @@
 
 import { TextField } from '@mui/material';
 
-import type { Question_AnswerWithText_Props } from '@svitlo/engine/runtime';
-
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { QuestionViewProps } from '../../../../questionPresentation';
 import type { SceneRegistry } from '../../ContentBlockRenderer';
 import { normalizedAnswer } from '../response/QuestionContent';
 import { QuestionFrame, useQuestionAttempt } from '../response/QuestionFrame';
@@ -15,7 +14,7 @@ export function AnswerWithText({
   sceneRegistry,
   messages,
 }: {
-  response: Question_AnswerWithText_Props;
+  response: Extract<QuestionViewProps, { type: 'answerWithText' }>;
   sceneRegistry?: SceneRegistry;
   messages: UiKitMessages;
 }) {

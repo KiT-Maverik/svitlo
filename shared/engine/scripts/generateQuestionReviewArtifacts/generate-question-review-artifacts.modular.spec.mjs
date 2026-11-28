@@ -48,7 +48,6 @@ function makeFixture(root) {
     const name = names[i];
     const dir = `questions/selectOneAnswer/${name}`;
     const imports = [];
-    const items = {};
     for (let j = 0; j < fields.length; j++) {
       const field = fields[j];
       const group = j < 3 ? ['prompt', 'hintText', 'explanationText'][j] : j === 3 ? 'correct' : 'incorrect';
@@ -66,17 +65,16 @@ function makeFixture(root) {
           `  locale: { value: ${JSON.stringify(translations)} }\n});\n`,
       );
       imports.push(`import { ${field} } from './${name}/${folder}/${field}';`);
-      items[field] = field;
     }
     const content = `const content = {
-  question: { items: { prompt }, order: ['prompt'] },
-  hint: { items: { hintText }, order: ['hintText'] },
-  explanation: { items: { explanationText }, order: ['explanationText'] },
+  question: { children: ['prompt'], prompt },
+  hint: { children: ['hintText'], hintText },
+  explanation: { children: ['explanationText'], explanationText },
   answers: {
-    correct: { items: { correctChoice }, order: ['correctChoice'] },
-    incorrect: { items: { otherChoice1, otherChoice2, otherChoice3 },
-      order: ['otherChoice1', 'otherChoice2', 'otherChoice3'] },
-    distractors: { items: {}, order: [] },
+    correct: { children: ['correctChoice'], correctChoice },
+    incorrect: { children: ['otherChoice1', 'otherChoice2', 'otherChoice3'],
+      otherChoice1, otherChoice2, otherChoice3 },
+    distractors: { children: [] },
   },
 };`;
     write(
@@ -96,15 +94,15 @@ function makeFixture(root) {
     root,
     'sections/safeSkyChoices/index.ts',
     "import { defineQuizSection } from '@svitlo/engine/build';\n" +
-      "import { quizIntro } from './quizIntro';\nconst content = { items: { quizIntro }, order: ['quizIntro'] };\n" +
-      "export const safeSkyChoices = defineQuizSection< 'safeSkyChoices', typeof content.items, string>({\n" +
+      "import { quizIntro } from './quizIntro';\n" +
+      'export const safeSkyChoices = defineQuizSection({\n' +
       `id: '${uuid(90)}', slug: 'safeSkyChoices', type: 'quiz',\n` +
       `params: { selection: {mode: 'all', questionIds: [${names
         .slice(0, 3)
         .map((_, i) => `'${uuid(i + 1)}'`)
         .join(', ')}], shuffle: false} },\n` +
       "locale: { title: {uk: 'Заголовок', en: 'Heading', pl: 'Nagłówek', qm: 'Başlıq'},\n" +
-      "navigationLabel: {uk: 'Навігація', en: 'Navigation', pl: 'Nawigacja', qm: 'Yol'} }, content });\n",
+      "navigationLabel: {uk: 'Навігація', en: 'Navigation', pl: 'Nawigacja', qm: 'Yol'} }, children: ['quizIntro'], quizIntro });\n",
   );
   write(
     root,
@@ -204,10 +202,13 @@ for (const [name, mutate, pattern] of [
     /Duplicate UUID/,
   ],
   [
-    'invalid answer order',
+    'invalid direct-keyed answer order',
     root => {
       const filename = sourceRoot(root) + '/questions/selectOneAnswer/identifyUnsafeOptics.ts';
-      fs.writeFileSync(filename, fs.readFileSync(filename, 'utf8').replace("order: ['correctChoice']", 'order: []'));
+      fs.writeFileSync(
+        filename,
+        fs.readFileSync(filename, 'utf8').replace("children: ['correctChoice']", 'children: []'),
+      );
     },
     /Invalid ordered Question collection/,
   ],
@@ -241,5 +242,23 @@ test('legacy flat Question entries fail instead of silently being accepted', () 
     run(['en']);
     assert.equal(manifest.generated.length, 0);
     assert.match(manifest.failures[0].error, /Legacy|unregistered|Question|Unresolved canonical import/);
+  });
+});
+
+test('historical items/order Question collections fail closed', () => {
+  fixture(({ root, manifest, run }) => {
+    const file = path.join(sourceRoot(root), 'questions/selectOneAnswer/identifyUnsafeOptics.ts');
+    const content = fs.readFileSync(file, 'utf8');
+    fs.writeFileSync(
+      file,
+      content.replace(
+        "question: { children: ['prompt'], prompt }",
+        "question: { items: { prompt }, order: ['prompt'] }",
+      ),
+    );
+    run(['en']);
+    assert.equal(manifest.generated.length, 0);
+    assert.equal(manifest.failures.length, 1);
+    assert.match(manifest.failures[0].error, /Invalid ordered Question collection/);
   });
 });
