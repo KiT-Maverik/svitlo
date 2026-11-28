@@ -32,7 +32,9 @@ function testPaths() {
   const patterns = engineTestPatterns(packageJson.scripts?.test);
   const files = new Set();
   for (const pattern of patterns) {
-    if (!/^(?:\.test-build|generators|scripts)\/[a-zA-Z0-9_.*\/-]+\.spec\.(?:js|mjs)$/.test(pattern)) {
+    const engineTest = /^(?:\.test-build\/[a-zA-Z0-9_.*\/-]+\.spec\.js|\*\*\/\*\.spec\.mjs)$/.test(pattern);
+    const runtimeGraphTest = pattern === '../../scripts/checkEngineRuntimeGraph/check-engine-runtime-graph.spec.mjs';
+    if (!engineTest && !runtimeGraphTest) {
       throw new Error('Unexpected Engine test glob: ' + pattern);
     }
     const matches = globSync(pattern, { cwd: engineRoot }).sort();

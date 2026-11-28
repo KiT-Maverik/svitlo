@@ -24,7 +24,7 @@ async function setup(t, languages = ['uk', 'qm']) {
       type: 'course',
       params: { languages },
       locale: { title: 'Base title' },
-      content: { order: [], items: {} },
+      children: [],
     }),
   );
   return { root, course };
@@ -86,7 +86,7 @@ test('does not mask a corrupt Course identity as an unavailable content locale',
       type: 'course',
       params: { languages: ['uk'] },
       locale: { title: 'Corrupt' },
-      content: { order: [], items: {} },
+      children: [],
     }),
   );
   await assert.rejects(loadPublishedCourseTree(id, 'pl', root), /Published Course identity mismatch/);

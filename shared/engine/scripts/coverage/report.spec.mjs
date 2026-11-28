@@ -15,6 +15,14 @@ describe('Engine coverage invocation parsing', () => {
       ),
       ['.test-build/lessons/*.spec.js', 'scripts/coverage/report.spec.mjs'],
     );
+    assert.deepEqual(
+      engineTestPatterns('tsc -p tsconfig.test.json && node --test first.spec.js && node check.mjs && node --test second.spec.js third.spec.js'),
+      ['first.spec.js', 'second.spec.js', 'third.spec.js'],
+    );
+    assert.deepEqual(
+      engineTestPatterns("tsc -p tsconfig.test.json && node --test '.test-build/**/*.spec.js' '**/*.spec.mjs'"),
+      ['.test-build/**/*.spec.js', '**/*.spec.mjs'],
+    );
     assert.throws(() => engineTestPatterns('tsc -p tsconfig.test.json'), /Unsupported Engine test command/);
   });
 });
@@ -24,20 +32,30 @@ describe('Engine standard runner discovery', () => {
     const engineRoot = path.resolve(import.meta.dirname, '../..');
     const manifest = JSON.parse(fs.readFileSync(path.join(engineRoot, 'package.json'), 'utf8'));
     const selected = engineTestPatterns(manifest.scripts.test);
+    const compiled = selected.flatMap(pattern => fs.globSync(pattern, { cwd: engineRoot }));
+    const authored = [
+      ...fs.globSync('**/*.spec.ts', { cwd: engineRoot }),
+      ...fs.globSync('**/*.spec.mjs', { cwd: engineRoot }),
+    ];
+    for (const source of authored) {
+      const expected = source.endsWith('.spec.ts') ? '.test-build/' + source.replace(/\.ts$/, '.js') : source;
+      assert.ok(compiled.includes(expected), 'Unselected Engine test file: ' + source);
+    }
     const required = [
       '.test-build/configurators/assessments/defineAssessment/defineAssessment.spec.js',
       '.test-build/configurators/courses/moduleChapterSkillTargets.spec.js',
+      '.test-build/configurators/contentBlocks/composite/defineCheckpoint/defineCheckpointAnswer/defineCheckpointAnswer.spec.js',
     ];
     const requireSelection = patterns => {
       for (const compiled of required) {
-        assert.ok(patterns.includes(compiled), 'Unselected Engine Node runtime regression: ' + compiled);
+        assert.ok(patterns.flatMap(pattern => fs.globSync(pattern, { cwd: engineRoot })).includes(compiled), 'Unselected Engine Node runtime regression: ' + compiled);
         const source = path.join(engineRoot, compiled.slice('.test-build/'.length).replace(/\.js$/, '.ts'));
         assert.ok(fs.existsSync(source), 'Engine runtime test source is missing: ' + source);
       }
     };
     requireSelection(selected);
     assert.throws(
-      () => requireSelection(selected.filter(pattern => pattern !== required[0])),
+      () => requireSelection(selected.filter(pattern => !pattern.startsWith('.test-build/'))),
       /Unselected Engine Node runtime regression/,
       'removing an authored test from Node selection must fail the discovery guard',
     );
