@@ -3,10 +3,9 @@
 import { Stack } from '@mui/material';
 import { useContext } from 'react';
 
-import type { QuestionViewProps } from '../../../../questionPresentation';
-
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { QuestionViewProps } from '../../../../questionPresentation';
 import type { SceneRegistry } from '../../ContentBlockRenderer';
 import { QuestionChoice } from '../response/QuestionChoice';
 import { QuestionCompletionContext } from '../response/QuestionCompletion';

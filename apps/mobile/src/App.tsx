@@ -12,14 +12,16 @@ import {
 } from 'react';
 
 import { exitNativeApp, registerNativeBackButton } from '@svitlo/adapter-capacitor';
-import { getLocaleDirection, type Lesson_Data, type Locale } from '@svitlo/engine/runtime';
+import { getLocaleDirection, type Locale } from '@svitlo/engine/runtime';
 import {
   createLessonLearningLayout,
   Lesson,
   SceneLocaleProvider,
   SvitloThemeProvider,
+  toLessonProps,
   useLessonNavigation,
   type LessonLearningLayoutProps,
+  type LessonViewProps,
   type UiKitMessages,
 } from '@svitlo/ui-kit';
 
@@ -110,7 +112,7 @@ function PersistingLessonLayout(props: LessonLearningLayoutProps) {
     </Box>
   );
 }
-type LessonData = { response: Lesson_Data; messages: UiKitMessages };
+type LessonData = { response: LessonViewProps; messages: UiKitMessages };
 type LoadState =
   | { status: 'loading' }
   | { status: 'error'; message: string }
@@ -153,7 +155,10 @@ function MobileContent() {
         : Promise.all([
             loadLesson(route.id, route.lessonLanguage),
             loadMessages(localeForLanguage(route.language)!),
-          ]).then(([response, messages]) => ({ status: 'lesson', data: { response, messages } }));
+          ]).then(([response, messages]) => ({
+            status: 'lesson',
+            data: { response: toLessonProps(response), messages },
+          }));
     void task
       .then(data => {
         if (live) setState(data);

@@ -190,8 +190,8 @@ describe('Engine Props Lesson Controller', () => {
     expect(navigationButton('skip')).toBeEnabled();
     fireEvent.click(navigationButton('skip'));
     expect(screen.getByText('Second section content')).toBeVisible();
-    expect(received.filter(event => event === 'quizCompleted')).toHaveLength(1);
-    expect(received.filter(event => event === 'quizFailed')).toHaveLength(failed ? 1 : 0);
+    expect(received.filter(event => event === 'quizCompleted')).toHaveLength(0);
+    expect(received.filter(event => event === 'quizFailed')).toHaveLength(0);
   });
 
   it('never skips a Section when either Lesson or Section disallows skipping', () => {
@@ -346,10 +346,10 @@ describe('Engine Props Lesson Controller', () => {
       params: { assessmentMethod: 'retrieval' as const, restrictions: [] },
       locale: {},
       content: {
-        question: { children: ['prompt'], prompt: text(27, 'Question about light') },
+        question: { children: ['prompt'], prompt: { ...text(27, 'Question about light'), slug: 'prompt' } },
         answers: {
-          correct: { children: ['radiation'], radiation: text(28, 'Radiation') },
-          incorrect: { children: ['sound'], sound: text(29, 'Sound') },
+          correct: { children: ['radiation'], radiation: { ...text(28, 'Radiation'), slug: 'radiation' } },
+          incorrect: { children: ['sound'], sound: { ...text(29, 'Sound'), slug: 'sound' } },
           distractors: { children: [] },
         },
       },

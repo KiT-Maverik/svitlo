@@ -3,9 +3,9 @@ import { z } from 'zod';
 import { deepStrict_Schema, languageCode_Schema } from '#schemas';
 import type { DeepPartial, PublicationLanguageOptions } from '#types';
 
-import { validateSlugAddressedContainer } from '../../_shared__configurators';
 import { addUnifiedLocale } from '../../_shared__configurators/addUnifiedLocale/addUnifiedLocale.utils';
 import { identityBase_Schema, paramsBase_Schema } from '../../_shared__configurators/common.schemas';
+import { validateSlugAddressedContainer } from '../../_shared__configurators/slugAddressedContainer/slugAddressedContainer.utils';
 import { localizationSwitch as contentBlockLocalizationSwitch } from '../../contentBlocks/contentBlock.schemas';
 import { text_Data_Schema } from '../../contentBlocks/primitive/defineText/defineText.schemas';
 import type { ContentSection_Configurator } from '../../sections/defineContentSection/defineContentSection';

@@ -20,17 +20,16 @@ const lesson = () => ({
     sections: { allowNavigation: true, allowSkipping: true, showIndexes: false },
   },
   locale: { title: 'Lesson title' },
-  section: [],
+  children: [],
 });
 
 const course = () => ({
   id: courseId,
   type: 'course',
   params: { languages: ['uk', 'en'] },
-  content: {
-    items: { sampleLesson: { id: lessonId, type: 'lesson', overrides: { locale: { title: 'Course invariant' } } } },
-    order: ['sampleLesson'],
-  },
+  locale: { title: 'Course title' },
+  children: ['sampleLesson'],
+  sampleLesson: { id: lessonId, type: 'lesson', overrides: { locale: { title: 'Course invariant' } } },
 });
 
 async function setup(t, { withCourseLocale = true } = {}) {
@@ -50,7 +49,7 @@ async function setup(t, { withCourseLocale = true } = {}) {
     await writeFile(
       path.join(courseDir, 'uk.json'),
       JSON.stringify({
-        content: { items: { sampleLesson: { overrides: { locale: { title: 'Назва програми' } } } } },
+        sampleLesson: { overrides: { locale: { title: 'Назва програми' } } },
       }),
     );
   }
@@ -79,7 +78,7 @@ test('Course with no overrides returns the localized standalone Lesson', async t
     path.join(roots.courseDir, 'base.json'),
     JSON.stringify({
       ...course(),
-      content: { items: { sampleLesson: { type: 'lesson', id: lessonId } }, order: ['sampleLesson'] },
+      sampleLesson: { type: 'lesson', id: lessonId },
     }),
   );
   const result = await loadPublishedCourseLessonProps(courseId, lessonId, 'uk', roots);
@@ -120,10 +119,8 @@ test('reads derived Course navigation without reading unrelated Lesson or Course
     type: 'course',
     languages: ['en', 'uk'],
     label: 'Course',
-    content: {
-      order: ['sampleLesson'],
-      items: { sampleLesson: { id: lessonId, type: 'lesson', label: 'Lesson' } },
-    },
+    children: ['sampleLesson'],
+    sampleLesson: { id: lessonId, type: 'lesson', label: 'Lesson' },
   };
   await Promise.all([
     writeFile(path.join(toc, 'base.json'), JSON.stringify(base)),
@@ -131,7 +128,7 @@ test('reads derived Course navigation without reading unrelated Lesson or Course
       path.join(toc, 'uk.json'),
       JSON.stringify({
         label: 'Курс',
-        content: { items: { sampleLesson: { label: 'Урок' } } },
+        sampleLesson: { label: 'Урок' },
       }),
     ),
   ]);
@@ -142,7 +139,7 @@ test('reads derived Course navigation without reading unrelated Lesson or Course
   ]);
   const localized = await loadPublishedCourseToc(courseId, 'uk', roots.coursesRoot);
   assert.equal(localized.label, 'Курс');
-  assert.equal(localized.content.items.sampleLesson.label, 'Урок');
+  assert.equal(localized.sampleLesson.label, 'Урок');
   await assert.rejects(loadPublishedCourseToc(courseId, 'pl', roots.coursesRoot), /requested language mismatch/);
   await assert.rejects(loadPublishedCourseToc('../escape', 'uk', roots.coursesRoot));
 });
@@ -156,17 +153,12 @@ test('Course TOC loader enforces draft-only preview and detects corrupt locale J
     type: 'course',
     languages: ['en', 'uk'],
     label: 'Course',
-    content: {
-      order: ['stub'],
-      items: { stub: { id: lessonId, type: 'lesson', label: 'Not implemented', draft: true } },
-    },
+    children: ['stub'],
+    stub: { id: lessonId, type: 'lesson', label: 'Not implemented', draft: true },
   };
   await writeFile(path.join(toc, 'base.json'), JSON.stringify(base));
   await assert.rejects(loadPublishedCourseToc(courseId, 'en', roots.coursesRoot), /Draft TOC/);
-  assert.equal(
-    (await loadPublishedCourseToc(courseId, 'en', roots.coursesRoot, 'draft')).content.items.stub.draft,
-    true,
-  );
+  assert.equal((await loadPublishedCourseToc(courseId, 'en', roots.coursesRoot, 'draft')).stub.draft, true);
   await writeFile(path.join(toc, 'uk.json'), '{broken');
   await assert.rejects(loadPublishedCourseToc(courseId, 'uk', roots.coursesRoot, 'draft'), /Invalid published JSON/);
 });

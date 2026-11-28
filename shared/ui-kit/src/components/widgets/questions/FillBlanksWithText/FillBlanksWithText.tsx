@@ -2,10 +2,9 @@
 
 import { Stack, TextField } from '@mui/material';
 
-import type { QuestionViewProps } from '../../../../questionPresentation';
-
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { QuestionViewProps } from '../../../../questionPresentation';
 import type { SceneRegistry } from '../../ContentBlockRenderer';
 import { normalizedAnswer } from '../response/QuestionContent';
 import { QuestionFrame, useQuestionAttempt } from '../response/QuestionFrame';

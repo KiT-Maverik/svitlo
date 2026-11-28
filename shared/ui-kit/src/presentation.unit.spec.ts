@@ -55,14 +55,14 @@ const gallery = {
     id: uuid(9),
     slug: 'second',
     type: 'image' as const,
-    params: {},
+    params: { width: 120, height: 90 },
     locale: { src: '/second.png', alt: 'Second image' },
   },
   first: {
     id: uuid(8),
     slug: 'first',
     type: 'image' as const,
-    params: {},
+    params: { width: 120, height: 90 },
     locale: { src: '/first.png', alt: 'First image' },
   },
 };
