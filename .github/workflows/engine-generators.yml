@@ -50,8 +50,8 @@ on:
       run_full_generator_tests:
         type: boolean
         default: false
-      # May omit only the same concrete files already exercised by the
-      # independent required root Engine npm test in Production Quality.
+      # Production Quality executes Engine-owned tests in its unit job;
+      # generator job runs repository-owned generator tests only.
       only_unit_unique_generator_tests:
         type: boolean
         default: false
@@ -94,7 +94,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '26'
-      - run: node --test --test-reporter=dot scripts/ci/requiredCheckReuse/*.spec.mjs scripts/ci/draftCiPolicy/*.spec.mjs scripts/ci/productionQuality/production-quality.spec.mjs scripts/ci/productionQuality/select-generator-tests.spec.mjs scripts/ci/releaseSource/check-release-source.spec.mjs scripts/ci/quietRun/quiet-run.spec.mjs
+      - run: node --test --test-reporter=dot scripts/ci/requiredCheckReuse/*.spec.mjs scripts/ci/draftCiPolicy/*.spec.mjs scripts/ci/productionQuality/*.spec.mjs scripts/ci/releaseSource/check-release-source.spec.mjs scripts/ci/quietRun/quiet-run.spec.mjs
       - name: Verify job-local package build reuse and passive telemetry
         run: node --test --test-reporter=dot scripts/ci/packageBuildReuse/package-build-reuse.spec.mjs
       - name: Verify direct build-command tracing and summary
@@ -139,12 +139,32 @@ jobs:
         run: |
           node scripts/ci/quietRun/quiet-run.mjs -- npm run code:check:types --workspace @svitlo/engine
           node scripts/ci/quietRun/quiet-run.mjs -- npx tsc -p shared/engine/tsconfig.test.json
-      - name: Run targeted generator and CLI regression tests
-        env:
-          # Defaults false for standalone Ready/manual; true only when
-          # explicitly invoked by the protected Production Quality workflow.
-          SVITLO_CI_ONLY_UNIQUE_GENERATOR_TESTS: ${{ inputs.only_unit_unique_generator_tests }}
-        run: node scripts/ci/productionQuality/select-generator-tests.mjs
+      # All Engine-local generator files are also covered by the mandatory root
+      # Engine npm test in Production Quality. Direct Ready/manual runs still
+      # exercise these generator-owned regressions independently.
+      - name: Run full generator and CLI regressions (standalone)
+        if: ${{ !inputs.only_unit_unique_generator_tests }}
+        run: |
+          node --test --test-reporter=dot \\
+            'shared/engine/.test-build/generators/**/*.spec.js' \\
+            'shared/engine/.test-build/assemblers/**/*.spec.js' \\
+            'shared/engine/generators/**/*.spec.mjs' \\
+            'shared/engine/scripts/**/*.spec.mjs' \\
+            'scripts/generateTranslationReviewArtifacts/**/*.spec.mjs' \\
+            'scripts/textbook-tooling/generateScenes/**/*.spec.mjs' \\
+            'scripts/textbook-tooling/verifyAssessmentSelections/**/*.spec.mjs' \\
+            'scripts/textbook-tooling/buildTextbook/**/*.spec.mjs'
+
+      # Run only repository-owned generator regressions in Production Quality;
+      # its independent required unit job executes all Engine-local specs.
+      - name: Run generator-only regressions (Production Quality)
+        if: ${{ inputs.only_unit_unique_generator_tests }}
+        run: |
+          node --test --test-reporter=dot \\
+            'scripts/generateTranslationReviewArtifacts/**/*.spec.mjs' \\
+            'scripts/textbook-tooling/generateScenes/**/*.spec.mjs' \\
+            'scripts/textbook-tooling/verifyAssessmentSelections/**/*.spec.mjs' \\
+            'scripts/textbook-tooling/buildTextbook/**/*.spec.mjs'
 
       - name: Test typed Bank source and PR-command security
         run: |
