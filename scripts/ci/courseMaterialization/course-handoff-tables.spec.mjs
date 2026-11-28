@@ -3,153 +3,161 @@ import assert from 'node:assert/strict';
 import { reconcileCourseHandoffTables } from './course-handoff-tables.mjs';
 
 const id = '663572e7-bd85-4516-86e2-3de07d209e03';
+const otherId = 'a73572e7-bd85-4516-86e2-3de07d209e03';
+const assessId = 'b73572e7-bd85-4516-86e2-3de07d209e03';
+const root = 'content/book/data/courses/3/' + id;
+const repo = 'owner/repo';
+const opts = { repository: repo };
 const lesson = {
   type: 'lesson',
   id,
-  placementPath: 'content/book/data/courses/3/' + id + '/module/lesson',
+  slug: 'lightBasics',
+  displayTitle: 'How Light Travels',
+  placementPath: root + '/module/lightBasics',
   orderPath: [0, 0],
+  kind: 'reused',
+  sourcePath: 'content/book/data/lessons/3/' + id + '/index.ts',
+  status: 'verified-reference',
+};
+const override = {
+  ...lesson,
+  slug: 'shadowPractice',
+  displayTitle: 'How Light Travels',
+  placementPath: root + '/module/shadowPractice',
+  orderPath: [0, 1],
+  kind: 'overridden',
+  status: 'pending-lesson-override',
+};
+const another = {
+  ...lesson,
+  id: otherId,
+  slug: 'circleRecognition',
+  displayTitle: 'Recognizing circles',
+  placementPath: root + '/chapter/circleRecognition',
+  orderPath: [1, 0],
   kind: 'new',
-  sourcePath: 'content/book/data/lessons/3/' + id + '/draft.ts',
+  sourcePath: 'content/book/data/lessons/3/' + otherId + '/draft.ts',
   status: 'pending-lesson-stage1',
 };
 const episode = {
   ...lesson,
   type: 'episode',
-  placementPath: 'content/book/data/courses/3/' + id + '/episode',
-  sourcePath: 'content/book/data/courses/3/' + id + '/episode/draft.ts',
-  orderPath: [1],
+  id: 'c73572e7-bd85-4516-86e2-3de07d209e03',
+  slug: 'openingMission',
+  displayTitle: 'Opening Mission',
+  placementPath: root + '/openingMission',
+  sourcePath: root + '/openingMission/draft.ts',
+  orderPath: [0],
+  kind: 'new',
   status: 'pending-episode-scenario',
 };
-const inventory = {
-  lessons: [
-    lesson,
-    {
-      ...lesson,
-      placementPath: lesson.placementPath + 'Again',
-      orderPath: [0, 1],
-      kind: 'reused',
-      status: 'verified-reference',
-    },
-  ],
-  episodes: [episode],
-};
-test('separate ordered inventories are idempotent and preserve owner-authored text', () => {
-  const body = '## Owner\n- [x] Methodology\nReview evidence';
-  const result = reconcileCourseHandoffTables(body, inventory);
-  assert.ok(result.startsWith(body + '\n\n'));
-  assert.match(result, /### Lessons/);
-  assert.match(result, /### Episodes/);
-  assert.match(result, /1\.2 \| reused/);
-  assert.equal(reconcileCourseHandoffTables(result, inventory), result);
-});
-test('manual status, child PR, next action and evidence stay attached to the exact placement', () => {
-  const first = reconcileCourseHandoffTables('Owner', inventory);
-  const edited = first.replace(
-    'pending-lesson-stage1 | — | Authorize Lesson Stage 1 | —',
-    'Stage 2 | #900 | Review | SHA abc',
-  );
-  const result = reconcileCourseHandoffTables(edited, { ...inventory, lessons: [...inventory.lessons].reverse() });
-  assert.match(result, /1\.1 \| new \| .* \| Stage 2 \| #900 \| Review \| SHA abc/);
-  assert.match(result, /1\.2 \| reused \| .* \| verified-reference \| —/);
-});
-test('Course handoff table tracks pending overridden Lesson independently of canonical reuse', () => {
-  const overridden = {
-    ...lesson,
-    placementPath: lesson.placementPath + 'Override',
-    sourcePath: 'content/book/data/lessons/3/' + id + '/index.ts',
-    orderPath: [0, 2],
-    kind: 'overridden',
-    status: 'pending-lesson-override',
-  };
-  const result = reconcileCourseHandoffTables('Owner', {
-    ...inventory,
-    lessons: [...inventory.lessons, overridden],
-  });
-  assert.match(result, /pending-lesson-override \| — \| Implement and verify Course-local Lesson override/);
-  assert.equal(
-    reconcileCourseHandoffTables(result, {
-      ...inventory,
-      lessons: [...inventory.lessons, overridden],
-    }),
-    result,
-  );
-});
-
-test('rematerialization updates previous generated verified status but preserves owner changes', () => {
-  const changed = {
-    ...lesson,
-    kind: 'overridden',
-    sourcePath: 'content/book/data/lessons/3/' + id + '/index.ts',
-    status: 'verified-reference',
-  };
-  const previouslyMaterialized = { ...inventory, lessons: [changed, ...inventory.lessons.slice(1)] };
-  const old = reconcileCourseHandoffTables('Owner', previouslyMaterialized);
-  const pending = { ...changed, status: 'pending-lesson-override' };
-  const next = reconcileCourseHandoffTables(old, {
-    ...inventory,
-    lessons: [pending, ...inventory.lessons.slice(1)],
-  });
-  assert.match(next, /pending-lesson-override \| — \| Implement and verify Course-local Lesson override/);
-  assert.doesNotMatch(next, /1\.1 \| overridden \| .* \| verified-reference/);
-
-  const ownerStatus = old.replace(
-    'verified-reference | — | Verify downstream publication gates | —',
-    'Human review | #123 | Verify media manually | SHA verified',
-  );
-  const retained = reconcileCourseHandoffTables(ownerStatus, {
-    ...inventory,
-    lessons: [pending, ...inventory.lessons.slice(1)],
-  });
-  assert.match(retained, /Human review \| #123 \| Verify media manually \| SHA verified/);
-});
-
-test('rejects damaged blocks, duplicate placements, unsafe paths and dropped handoffs', () => {
-  const first = reconcileCourseHandoffTables('Owner', inventory);
-  assert.throws(() =>
-    reconcileCourseHandoffTables(first.replace('<!-- svitlo-course-lessons:v1:end -->', ''), inventory),
-  );
-  assert.throws(() => reconcileCourseHandoffTables(first, { ...inventory, lessons: [] }));
-  assert.throws(() => reconcileCourseHandoffTables('', { ...inventory, lessons: [lesson, lesson] }));
-  assert.throws(() =>
-    reconcileCourseHandoffTables('', { ...inventory, lessons: [{ ...lesson, sourcePath: '../outside.ts' }] }),
-  );
-});
-
 const assessment = {
-  ...lesson,
+  ...episode,
+  id: assessId,
   type: 'assessment',
-  id: 'a73572e7-bd85-4516-86e2-3de07d209e03',
-  placementPath: 'content/book/data/courses/3/' + id + '/module/finalAssessment',
-  sourcePath: 'content/book/data/courses/3/' + id + '/module/finalAssessment/draft.ts',
-  orderPath: [0, 2],
-  kind: 'new',
+  slug: 'finalReview',
+  displayTitle: 'Final Course Review',
+  placementPath: root + '/finalReview',
+  sourcePath: root + '/finalReview/draft.ts',
   status: 'pending-assessment-design',
-  lessonDependencies: ['module/lesson', 'otherLesson'],
+  lessonDependencies: ['module/shadowPractice', 'chapter/circleRecognition'],
 };
-test('Assessment table includes nested placement, dependencies, status and preserved manual review', () => {
-  const initial = reconcileCourseHandoffTables('## Workflow\n- [ ] 7. Design Assessments', {
-    ...inventory,
-    assessments: [assessment],
-  });
-  assert.match(initial, /### Assessments/);
-  assert.match(initial, /Lesson dependencies/);
-  assert.match(initial, /module\/lesson, otherLesson/);
-  assert.match(initial, /Authorize Assessment Stage 1/);
-  assert.match(initial, /- \[ \] 7\. Design Assessments/);
-  const edited = initial.replace(
-    'pending-assessment-design | — | Authorize Assessment Stage 1 | —',
-    'Stage 2 reviewed | #901 | Materialize | SHA verified',
-  );
-  const again = reconcileCourseHandoffTables(edited, { ...inventory, assessments: [assessment] });
-  assert.match(again, /Stage 2 reviewed \| #901 \| Materialize \| SHA verified/);
-  assert.equal(reconcileCourseHandoffTables(again, { ...inventory, assessments: [assessment] }), again);
-  assert.throws(() => reconcileCourseHandoffTables(again, { ...inventory, assessments: [] }), /missing/);
-  assert.throws(
-    () =>
-      reconcileCourseHandoffTables('', {
-        ...inventory,
-        assessments: [{ ...assessment, lessonDependencies: ['../outside'] }],
-      }),
-    /Lesson dependency/,
-  );
+const inventory = { lessons: [lesson, override, another], episodes: [episode], assessments: [assessment] };
+const render = (body = '## Owner\n- [x] Stage 4\nReview evidence', items = inventory) =>
+  reconcileCourseHandoffTables(body, items, opts);
+const marker = row => '<!-- svitlo-course-placement:' + row.id + ':' + row.placementPath + ' -->';
+const plain = row => row.displayTitle + ' — ' + String.fromCharCode(96) + row.id + String.fromCharCode(96);
+const linked = (row, n) => '[' + plain(row) + '](https://github.com/' + repo + '/pull/' + n + ')';
+
+test('generates three compact lists, source titles, duplicate Lesson UUID placements and dependencies', () => {
+  const result = render();
+  assert.equal((result.match(/### Lessons/g) ?? []).length, 1);
+  assert.equal((result.match(/### Episodes/g) ?? []).length, 1);
+  assert.equal((result.match(/### Assessments/g) ?? []).length, 1);
+  assert.doesNotMatch(result, /\| UUID \| Placement/);
+  assert.equal((result.match(/How Light Travels —/g) ?? []).length, 3); // two placements + one dependency
+  assert.match(result, /- Opening Mission —/);
+  assert.match(result, /- Final Course Review —/);
+  assert.ok(result.indexOf('- ' + plain(override)) < result.indexOf('### Episodes'));
+  assert.match(result, /  - Recognizing circles —/);
+  assert.equal(render(result), result);
+  assert.ok(result.startsWith('## Owner\n- [x] Stage 4\nReview evidence'));
+});
+
+test('manual PR links survive rerenders by exact UUID and placement, not title or order', () => {
+  const first = render();
+  const edited = first.replace('- ' + plain(override) + ' ' + marker(override),
+    '- ' + linked(override, 900) + ' ' + marker(override));
+  const modified = { ...inventory, lessons: [...inventory.lessons].reverse() };
+  const next = render(edited, modified);
+  assert.match(next, /How Light Travels.*pull\/900/);
+  assert.equal((next.match(/pull\/900/g) ?? []).length, 2); // exact Lesson + Assessment dependency
+  assert.doesNotMatch(next.split(marker(lesson))[0], /pull\/900/);
+  assert.equal(render(next, modified), next);
+});
+
+test('migrates v1 tables in place, preserving child PRs but dropping duplicated status fields', () => {
+  const headers = '| UUID | Placement | Order | Kind | Source | Status | Child PR | Next action | Evidence |';
+  const divider = '| --- | --- | --- | --- | --- | --- | --- | --- | --- |';
+  const row = (item, pr) =>
+    '| ' + [item.id, item.placementPath, '1.1', item.kind, item.sourcePath, 'Reviewed by owner',
+      pr, 'Obsolete handoff action', 'SHA abc'].join(' | ') + ' |';
+  const legacy = [
+    '## Owner\nReview evidence',
+    '### Lessons',
+    '<!-- svitlo-course-lessons:v1:begin -->',
+    headers, divider, row(lesson, '—'), row(override, '#900'), row(another, '[PR](https://github.com/owner/repo/pull/901)'),
+    '<!-- svitlo-course-lessons:v1:end -->',
+  ].join('\n');
+  const next = render(legacy);
+  assert.match(next, /svitlo-course-lessons:v2:begin/);
+  assert.doesNotMatch(next, /svitlo-course-lessons:v1:begin|Reviewed by owner|Obsolete handoff action/);
+  assert.match(next, /pull\/900/);
+  assert.match(next, /pull\/901/);
+  assert.equal(render(next), next);
+});
+
+test('removes archived duplicate inventory sections without touching owner prose', () => {
+  const old = [
+    '## Owner',
+    '### Lessons',
+    '<!-- archived-svitlo-course-lessons:v1:begin -->',
+    'legacy table',
+    '<!-- archived-svitlo-course-lessons:v1:end -->',
+    '### Episodes',
+    '<!-- archived-svitlo-course-20261125-episodes:v1:begin -->',
+    'legacy table',
+    '<!-- archived-svitlo-course-20261125-episodes:v1:end -->',
+    '## Preserve this note',
+  ].join('\n');
+  const next = render(old);
+  assert.equal((next.match(/### Lessons/g) ?? []).length, 1);
+  assert.equal((next.match(/### Episodes/g) ?? []).length, 1);
+  assert.match(next, /## Preserve this note/);
+  assert.doesNotMatch(next, /archived-svitlo-course|legacy table/);
+  assert.equal(render(next), next);
+});
+
+test('empty Sections are idempotent, and invalid identities, foreign links, missing dependencies fail closed', () => {
+  const empty = { lessons: [lesson], episodes: [], assessments: [] };
+  const first = render('Owner', empty);
+  assert.equal(render(first, empty), first);
+  assert.throws(() => render(first, { ...empty, lessons: [] }), /missing/i);
+  assert.throws(() => render('', { ...inventory, lessons: [lesson, lesson] }), /Duplicate/i);
+  assert.throws(() => render('', { ...inventory, lessons: [{ ...lesson, sourcePath: '../outside' }] }), /Invalid/i);
+  assert.throws(() => render('', { ...inventory, assessments: [{ ...assessment, lessonDependencies: ['noSuchLesson'] }] }), /missing/i);
+  assert.throws(() => render(first.replace('<!-- svitlo-course-lessons:v2:end -->', ''), empty), /markers/i);
+  const hijack = render().replace('- ' + plain(override) + ' ' + marker(override),
+    '- [' + plain(override) + '](https://evil.invalid) ' + marker(override));
+  assert.throws(() => render(hijack), /Malformed/i);
+  const foreign = render().replace('- ' + plain(override) + ' ' + marker(override),
+    '- [' + plain(override) + '](https://github.com/other/repo/pull/900) ' + marker(override));
+  assert.throws(() => render(foreign), /foreign/i);
+});
+
+test('escapes rich names without conflating same-title placements', () => {
+  const weird = { ...lesson, displayTitle: 'A [light] & shadow | lesson' };
+  const next = render('', { ...inventory, lessons: [weird, override, another] });
+  assert.match(next, /A \\[light\\] &amp; shadow \\| lesson/);
+  assert.equal(render(next, { ...inventory, lessons: [weird, override, another] }), next);
 });

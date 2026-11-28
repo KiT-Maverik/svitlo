@@ -27,7 +27,7 @@ const legacyDivider = kind =>
 function prUrl(value, repository) {
   if (!value || value === '—') return null;
   let raw = value.trim();
-  const markdown = /^\[[^\]\r\n]+\]\((https:\/\/github\.com\/[^()\s]+)\)$/.exec(raw);
+  const markdown = /^\[(.*)\]\((https:\/\/github\.com\/[^()\s]+)\)$/.exec(raw);
   if (markdown) raw = markdown[1];
   let match = /^#([1-9]\d*)$/.exec(raw);
   if (match) {
@@ -54,7 +54,8 @@ function locate(body, kind, repository) {
       (a > 0 && body[a - 1] !== '\n') ||
       (b + end.length < body.length && !['\r', '\n'].includes(body[b + end.length]))
     ) throw Error('Malformed managed Course inventory markers: ' + kind);
-    const lines = body.slice(a + start.length, b).trim().split(/\r?\n/);
+    const content = body.slice(a + start.length, b).trim();
+    const lines = content ? content.split(/\r?\n/) : [];
     const prior = new Map();
     if (version === 1) {
       if (lines[0] !== legacyHeader(kind) || lines[1] !== legacyDivider(kind))
@@ -79,7 +80,7 @@ function locate(body, kind, repository) {
         if (!match || !uuid.test(match[2]) || !safePath(match[3]))
           throw Error('Malformed managed Course list item: ' + kind);
         parent = true;
-        const link = /^\[[^\]\r\n]+\]\((https:\/\/github\.com\/[^()\s]+)\)$/.exec(match[1]);
+        const link = /^\[(.*)\]\((https:\/\/github\.com\/[^()\s]+)\)$/.exec(match[1]);
         if (!link && /^\[/.test(match[1])) throw Error('Malformed Course child PR link');
         const identity = key(match[2], match[3]);
         if (prior.has(identity)) throw Error('Duplicate managed Course placement');
@@ -165,12 +166,24 @@ function render(kind, rows, previous, lessons, lessonLinks) {
   return [start, ...lines, end].join('\n');
 }
 
+/** Remove only historical, explicitly archived Course handoff blocks.
+ * All other owner prose remains unchanged. Damaged archival markers fail closed.
+ */
+function pruneArchived(body) {
+  const pattern = /\n### (Lessons|Episodes|Assessments)\n\n(?:\*\*[^\n]+\*\*\n\n)?<!-- (archived-svitlo-course-[a-z0-9-]+:v1):begin -->[\s\S]*?<!-- \2:end -->\n?/g;
+  const cleaned = body.replace(pattern, '');
+  if (cleaned.includes('<!-- archived-svitlo-course-'))
+    throw Error('Malformed or unrecognized archived Course inventory block');
+  return cleaned;
+}
+
 /** Reconcile three managed sections in place, migrating v1 tables to v2 lists.
  * No GitHub calls, child PR creation, source edits or status inference.
  * Existing linked PRs are identified by exact UUID + placement, not display title.
  */
 export function reconcileCourseHandoffTables(body, inventory, { repository } = {}) {
   if (typeof body !== 'string') throw Error('Current PR body required');
+  const cleaned = pruneArchived(body);
   for (const kind of kinds) validate(kind, inventory?.[kind] ?? (kind === 'assessments' ? [] : undefined));
   const locations = new Map(kinds.map(kind => [kind, locate(body, kind, repository)]));
   const lessons = new Map(inventory.lessons.map(row => [row.placementPath, row]));
@@ -185,7 +198,7 @@ export function reconcileCourseHandoffTables(body, inventory, { repository } = {
   const located = sections.filter(section => section.location).sort((x, y) => y.location.a - x.location.a);
   if (located.some((section, i) => i && section.location.b > located[i - 1].location.a))
     throw Error('Overlapping managed Course inventory blocks');
-  let result = body;
+  let result = cleaned;
   for (const { location, list } of located)
     result = result.slice(0, location.a) + list + result.slice(location.b);
   for (const { kind, location, list } of sections)
