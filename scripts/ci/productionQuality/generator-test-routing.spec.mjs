@@ -3,15 +3,17 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { matchesGlob } from 'node:path';
 import test from 'node:test';
-import { fileURLToPath } from 'node:url';
 
-const root = fileURLToPath(new URL('../../../', import.meta.url));
 const engine = JSON.parse(readFileSync(new URL('../../../shared/engine/package.json', import.meta.url), 'utf8'));
 const workflow = readFileSync(new URL('../../../.github/workflows/engine-generators.yml', import.meta.url), 'utf8');
 const production = readFileSync(new URL('../../../.github/workflows/production-quality.yml', import.meta.url), 'utf8');
 
-const fullStep = workflow.split('      - name: Run full generator and CLI regressions (standalone)')[1]?.split('      - name: Run generator-only regressions')[0];
-const uniqueStep = workflow.split('      - name: Run generator-only regressions (Production Quality)')[1]?.split('      - name: Test typed Bank')[0];
+const fullStep = workflow
+  .split('      - name: Run full generator and CLI regressions (standalone)')[1]
+  ?.split('      - name: Run generator-only regressions')[0];
+const uniqueStep = workflow
+  .split('      - name: Run generator-only regressions (Production Quality)')[1]
+  ?.split('      - name: Test typed Bank')[0];
 
 test('Engine unit discovery owns compiled and native Engine-local specs', () => {
   assert.match(engine.scripts.test, /node --test '\.test-build\/\*\*\/\*\.spec\.js' '\*\*\/\*\.spec\.mjs'/);
