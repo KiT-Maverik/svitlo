@@ -21,6 +21,7 @@ const ukMessages: CourseMessages = {
   chapter: 'Глава',
   lesson: 'Урок',
   episode: 'Епізод',
+  assessment: 'Оцінювання',
 };
 
 const enMessages: CourseMessages = {
@@ -43,26 +44,61 @@ const enMessages: CourseMessages = {
   chapter: 'Chapter',
   lesson: 'Lesson',
   episode: 'Episode',
+  assessment: 'Assessment',
+};
+
+const plMessages: CourseMessages = {
+  catalogEyebrow: 'Ucz się ze Svitlo',
+  catalogTitle: 'Wybierz swoją następną przygodę',
+  catalogDescription: 'Krótkie interaktywne kursy, które zamieniają ciekawość w nowe odkrycia.',
+  explore: 'Poznaj kurs',
+  lessons: 'lekcji',
+  languages: 'Języki kursu',
+  modules: 'modułów',
+  emptyCatalog: 'Na razie nie ma dostępnych kursów.',
+  backToCatalog: 'Wszystkie kursy',
+  contents: 'Program kursu',
+  about: 'O kursie',
+  highlights: 'Czego się dowiesz',
+  startCourse: 'Rozpocznij naukę',
+  previewOnly: 'To wersja wstępna. Lekcje będą dostępne później.',
+  noContents: 'Program kursu jest jeszcze przygotowywany.',
+  module: 'Moduł',
+  chapter: 'Rozdział',
+  lesson: 'Lekcja',
+  episode: 'Odcinek',
+  assessment: 'Sprawdzian',
 };
 
 /** Demo UI labels are intentionally not added to global published UI Kit dictionaries yet. */
 
 export function getCourseMessages(language: string): CourseMessages {
-  return language === 'uk' ? ukMessages : enMessages;
+  if (language === 'uk') return ukMessages;
+  if (language === 'pl') return plMessages;
+  return enMessages;
 }
 
-/** The language notice follows the host's existing Ukrainian/English Course UI localization. */
+/** The language notice is host UI; the selected educational content language is independent. */
 export function getCourseLanguageFallbackNotice(interfaceLanguage: string, requested: string, actual: string): string {
   const names = new Intl.DisplayNames([interfaceLanguage], { type: 'language' });
   const original = names.of(requested) ?? requested;
   const selected = names.of(actual) ?? actual;
-  return interfaceLanguage === 'uk'
-    ? `Курс поки що недоступний мовою «${original}». Показуємо доступну версію мовою «${selected}».`
-    : `This course is not available in ${original}. Showing the available ${selected} version instead.`;
+  if (interfaceLanguage === 'uk')
+    return `Курс поки що недоступний мовою «${original}». Показуємо доступну версію мовою «${selected}».`;
+  if (interfaceLanguage === 'pl')
+    return `Wersja językowa „${original}” nie jest jeszcze dostępna. Wyświetlamy dostępną wersję „${selected}”.`;
+  return `This course is not available in ${original}. Showing the available ${selected} version instead.`;
 }
 
 /** Course publication failures are distinct from missing Courses (404). */
 export function getCourseLoadFailureMessages(language: string) {
+  if (language === 'pl')
+    return {
+      title: 'Nie udało się załadować kursu',
+      description: 'Wystąpił błąd podczas ładowania kursu. Spróbuj ponownie.',
+      retry: 'Spróbuj ponownie',
+      back: 'Wszystkie kursy',
+    };
   return language === 'uk'
     ? {
         title: 'Не вдалося завантажити курс',
