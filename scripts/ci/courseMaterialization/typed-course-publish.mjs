@@ -231,8 +231,9 @@ function assertCourseInventory(manifest, meta, entries) {
         pendingLessons.set(rel, row);
       } else if (['reused', 'overridden'].includes(row.kind)) {
         if (
-          row.stubSourcePath !== undefined ||
-          row.status !== 'verified-reference' ||
+          (row.kind === 'reused'
+            ? row.status !== 'verified-reference' || row.stubSourcePath !== undefined
+            : row.status !== 'pending-lesson-override' || row.stubSourcePath !== row.placementPath + '/stub.ts') ||
           row.sourcePath !== lessonRoot + '/index.ts' ||
           row.placementSourcePath !== expectedParent(row) ||
           !SHA.test(row.sourceSha || '') ||
@@ -258,7 +259,8 @@ function assertCourseInventory(manifest, meta, entries) {
             throw Error('Course reused Lesson direct import or placement missing');
         } else {
           const ownedPath = row.placementPath + '/index.ts';
-          const relative = './' + row.slug;
+          requireStub(row);
+          const relative = './' + row.slug + '/stub';
           const line = 'import { ' + row.slug + ' } from ' + JSON.stringify(relative) + ';';
           const normalized = parent.replaceAll("'" + relative + "'", JSON.stringify(relative));
           const file = entries.get(ownedPath);

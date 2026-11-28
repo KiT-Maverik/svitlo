@@ -334,6 +334,7 @@ export function materializeCourse(input, context = {}) {
     }
     if (!Array.isArray(child?.files)) throw Error(childFolder + ': invalid child materializer result');
     const stage1Lesson = raw.type === 'lesson' && production(node)?.kind === 'new';
+    const pendingOverride = raw.type === 'lesson' && child.pendingOverride === true;
     const stage1Episode = raw.type === 'episode' && child.pendingEpisode === true;
     const pendingAssessment = raw.type === 'assessment' && child.pendingAssessment === true;
     if (stage1Episode) {
@@ -358,7 +359,7 @@ export function materializeCourse(input, context = {}) {
       seenIds.add(resolvedId);
     }
 
-    if (stage1Lesson || stage1Episode || pendingAssessment) {
+    if (stage1Lesson || pendingOverride || stage1Episode || pendingAssessment) {
       const refId = stage1Lesson ? (child.lessonId ?? child.id) : child.id;
       files.push(
         renderPendingChildStub({
@@ -366,12 +367,13 @@ export function materializeCourse(input, context = {}) {
           kind: raw.type,
           id: refId,
           slug: key,
-          title: raw.locale?.title,
+          title: pendingOverride ? child.stubTitle : raw.locale?.title,
           sourceLanguage: lang,
+          pendingOverride,
         }),
       );
       claim(key, 'pending ' + raw.type + ' in children.' + key);
-      imports.push(renderPendingChildImport({ kind: raw.type, slug: key, location: './' }));
+      imports.push(renderPendingChildImport({ kind: raw.type, slug: key, location: './', pendingOverride }));
       items[key] = key;
     } else {
       if (raw.type === 'lesson' && production(node)?.kind === 'existing') {

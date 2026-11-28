@@ -68,6 +68,7 @@ function render(kind, rows, previous) {
       !['new', 'reused', 'overridden'].includes(row.kind) ||
       ![
         'pending-lesson-stage1',
+        'pending-lesson-override',
         'pending-episode-scenario',
         'pending-assessment-design',
         'verified-reference',
@@ -87,14 +88,34 @@ function render(kind, rows, previous) {
       throw Error('Assessment inventory requires verified Lesson dependency paths');
     const old = previous?.get(identity);
     const statusColumn = kind === 'assessments' ? 6 : 5;
-    const next =
-      row.status === 'pending-lesson-stage1'
+    const actionFor = status =>
+      status === 'pending-lesson-stage1'
         ? 'Authorize Lesson Stage 1'
-        : row.status === 'pending-episode-scenario'
-          ? 'Authorize Episode Stage 1'
-          : row.status === 'pending-assessment-design'
-            ? 'Authorize Assessment Stage 1'
-            : 'Verify downstream publication gates';
+        : status === 'pending-lesson-override'
+          ? 'Implement and verify Course-local Lesson override'
+          : status === 'pending-episode-scenario'
+            ? 'Authorize Episode Stage 1'
+            : status === 'pending-assessment-design'
+              ? 'Authorize Assessment Stage 1'
+              : 'Verify downstream publication gates';
+    const next = actionFor(row.status);
+    const previousStatus = old?.[statusColumn];
+    // Previous materialization statuses are generated metadata, not human
+    // approvals. Upgrade them when a previously playable override is blocked.
+    const previousIsGenerated = [
+      'pending-lesson-stage1',
+      'pending-lesson-override',
+      'pending-episode-scenario',
+      'pending-assessment-design',
+      'verified-reference',
+      'materialized-source',
+    ].includes(previousStatus);
+    const displayedStatus = previousIsGenerated ? row.status : (previousStatus ?? row.status);
+    const previousAction = old?.[statusColumn + 2];
+    const displayedNext =
+      previousAction === undefined || (previousIsGenerated && previousAction === actionFor(previousStatus))
+        ? next
+        : previousAction;
     return (
       '| ' +
       [
@@ -104,9 +125,9 @@ function render(kind, rows, previous) {
         row.kind,
         row.sourcePath,
         ...(kind === 'assessments' ? [row.lessonDependencies.join(', ')] : []),
-        old?.[statusColumn] ?? row.status,
+        displayedStatus,
         old?.[statusColumn + 1] ?? '—',
-        old?.[statusColumn + 2] ?? next,
+        displayedNext,
         old?.[statusColumn + 3] ?? '—',
       ]
         .map(cell)

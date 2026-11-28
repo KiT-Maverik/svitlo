@@ -85,7 +85,7 @@ export async function verifyCommittedInventory(manifest, proof, api = github) {
     if (
       !generated.has(row.placementSourcePath) ||
       !blobs.has(row.placementSourcePath) ||
-      (row.status.startsWith('pending') && !generated.has(row.sourcePath))
+      (row.status.startsWith('pending') && row.kind !== 'overridden' && !generated.has(row.sourcePath))
     )
       throw Error('Course inventory row has no committed generated source');
   }
