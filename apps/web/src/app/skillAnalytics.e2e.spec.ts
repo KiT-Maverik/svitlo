@@ -27,7 +27,20 @@ test('Skill Analytics resolves the selected package published base and locale', 
   expect(requested).toEqual([]);
 });
 
-test('Skill landing resolves the selected fixture Skill UUID', async ({ page }) => {
-  await page.goto('/skills/' + skillId + '/learn?lang=uk');
+test('Skill CTA follows the selected fixture UUID to the actual preview route without inventing Lessons', async ({
+  page,
+}) => {
+  await page.goto('/skillAnalytics?lang=uk');
+  const skill = page.getByTestId('skill-node-fixtureSkill');
+  await skill.getByRole('button', { name: /Інформація про скіл/ }).click();
+  const link = skill.getByRole('link', { name: /Прокачати навичку/ });
+  await expect(link).toHaveAttribute('href', '/skills/' + skillId + '/learn?lang=uk');
+  await link.click();
+  await expect(page).toHaveURL('/skills/' + skillId + '/learn?lang=uk');
   await expect(page.getByRole('heading', { name: 'Контрольна навичка' })).toBeVisible();
+  await expect(page.getByText(/Поки немає пов/)).toBeVisible();
+  await expect(page.getByRole('link', { name: /Повернутися до аналітики навичок/ })).toHaveAttribute(
+    'href',
+    '/skillAnalytics?lang=uk',
+  );
 });

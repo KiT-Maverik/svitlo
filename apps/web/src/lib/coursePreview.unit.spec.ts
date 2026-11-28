@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getCourseLanguageFallbackNotice, getCourseMessages } from './courseMessages';
+import { getCourseLanguageFallbackNotice, getCourseLoadFailureMessages, getCourseMessages } from './courseMessages';
 import { toCoursePreview } from './coursePreview';
 import type { LocalizedCourse } from './courseResources';
 
@@ -31,9 +31,20 @@ describe('published course presentation', () => {
       languages: ['uk', 'en'],
     });
   });
-  it('keeps host presentation language independent from educational data', () => {
-    expect(getCourseMessages('uk').catalogTitle).not.toBe(getCourseMessages('en').catalogTitle);
-    expect(getCourseMessages('pl')).toEqual(getCourseMessages('en'));
+  it('uses independently localized Ukrainian, English and Polish host presentation messages', () => {
+    expect(getCourseMessages('uk').catalogTitle).toBe('Обирай свою наступну пригоду');
+    expect(getCourseMessages('en').catalogTitle).toBe('Choose your next adventure');
+    expect(getCourseMessages('pl')).toMatchObject({
+      catalogTitle: 'Wybierz swoją następną przygodę',
+      backToCatalog: 'Wszystkie kursy',
+      startCourse: 'Rozpocznij naukę',
+      lesson: 'Lekcja',
+      assessment: 'Sprawdzian',
+    });
+    expect(getCourseLoadFailureMessages('pl')).toMatchObject({
+      title: 'Nie udało się załadować kursu',
+      retry: 'Spróbuj ponownie',
+    });
   });
 });
 
@@ -59,4 +70,9 @@ it('localizes an accessible Course fallback explanation with both language names
   expect(getCourseLanguageFallbackNotice('uk', 'uk', 'en')).toContain('англійськ');
   expect(getCourseLanguageFallbackNotice('en', 'pl', 'uk')).toContain('Showing the available');
   expect(getCourseLanguageFallbackNotice('en', 'pl', 'uk')).toContain('Ukrainian');
+  const polishNotice = getCourseLanguageFallbackNotice('pl', 'pl', 'uk');
+  expect(polishNotice).toContain('Wyświetlamy dostępną wersję');
+  expect(polishNotice).toContain('polski');
+  expect(polishNotice).toContain('ukraiń');
+  expect(polishNotice).not.toContain('Showing the available');
 });

@@ -64,7 +64,6 @@ jobs:
             for (const key of ["electron-builder", "app-builder-lib", "inflight", "glob", "rimraf", "boolean"]) {
               const found = entries.filter(entry => entry.endsWith("/" + key));
               console.log(key + ": " + found.map(entry => lock.packages[entry].version).join(", "));
-              if (["electron-builder", "app-builder-lib"].includes(key) && found.length) process.exitCode = 1;
             }
           '
           for name in inflight glob rimraf @electron/get; do

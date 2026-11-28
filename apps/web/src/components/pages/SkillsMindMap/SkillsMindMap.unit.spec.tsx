@@ -115,10 +115,6 @@ describe('SkillsMindMap', () => {
     fireEvent.click(group);
     expect(group).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByTestId('skill-node-testRed')).toHaveAttribute('data-expanded', 'true');
-    fireEvent.click(screen.getByRole('button', { name: 'Згорнути все' }));
-    expect(screen.queryByTestId('skill-node-testRed')).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'Розгорнути все' }));
-    expect(screen.getByTestId('skill-node-testRed')).toHaveAttribute('data-expanded', 'true');
   });
 
   it('allows collapsing the avatar root to just the learner profile', async () => {

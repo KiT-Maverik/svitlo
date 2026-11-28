@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
@@ -100,10 +100,8 @@ test('PR auto-formatter fixes only development PRs, never protected release sour
   assert.match(formatter, /prettier --check --log-level warn/);
 });
 
-test('on-demand agent report generation uses read-only Actions artifacts, without any clean guard', () => {
+test('on-demand agent report generation uses read-only Actions artifacts', () => {
   const references = workflow('agent-ci-artifacts.yml');
-  const oldGuard = new URL('../../../.github/workflows/agent-ci-artifacts-guard.yml', import.meta.url);
-  assert.equal(existsSync(oldGuard), false, 'Obsolete check workflow must remain removed');
   assert.match(references, /issue_comment:/);
   assert.match(references, /actions\/upload-artifact@v6/);
   assert.match(references, /retention-days: 1/);

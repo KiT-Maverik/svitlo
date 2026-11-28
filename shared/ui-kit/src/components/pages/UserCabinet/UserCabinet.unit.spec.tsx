@@ -51,6 +51,11 @@ describe('UserCabinet mockup', () => {
     expect(password).toHaveAttribute('type', 'password');
 
     fireEvent.change(current, { target: { value: 'old-demo-password' } });
+    fireEvent.change(password, { target: { value: 'short' } });
+    fireEvent.change(confirm, { target: { value: 'short' } });
+    await user.click(screen.getByRole('button', { name: messages.changePassword }));
+    expect(screen.getByRole('alert')).toHaveTextContent(messages.passwordTooShort);
+
     fireEvent.change(password, { target: { value: 'new-demo-password' } });
     fireEvent.change(confirm, { target: { value: 'does-not-match' } });
     await user.click(screen.getByRole('button', { name: messages.changePassword }));

@@ -10,12 +10,9 @@ export function openDatabase(): Promise<IDBDatabase> {
 
     request.onupgradeneeded = () => {
       const database = request.result;
-      if (!database.objectStoreNames.contains('lessonStates')) {
-        database.createObjectStore('lessonStates', { keyPath: 'id' }).createIndex('lessonId', 'lessonId');
-      }
-      if (!database.objectStoreNames.contains('quizStates')) {
-        database.createObjectStore('quizStates', { keyPath: 'id' }).createIndex('quizId', 'quizId');
-      }
+      // Version 1 is the initial schema, not an upgrade from a shipped partial version.
+      database.createObjectStore('lessonStates', { keyPath: 'id' }).createIndex('lessonId', 'lessonId');
+      database.createObjectStore('quizStates', { keyPath: 'id' }).createIndex('quizId', 'quizId');
     };
     request.onsuccess = () => {
       const database = request.result;

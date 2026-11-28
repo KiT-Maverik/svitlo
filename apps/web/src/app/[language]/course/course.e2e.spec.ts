@@ -179,20 +179,33 @@ test('Direct Course URLs reject malformed or absent IDs and unsupported interfac
     expect((await request.get(route)).status()).toBe(404);
 });
 
-test('Course detail falls back to a published content language and keeps interface navigation', async ({ page }) => {
+test('Polish Course UI stays localized while the published learning content falls back to Ukrainian', async ({
+  page,
+}) => {
   await page.goto('/pl/course/' + courseId);
   await expect(page).toHaveURL('/pl/course/' + courseId);
-  const notice = page.locator('[data-testid="course-language-notice"]:visible');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pl-PL');
+  const notice = page.getByTestId('course-language-notice');
   await expect(notice).toHaveCount(1);
   await expect(notice).toHaveAttribute('role', 'status');
-  await expect(notice).toContainText('Showing the available');
+  await expect(notice).toHaveAttribute('aria-live', 'polite');
+  await expect(notice).toContainText('Wyświetlamy dostępną wersję');
+  await expect(notice).not.toContainText('Showing the available');
+  await expect(page.getByRole('link', { name: 'Wszystkie kursy' })).toHaveAttribute('href', '/pl/courses');
   await expect(page.getByRole('heading', { name: 'Контрольний курс', level: 1 })).toBeVisible();
-  await expect(page.getByRole('link', { name: /Контрольний урок/ })).toHaveAttribute(
-    'href',
-    '/pl/course/' + courseId + '/lesson/uk/' + courseLessonPlacement,
-  );
-  await page.getByRole('link', { name: /Контрольний урок/ }).click();
+  await expect(page.getByText('Języki kursu')).toBeVisible();
+  const lesson = page.getByRole('link', { name: /Контрольний урок/ });
+  await expect(lesson).toHaveAttribute('href', '/pl/course/' + courseId + '/lesson/uk/' + courseLessonPlacement);
+  await lesson.click();
   await expect(page).toHaveURL('/pl/course/' + courseId + '/lesson/uk/' + courseLessonPlacement);
+  await expect(page.getByRole('heading', { name: 'Контрольний урок', level: 1 })).toBeVisible();
+});
+
+test('Polish Course catalog uses localized UI copy even without Polish course publications', async ({ page }) => {
+  await page.goto('/pl/courses');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'pl-PL');
+  await expect(page.getByRole('heading', { name: 'Wybierz swoją następną przygodę', level: 1 })).toBeVisible();
+  await expect(page.getByRole('status')).toContainText('Na razie nie ma dostępnych kursów.');
 });
 
 test('Course detail keeps its requested language without displaying a fallback notice', async ({ page }) => {
@@ -214,4 +227,14 @@ test('Mismatched published Course TOC displays an accessible recovery path', asy
   await expect(page.getByRole('button', { name: 'Try again' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'All courses' })).toHaveAttribute('href', '/en/courses');
   await expect(page.getByRole('heading', { name: 'Broken TOC fixture Course' })).toHaveCount(0);
+});
+
+test('Polish publication errors retain accessible recovery controls in the interface language', async ({ page }) => {
+  await page.goto('/pl/course/11111111-1111-4111-8111-0000000002fc');
+  const error = page.getByTestId('course-load-error');
+  await expect(error).toHaveAttribute('role', 'alert');
+  await expect(error).toBeVisible();
+  await expect(error).toContainText('Nie udało się załadować kursu');
+  await expect(page.getByRole('button', { name: 'Spróbuj ponownie' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Wszystkie kursy' })).toHaveAttribute('href', '/pl/courses');
 });

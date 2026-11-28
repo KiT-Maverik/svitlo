@@ -7,43 +7,57 @@ import {
   allLanguagesNativeNames,
   allLocales,
   DEFAULT_SUPPORTED_LANGUAGES,
+  FALLBACK_LANGUAGE,
+  FALLBACK_LOCALE,
   languageCode_Schema,
   languageDefinition_Schema,
   locale_Schema,
 } from './languages.schemas';
-import { createLocaleSubsetSchema } from './locale.schemas';
 
-describe('Engine Italian locale registration', () => {
-  it('registers Italian consistently across codes, locale, names and default definitions', () => {
-    assert.equal(languageCode_Schema.parse('it'), 'it');
-    assert.equal(locale_Schema.parse('it-IT'), 'it-IT');
+describe('Engine supported-language catalog', () => {
+  it('assigns every supported language exactly one valid code and locale', () => {
+    const definitions = DEFAULT_SUPPORTED_LANGUAGES;
+    const codes = definitions.map(({ language }) => language);
+    const locales = definitions.map(({ locale }) => locale);
 
-    const definition = {
-      locale: 'it-IT',
-      language: 'it',
-      name: 'Italian',
-      nativeName: 'Italiano',
-      direction: 'ltr',
-    } as const;
+    assert.equal(definitions.length, allLanguageCodes.length);
+    assert.equal(new Set(codes).size, definitions.length, 'duplicate catalog language code');
+    assert.equal(new Set(locales).size, definitions.length, 'duplicate catalog locale');
+    assert.equal(new Set(allLanguageCodes).size, allLanguageCodes.length, 'duplicate enum code');
+    assert.deepEqual(new Set(codes), new Set(allLanguageCodes), 'catalog and enum language codes diverge');
 
-    assert.deepEqual(languageDefinition_Schema.parse(definition), definition);
-    assert.deepEqual(
-      DEFAULT_SUPPORTED_LANGUAGES.find(item => item.language === 'it'),
-      definition,
-    );
-    assert.equal(allLocales.filter(locale => locale === 'it-IT').length, 1);
-    assert.equal(allLanguageCodes.filter(code => code === 'it').length, 1);
-
-    const index = allLanguageEnglishNames.indexOf('Italian');
-    assert.ok(index >= 0);
-    assert.equal(allLanguagesNativeNames[index], 'Italiano');
-    assert.equal(allLocales[index], 'it-IT');
+    for (const definition of definitions) {
+      assert.deepEqual(languageDefinition_Schema.parse(definition), definition);
+      assert.equal(languageCode_Schema.parse(definition.language), definition.language);
+      assert.equal(locale_Schema.parse(definition.locale), definition.locale);
+    }
   });
 
-  it('accepts Italian subset dictionaries without allowing unknown language keys', () => {
-    const italian = createLocaleSubsetSchema(['it'] as const, false);
-    assert.equal(italian.safeParse({ it: 'Ciao' }).success, true);
-    assert.equal(italian.safeParse({ it: '' }).success, false);
-    assert.equal(italian.safeParse({ en: 'Hello' }).success, false);
+  it('keeps locale and display-name lists aligned with the actual language definitions', () => {
+    assert.deepEqual(
+      DEFAULT_SUPPORTED_LANGUAGES.map(({ locale }) => locale),
+      allLocales,
+    );
+    assert.deepEqual(
+      DEFAULT_SUPPORTED_LANGUAGES.map(({ name }) => name),
+      allLanguageEnglishNames,
+    );
+    assert.deepEqual(
+      DEFAULT_SUPPORTED_LANGUAGES.map(({ nativeName }) => nativeName),
+      allLanguagesNativeNames,
+    );
+  });
+
+  it('preserves RTL languages and resolves the configured fallback to a supported locale', () => {
+    assert.deepEqual(
+      DEFAULT_SUPPORTED_LANGUAGES.filter(({ direction }) => direction === 'rtl')
+        .map(({ language }) => language)
+        .sort(),
+      ['ar', 'he', 'ur'],
+    );
+    assert.equal(
+      DEFAULT_SUPPORTED_LANGUAGES.find(({ language }) => language === FALLBACK_LANGUAGE)?.locale,
+      FALLBACK_LOCALE,
+    );
   });
 });
