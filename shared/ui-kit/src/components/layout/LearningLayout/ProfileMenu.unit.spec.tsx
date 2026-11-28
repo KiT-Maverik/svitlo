@@ -77,8 +77,8 @@ describe('ProfileMenu', () => {
     expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
-  it('rejects an explicitly supplied placeholder settings route', async () => {
-    render(<ProfileMenu messages={messages} settingsHref="#" />);
+  it.each(['#', '  '])('rejects an explicitly supplied placeholder settings route %s', async href => {
+    render(<ProfileMenu messages={messages} settingsHref={href} />);
     await userEvent.click(screen.getByRole('button', { name: messages.actions.profile }));
     expect(screen.queryByRole('menuitem', { name: messages.actions.profileSettings })).not.toBeInTheDocument();
   });

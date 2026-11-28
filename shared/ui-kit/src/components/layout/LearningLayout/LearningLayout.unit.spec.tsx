@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 
 import { learningLayout } from '../../../../data/locale/learningLayout';
@@ -149,7 +150,8 @@ describe('LearningLayout preparation', () => {
     expect(screen.getByRole('button', { name: uk.actions.openSettings })).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('keeps quick settings usable without an account settings route', () => {
+  it('keeps quick settings usable without an account settings route', async () => {
+    const user = userEvent.setup();
     render(
       <LearningLayout
         locale="uk-UA"
@@ -163,10 +165,10 @@ describe('LearningLayout preparation', () => {
       </LearningLayout>,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: uk.actions.profile }));
+    await user.click(screen.getByRole('button', { name: uk.actions.profile }));
     expect(screen.queryByRole('menuitem', { name: uk.actions.profileSettings })).not.toBeInTheDocument();
-    fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.click(screen.getByRole('button', { name: uk.actions.openSettings }));
+    await user.keyboard('{Escape}');
+    await user.click(screen.getByRole('button', { name: uk.actions.openSettings }));
     expect(screen.getByRole('heading', { name: uk.settingsTitle })).toBeVisible();
   });
 
