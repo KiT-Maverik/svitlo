@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import type { AssessmentResourceLoader, Flashcard_Data, FlashcardsSection_Data } from '@svitlo/engine/runtime';
+import type { AssessmentResourceLoader, Flashcard_Data } from '@svitlo/engine/runtime';
 
+import type { SectionViewProps } from '../../presentation';
 import { enUiKitMessages } from '../../testing/uiKitMessages.unit.fx';
 import { EngineFlashcardsRenderer } from './EngineFlashcardsRenderer';
 
@@ -18,12 +19,18 @@ const card = (
   type: 'flashcard',
   parameters: { tags: [], disabilities, flags: [] },
   content: {
-    front: [{ id: uuid(number + 100), slug: 'front', type: 'text', params: {}, locale: { value: front } }],
-    back: [{ id: uuid(number + 200), slug: 'back', type: 'text', params: {}, locale: { value: 'Answer' } }],
+    front: {
+      children: ['front'],
+      front: { id: uuid(number + 100), slug: 'front', type: 'text', params: {}, locale: { value: front } },
+    },
+    back: {
+      children: ['back'],
+      back: { id: uuid(number + 200), slug: 'back', type: 'text', params: {}, locale: { value: 'Answer' } },
+    },
   },
 });
 
-const section = (number: number, flashcardIds: string[]): FlashcardsSection_Data => ({
+const section = (number: number, flashcardIds: string[]): Extract<SectionViewProps, { type: 'flashcards' }> => ({
   id: uuid(number),
   slug: `recall-${number}`,
   type: 'flashcards',

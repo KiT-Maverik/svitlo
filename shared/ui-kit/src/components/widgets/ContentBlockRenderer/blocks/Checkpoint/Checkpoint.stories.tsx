@@ -1,7 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 
-import type { ContentBlock_Checkpoint_Data, ContentBlock_Text_Data } from '@svitlo/engine/runtime';
+import type { ContentBlock_Text_Data } from '@svitlo/engine/runtime';
 
+import type { CheckpointViewProps } from '../../../../../presentation';
 import { enUiKitMessages } from '../../../../../testing/uiKitMessages.unit.fx';
 import { ContentBlockRenderer } from '../../ContentBlockRenderer';
 import { ContentLanguageContext } from '../../ContentLanguageContext';
@@ -24,7 +25,7 @@ function checkpointItem(id: string, question: string, answer: string) {
   };
 }
 
-function CheckpointStory(props: ContentBlock_Checkpoint_Data) {
+function CheckpointStory(props: CheckpointViewProps) {
   // Use the real dispatcher so the answers render as regular content blocks.
   return <ContentBlockRenderer messages={enUiKitMessages} blocks={[props]} />;
 }
