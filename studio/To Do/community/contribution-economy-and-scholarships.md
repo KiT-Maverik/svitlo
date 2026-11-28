@@ -11,26 +11,26 @@ Svitlo may become a reciprocal educational ecosystem:
 1. A user chooses a task that **Svitlo actually needs**.
 2. They contribute useful work: AI-assisted localization, review, educational content, accessibility, quality reports, or consensual handwritten mathematics data.
 3. Svitlo verifies the contribution, and qualified editors approve it where required.
-4. The contributor receives **internal contribution credits** (working name: *Svitlo Coins*), or other forms of recognition, according to a published policy.
+4. The contributor receives **internal contribution credits** (working name: _Svitlo Coins_), or other forms of recognition, according to a published policy.
 5. The contributor can apply eligible credits toward their own optional Svitlo paid features **or** direct an equivalent Svitlo-funded entitlement toward a recipient through an approved scholarship program.
 
 The mission is to increase accessible educational content, grow an active international community and sustain the platform while keeping **essential learning available regardless of a user's ability or willingness to contribute**.
 
-**Product distinction:** an internal credit earmarked for a Svitlo entitlement is *not money*, a charitable donation, an OpenAI token, a crypto asset, a financial investment or a redeemable cash balance. Do not advertise a transfer of funds to a child when only a premium access entitlement was issued.
+**Product distinction:** an internal credit earmarked for a Svitlo entitlement is _not money_, a charitable donation, an OpenAI token, a crypto asset, a financial investment or a redeemable cash balance. Do not advertise a transfer of funds to a child when only a premium access entitlement was issued.
 
 ## 2. Contributor task marketplace
 
 An optional Contributor Studio catalog could present distinct task families:
 
-| Family | Illustrative task | Acceptance owner | What actually adds value |
-| --- | --- | --- | --- |
-| AI-assisted translations | Translate a reviewed Lesson into a needed locale, using Copy → external AI → Paste | Technical validation + independent linguistic review | A new genuine reviewed locale, not repeated attempts |
-| Authoring | Develop methodology, instructional text, scenario, accessibility descriptions | Authorized Methodologist/Screenwriter/editor | Evidence-based educational content under the **existing entity workflow** |
-| Assessment | Draft/review a real Question Bank or Flashcard Bank | Independent bank workflow + specialist review | Valid, distinct, pedagogically correct questions/cards |
-| Scientific/editorial reviews | Identify and resolve factual, accessibility or terminology defects | Qualified reviewer | Correct, auditable findings, not arbitrary comment volume |
-| Quality assurance | Reproduce a real issue on supported hardware or assist with screen-reader audits | Authorized technical reviewer | Reproducible, new, actionable defects |
-| Handwriting dataset | Draw **20 prompted formulas** via mouse, touch or stylus | Data quality/consent gate + authorized curator | Valid, diverse, rights-cleared labeled samples |
-| Community support | Approved localization or accessibility contributions | Scope-specific reviewer | Measurable service to another user |
+| Family                       | Illustrative task                                                                  | Acceptance owner                                     | What actually adds value                                                  |
+| ---------------------------- | ---------------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------- |
+| AI-assisted translations     | Translate a reviewed Lesson into a needed locale, using Copy → external AI → Paste | Technical validation + independent linguistic review | A new genuine reviewed locale, not repeated attempts                      |
+| Authoring                    | Develop methodology, instructional text, scenario, accessibility descriptions      | Authorized Methodologist/Screenwriter/editor         | Evidence-based educational content under the **existing entity workflow** |
+| Assessment                   | Draft/review a real Question Bank or Flashcard Bank                                | Independent bank workflow + specialist review        | Valid, distinct, pedagogically correct questions/cards                    |
+| Scientific/editorial reviews | Identify and resolve factual, accessibility or terminology defects                 | Qualified reviewer                                   | Correct, auditable findings, not arbitrary comment volume                 |
+| Quality assurance            | Reproduce a real issue on supported hardware or assist with screen-reader audits   | Authorized technical reviewer                        | Reproducible, new, actionable defects                                     |
+| Handwriting dataset          | Draw **20 prompted formulas** via mouse, touch or stylus                           | Data quality/consent gate + authorized curator       | Valid, diverse, rights-cleared labeled samples                            |
+| Community support            | Approved localization or accessibility contributions                               | Scope-specific reviewer                              | Measurable service to another user                                        |
 
 Do not award credits merely for an LLM invocation, copied text, finished chat, empty review, number of clicks or unreviewed task submission. Complexity and usefulness vary substantially; rates are proposals to be experimentally calibrated. A task's public description should show scope, time estimate as **non-guaranteed**, reward or expected range, status/approval criteria, likely review latency, data-sharing notice and whether funds/entitlements have actually been budgeted.
 
@@ -49,12 +49,12 @@ The dataset can grow incrementally **before** model training, if actual safety/p
 
 These are different concepts and must not share one mutable score:
 
-| System | Meaning | Transfer/redemption |
-| --- | --- | --- |
-| Learning mastery / Skills | Evidence of educational achievement | Never purchasable or transferable |
-| Community reputation | Helpful, verified participation and trust signals | Not currency; no guaranteed cash/entitlement |
+| System                         | Meaning                                                                      | Transfer/redemption                                                                            |
+| ------------------------------ | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| Learning mastery / Skills      | Evidence of educational achievement                                          | Never purchasable or transferable                                                              |
+| Community reputation           | Helpful, verified participation and trust signals                            | Not currency; no guaranteed cash/entitlement                                                   |
 | Contribution credits (“Coins”) | Conditional internal account entitlement earned for **accepted** useful work | Proposed use for Svitlo benefits or allocated scholarship entitlements, under a bounded policy |
-| Actual donations / grants | Real-world money handled by a lawful operator | Separate payment, accounting and charity/legal compliance |
+| Actual donations / grants      | Real-world money handled by a lawful operator                                | Separate payment, accounting and charity/legal compliance                                      |
 
 A contribution can be recognized publicly **only with consent**; scholarship recipients and children's sensitive circumstances must never be publicly identifiable by default. No competitive leaderboard targeting children, coercive streaks or exploitative quotas.
 
@@ -74,7 +74,7 @@ Do not assume that the name “Coin” implies a blockchain. The preferred MVP i
 Two proposed redemption paths:
 
 - **Self-use:** redeem internal credits for a time-bounded Svitlo paid-feature entitlement, if a permissible paid tier exists. Publishing an exchange value requires marginal-cost and displaced-revenue analysis and consumer-law review.
-- **Scholarship route:** donate the *right to a Svitlo entitlement*, not cash. Svitlo creates a restricted scholarship entitlement from an approved budget or partner-funded pool and allocates it to a verified eligible recipient under the scholarship program's own rules. The contributor may see anonymized impact (“one month of Svitlo access allocated”), **only after allocation occurs**; pending credits are not yet scholarships.
+- **Scholarship route:** donate the _right to a Svitlo entitlement_, not cash. Svitlo creates a restricted scholarship entitlement from an approved budget or partner-funded pool and allocates it to a verified eligible recipient under the scholarship program's own rules. The contributor may see anonymized impact (“one month of Svitlo access allocated”), **only after allocation occurs**; pending credits are not yet scholarships.
 
 The scholarship program, selection policy, funding cap, waiting list, recipient safeguarding, duration, geographic eligibility and approval remain owned by [Ukraine Scholarships](../growth/scholarships-ukraine.md) (and any future programs). An orphan or family member must **not** expose their background to volunteer contributors for them to pick recipients. Distinguish orphans, children deprived of parental care, single-parent households and large families rather than treating them as interchangeable.
 
@@ -126,17 +126,17 @@ If the result is negative, a task can still make strategic sense because of genu
 
 ### Scenario examples — strictly hypothetical, not vendor quotes or promises
 
-| Task | Avoided production cost | Extra crowd validation, review, ops, rewards | Net before fixed costs |
-| --- | ---: | ---: | ---: |
-| One Lesson-locale translation | $0.10 | $0.08 | **+$0.02** |
-| 20-formula sample task | $0.30 estimated replacement acquisition/labeling value | $0.15 | **+$0.15** |
-| Question Bank | $0.70 | $0.30 | **+$0.40** |
-| Lesson scenario | $1.50 | $0.50 | **+$1.00** |
-| Complex Lesson artifact | $4.00 | $1.50 | **+$2.50** |
+| Task                          |                                Avoided production cost | Extra crowd validation, review, ops, rewards | Net before fixed costs |
+| ----------------------------- | -----------------------------------------------------: | -------------------------------------------: | ---------------------: |
+| One Lesson-locale translation |                                                  $0.10 |                                        $0.08 |             **+$0.02** |
+| 20-formula sample task        | $0.30 estimated replacement acquisition/labeling value |                                        $0.15 |             **+$0.15** |
+| Question Bank                 |                                                  $0.70 |                                        $0.30 |             **+$0.40** |
+| Lesson scenario               |                                                  $1.50 |                                        $0.50 |             **+$1.00** |
+| Complex Lesson artifact       |                                                  $4.00 |                                        $1.50 |             **+$2.50** |
 
 These are **scenario knobs only**, not demonstrated prices of equivalent-quality content, reviewed human labor or recognized handwriting dataset value. A 20-formula batch cannot be valued by its number of strokes alone; paid annotation, licensing and distribution might be the costly part. Data quality can be negative if accepted incorrectly.
 
-A hypothetical **$10 retail Svitlo subscription** is not a $10 incremental cost. Measure marginal server/bandwidth/service cost, actual expected displaced conversion, duration, abuse and any paid-provider quota. An entitlement can be low marginal cost *without* being financially free to provide. Conversely, new users may bring referrals, future paid conversions or partner grants, but this must be observed, not assumed.
+A hypothetical **$10 retail Svitlo subscription** is not a $10 incremental cost. Measure marginal server/bandwidth/service cost, actual expected displaced conversion, duration, abuse and any paid-provider quota. An entitlement can be low marginal cost _without_ being financially free to provide. Conversely, new users may bring referrals, future paid conversions or partner grants, but this must be observed, not assumed.
 
 Potential positive feedback: **more contributors → more reviewed content and labeled samples → more languages and useful features → more learners → more prospective contributors**. Validate each conversion step; language availability alone does not guarantee visitors or paid users.
 
@@ -144,7 +144,7 @@ Potential positive feedback: **more contributors → more reviewed content and l
 
 - Unique active contributors; task start-to-submission and approval conversion; contributor D7/D30 retention; percent returning without rewards.
 - Accepted **new** instructional content/locales, value-weighted task completion, editor minutes per accepted item and reject/retry causes.
-- Per-task validation, storage, consent/admin costs, reward liability, credit burn/redemption rate, subscription cannibalization, new *incremental* users.
+- Per-task validation, storage, consent/admin costs, reward liability, credit burn/redemption rate, subscription cannibalization, new _incremental_ users.
 - Handwriting: consented unique writers/devices, expression coverage/diversity, verification yield, annotation disagreements, deletion/withdrawal requests and holdout recognition quality.
 - Scholarships: credits pledged versus **actual entitlements issued**, redeemed and used, with privacy-safe reporting; no public beneficiary lists.
 
@@ -166,7 +166,7 @@ Potential positive feedback: **more contributors → more reviewed content and l
 
 1. Is the internal unit called `Coins`, `Contribution Credits` or something else, and is it explicitly non-monetary/non-transferable?
 2. Which optional Premium features can be earned without restricting core educational access? How does this interact with [Referral Credits](../growth/referrals-and-subscriptions.md)?
-3. Can contributors earmark earned credits for scholarship *entitlements* and who funds/authorizes those redemptions? Is later real-donation support entirely separate?
+3. Can contributors earmark earned credits for scholarship _entitlements_ and who funds/authorizes those redemptions? Is later real-donation support entirely separate?
 4. Who approves reward rates, caps, expirations, refund/reversal and appeals; how is financial exposure limited?
 5. What age groups may contribute? Should handwriting collection start with consenting adults only before any child participation?
 6. What license and model-training rights apply to stroke data, text and derived datasets; can consent be withdrawn after training?
