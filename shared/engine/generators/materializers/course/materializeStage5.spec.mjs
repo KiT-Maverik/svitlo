@@ -685,7 +685,7 @@ test('reviewed Course preview with four Episodes, three Assessments, two new and
   assert.equal(rows.length, 10);
   const stubFiles = plan.files.filter(file => file.path.endsWith('/stub.ts'));
   assert.equal(stubFiles.length, 10);
-  assert.equal(new Set(stubFiles.map(file => file.path)).size, 9);
+  assert.equal(new Set(stubFiles.map(file => file.path)).size, 10);
   const apis = { lesson: 'defineLessonStub', episode: 'defineEpisodeStub', assessment: 'defineAssessmentStub' };
   for (const row of rows) {
     const stub = stubFiles.find(file => file.path === row.stubSourcePath);
