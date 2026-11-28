@@ -488,13 +488,16 @@ describe('Configurators', () => {
           () => lesson.build.overrides({ events: { lessonStarted: () => false } } as never, { languages: ['uk'] }),
           /Invalid Lesson overrides/,
         );
-        assert.equal(
-          lesson_Data_Schema.safeParse({
-            ...lesson.build.data({ languages: ['uk'] }).base,
-          }).success,
-          false,
-          'Lesson Props must not accept embedded Question banks',
-        );
+        const published = lesson.build.data({ languages: ['uk'] });
+        const resolved = mergeForValidation(published.base, published.locale?.uk ?? {});
+        assert.equal(lesson_Data_Schema.safeParse(resolved).success, true);
+        for (const bank of ['questions', 'flashcards']) {
+          assert.equal(
+            lesson_Data_Schema.safeParse({ ...resolved, [bank]: {} }).success,
+            false,
+            `Lesson Data must reject an embedded ${bank} bank`,
+          );
+        }
       });
 
       test('Lesson rejects obsolete programId ownership metadata', () => {

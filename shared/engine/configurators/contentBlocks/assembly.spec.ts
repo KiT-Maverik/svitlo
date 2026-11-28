@@ -285,24 +285,6 @@ describe('Configurators', () => {
         );
       });
 
-      test('Every flat ContentBlock exposes the stateless Build API', () => {
-        const block = defineAudio({
-          id,
-          type: 'audio',
-          slug: 'audio',
-          params: {},
-          locale: { title: 'Audio', fileName: 'https://example.com/audio.mp3' },
-        });
-        assert.equal('override' in block, false);
-        assert.equal('disable' in block, false);
-        assert.equal('overrides' in block.config, false);
-        assert.equal('assemble' in block, false);
-        assert.equal(typeof block.build.data, 'function');
-        assert.equal(typeof block.build.overrides, 'function');
-        assert.equal(typeof block.config.locales, 'function');
-        assert.equal(typeof block.build.data, 'function');
-      });
-
       test('Markdown can override one language of an invariant replacement without losing the others', () => {
         const markdown = defineMarkdown<'invariantVariable', ['en', 'uk']>({
           id,
@@ -323,7 +305,7 @@ describe('Configurators', () => {
         );
       });
 
-      test('Flat ContentBlocks publish stateless Props without the legacy assemble surface', () => {
+      test('Flat ContentBlocks publish stable Data and reject invalid sparse overrides', () => {
         const blocks = [
           defineAudio({
             id,
@@ -382,6 +364,12 @@ describe('Configurators', () => {
 
         for (const block of blocks) {
           assert.equal('assemble' in block, false);
+          if (block.type === 'audio') {
+            assert.equal('override' in block, false);
+            assert.equal('disable' in block, false);
+            assert.equal('overrides' in block.config, false);
+            assert.equal(typeof block.config.locales, 'function');
+          }
           assert.equal(typeof block.build.data, 'function');
           assert.equal(typeof block.build.overrides, 'function');
           const original = block.build.data({ languages: ['en', 'uk'] });
