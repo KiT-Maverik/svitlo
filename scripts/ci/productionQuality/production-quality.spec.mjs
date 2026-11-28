@@ -138,7 +138,7 @@ test('Ready main runs the full Engine generator suite once through required Prod
     generatorTests,
     /github\.event_name == 'workflow_dispatch' \|\|\s*\n\s*\(!github\.event\.pull_request\.draft &&\s*\n\s*\(github\.event\.pull_request\.base\.ref != 'main' \|\| inputs\.run_full_generator_tests\)\)/,
   );
-  assert.match(generatorTests, /Run full generator and CLI regressions \\(standalone\\)/);
+  assert.ok(generatorTests.includes('Run full generator and CLI regressions (standalone)'));
   assert.match(generatorTests, /Test typed Bank source and PR-command security/);
   assert.match(generatorTests, /Test typed Lesson Stage 6 source and PR-command security/);
   assert.match(
