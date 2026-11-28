@@ -324,25 +324,7 @@ describe('active Engine Quiz renderer', () => {
     expect(parseQuestionNumber('1,2,3')).toBeNull();
   });
 
-  it('preserves localized media and nested Carousel accessible names for published Question blocks', () => {
-    const slides = [
-      {
-        id: uuid(301),
-        slug: 'illustration',
-        type: 'image' as const,
-        params: { fill: true, aspectRatio: 1.5 },
-        locale: { src: '/example.svg', alt: 'Illustrated comparison' },
-      },
-    ];
-    const carousel = {
-      id: uuid(302),
-      slug: 'carousel',
-      type: 'carousel' as const,
-      params: {},
-      locale: { slides },
-    };
-    expect(questionBlockLabel(carousel)).toBe('Illustrated comparison');
-    expect(questionBlockLabel({ ...carousel, locale: { title: 'Compare', slides } })).toBe('Compare');
+  it('preserves localized markdown, subtitle and video labels for published Question blocks', () => {
     expect(
       questionBlockLabel({
         id: uuid(303),

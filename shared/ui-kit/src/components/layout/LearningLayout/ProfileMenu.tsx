@@ -44,7 +44,7 @@ export default function ProfileMenu({
   profiles = [],
   onProfileChange,
   onLogout,
-  settingsHref = '#',
+  settingsHref,
   onOpen,
 }: ProfileMenuProps) {
   const menuId = useId();
@@ -74,6 +74,8 @@ export default function ProfileMenu({
     onLogout?.();
   };
 
+  // An absent or placeholder host route must never be an actionable menu link.
+  const settingsDestination = settingsHref?.trim();
   const displayName = profile?.displayName || messages.actions.profile;
   const avatar = (size: number) => (
     <Avatar
@@ -170,12 +172,14 @@ export default function ProfileMenu({
             ))}
           </Box>
         </Collapse>
-        <MenuItem component="a" href={settingsHref} onClick={close} sx={{ py: 1.25 }}>
-          <ListItemIcon>
-            <SettingsOutlinedIcon fontSize="small" />
-          </ListItemIcon>
-          <ListItemText>{messages.actions.profileSettings}</ListItemText>
-        </MenuItem>
+        {settingsDestination && settingsDestination !== '#' && (
+          <MenuItem component="a" href={settingsDestination} onClick={close} sx={{ py: 1.25 }}>
+            <ListItemIcon>
+              <SettingsOutlinedIcon fontSize="small" />
+            </ListItemIcon>
+            <ListItemText>{messages.actions.profileSettings}</ListItemText>
+          </MenuItem>
+        )}
         <Divider />
         <MenuItem disabled={!onLogout} onClick={logout} sx={{ py: 1.25 }}>
           <ListItemIcon>
