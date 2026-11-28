@@ -238,7 +238,9 @@ test('actual Course source plan binds every generated Lesson seed and Episode ha
   );
   const overrideStub = complete.entries.find(entry => entry.path === overridden.stubSourcePath);
   assert.ok(overrideStub);
-  assert.match(Buffer.from(overrideStub.data, 'base64').toString('utf8'), /defineLessonStub/);
+  const overrideStubSource = Buffer.from(overrideStub.data, 'base64').toString('utf8');
+  assert.match(overrideStubSource, /defineLessonStub/);
+  assert.ok(overrideStubSource.includes('title: "🟠 Незалежний урок"'));
   const overrideParent = complete.entries.find(entry => entry.path === overridden.placementSourcePath);
   assert.match(Buffer.from(overrideParent.data, 'base64').toString('utf8'), /\/stub"/);
   assert.equal(

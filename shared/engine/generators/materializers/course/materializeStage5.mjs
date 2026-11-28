@@ -468,7 +468,11 @@ export function materializeCourseStage5(input, options = {}) {
     // A Course-local patch is not a completed playable placement. Keep its
     // generated adapter and fragments, but expose only a draft stub in the TOC.
     const patchTitle = hasPatch ? production.sourcePatch?.locale?.title : undefined;
-    const inheritedTitle = lesson.configurator.config.base.locale?.title;
+    // Localized Lesson titles are owned by config.locales(); config.base
+    // contains only language-invariant metadata. Do not mistake absence of
+    // an invariant title for an unavailable reviewed Lesson title.
+    const inheritedTitle =
+      lesson.configurator.config.locales?.().locale?.title ?? lesson.configurator.config.base.locale?.title;
     const stubTitle =
       typeof patchTitle === 'string' || (record(patchTitle) && Object.hasOwn(patchTitle, sourceLanguage))
         ? patchTitle

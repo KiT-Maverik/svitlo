@@ -75,6 +75,34 @@ test('Course handoff table tracks pending overridden Lesson independently of can
   );
 });
 
+test('rematerialization updates previous generated verified status but preserves owner changes', () => {
+  const changed = {
+    ...lesson,
+    kind: 'overridden',
+    sourcePath: 'content/book/data/lessons/3/' + id + '/index.ts',
+    status: 'verified-reference',
+  };
+  const previouslyMaterialized = { ...inventory, lessons: [changed, ...inventory.lessons.slice(1)] };
+  const old = reconcileCourseHandoffTables('Owner', previouslyMaterialized);
+  const pending = { ...changed, status: 'pending-lesson-override' };
+  const next = reconcileCourseHandoffTables(old, {
+    ...inventory,
+    lessons: [pending, ...inventory.lessons.slice(1)],
+  });
+  assert.match(next, /pending-lesson-override \| — \| Implement and verify Course-local Lesson override/);
+  assert.doesNotMatch(next, /1\.1 \| overridden \| .* \| verified-reference/);
+
+  const ownerStatus = old.replace(
+    'verified-reference | — | Verify downstream publication gates | —',
+    'Human review | #123 | Verify media manually | SHA verified',
+  );
+  const retained = reconcileCourseHandoffTables(ownerStatus, {
+    ...inventory,
+    lessons: [pending, ...inventory.lessons.slice(1)],
+  });
+  assert.match(retained, /Human review \| #123 \| Verify media manually \| SHA verified/);
+});
+
 test('rejects damaged blocks, duplicate placements, unsafe paths and dropped handoffs', () => {
   const first = reconcileCourseHandoffTables('Owner', inventory);
   assert.throws(() =>
