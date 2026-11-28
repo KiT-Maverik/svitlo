@@ -145,14 +145,14 @@ jobs:
       - name: Run full generator and CLI regressions (standalone)
         if: ${{ !inputs.only_unit_unique_generator_tests }}
         run: |
-          node --test --test-reporter=dot \\
-            'shared/engine/.test-build/generators/**/*.spec.js' \\
-            'shared/engine/.test-build/assemblers/**/*.spec.js' \\
-            'shared/engine/generators/**/*.spec.mjs' \\
-            'shared/engine/scripts/**/*.spec.mjs' \\
-            'scripts/generateTranslationReviewArtifacts/**/*.spec.mjs' \\
-            'scripts/textbook-tooling/generateScenes/**/*.spec.mjs' \\
-            'scripts/textbook-tooling/verifyAssessmentSelections/**/*.spec.mjs' \\
+          node --test --test-reporter=dot \
+            'shared/engine/.test-build/generators/**/*.spec.js' \
+            'shared/engine/.test-build/assemblers/**/*.spec.js' \
+            'shared/engine/generators/**/*.spec.mjs' \
+            'shared/engine/scripts/**/*.spec.mjs' \
+            'scripts/generateTranslationReviewArtifacts/**/*.spec.mjs' \
+            'scripts/textbook-tooling/generateScenes/**/*.spec.mjs' \
+            'scripts/textbook-tooling/verifyAssessmentSelections/**/*.spec.mjs' \
             'scripts/textbook-tooling/buildTextbook/**/*.spec.mjs'
 
       # Run only repository-owned generator regressions in Production Quality;
@@ -160,10 +160,10 @@ jobs:
       - name: Run generator-only regressions (Production Quality)
         if: ${{ inputs.only_unit_unique_generator_tests }}
         run: |
-          node --test --test-reporter=dot \\
-            'scripts/generateTranslationReviewArtifacts/**/*.spec.mjs' \\
-            'scripts/textbook-tooling/generateScenes/**/*.spec.mjs' \\
-            'scripts/textbook-tooling/verifyAssessmentSelections/**/*.spec.mjs' \\
+          node --test --test-reporter=dot \
+            'scripts/generateTranslationReviewArtifacts/**/*.spec.mjs' \
+            'scripts/textbook-tooling/generateScenes/**/*.spec.mjs' \
+            'scripts/textbook-tooling/verifyAssessmentSelections/**/*.spec.mjs' \
             'scripts/textbook-tooling/buildTextbook/**/*.spec.mjs'
 
       - name: Test typed Bank source and PR-command security
