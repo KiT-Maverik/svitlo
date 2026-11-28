@@ -15,7 +15,7 @@ test('Course draft stubs publish generated titles with immutable draft status', 
     '🟠 Light and shape observations',
   );
   assert.equal(episode.build.data({ languages: ['en'], mode: 'draft' }).base.locale.title, '🔵 Opening Mission');
-  assert.equal(assessment.build.data({ languages: ['en'], mode: 'draft' }).base.locale.title, '🟣 Final course review');
+  assert.equal(assessment.build.data({ languages: ['en'], mode: 'draft' }).base.locale?.title, '🟣 Final course review');
   assert.equal(lesson.build.data({ languages: ['en'], mode: 'draft' }).base.draft, true);
   assert.equal(episode.build.data({ languages: ['en'], mode: 'draft' }).base.draft, true);
   assert.equal(assessment.build.data({ languages: ['en'], mode: 'draft' }).base.draft, true);
@@ -32,7 +32,7 @@ test('legacy two-field Course stubs remain valid for pinned child handoffs', () 
     'Not implemented',
   );
   assert.equal(
-    defineAssessmentStub({ id, slug: 'finalReview' }).build.data({ languages: ['en'], mode: 'draft' }).base.locale
+    defineAssessmentStub({ id, slug: 'finalReview' }).build.data({ languages: ['en'], mode: 'draft' }).base.locale?
       .title,
     'Not implemented',
   );
