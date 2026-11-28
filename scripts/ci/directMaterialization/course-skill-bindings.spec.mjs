@@ -25,7 +25,7 @@ const input = (refs = [a, b]) => ({
 test('Course dependency inventory is deterministic and bound to semantic target arrays', () => {
   assert.deepEqual(courseSkillReferences(input()), [a, b].sort());
   assert.deepEqual(courseSkillReferences(input([])), [a, b].sort());
-  assert.throws(() => courseSkillReferences(input(['not-a-uuid'])), /invalid Skill UUID/);
+  assert.throws(() => courseSkillReferences(input(['not-a-uuid'])), /invalid or duplicate Skill UUID list/);
   const nested = input();
   nested.config.moduleOne.config.chapterOne = {
     config: {
@@ -75,6 +75,8 @@ test('Skill resolution rejects candidate drift, missing IDs, and duplicate trust
   git(trusted, 'add', '.');
   git(trusted, 'commit', '-qm', 'Canonical Skills');
   git(root, 'clone', '-q', trusted, candidate);
+  git(candidate, 'config', 'user.name', 'Course Test');
+  git(candidate, 'config', 'user.email', 'test@example.invalid');
   const refs = input([a]);
   refs.config.params.prerequisites.skills = [];
   refs.config.moduleOne.production.outcomes.skills = [];
