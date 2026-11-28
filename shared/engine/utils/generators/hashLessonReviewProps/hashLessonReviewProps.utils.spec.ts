@@ -16,7 +16,7 @@ const sample = () => ({
 test('Lesson Data digest is stable across key ordering and omitted undefined object fields', () => {
   const first = hashLessonReviewData(sample());
   const reordered = {
-    locale: { en: { title: 'Light' }, uk: { title: 'Світло' } },
+    locale: { en: { locale: { title: 'Light' } }, uk: { locale: { title: 'Світло' } } },
     base: {
       next: { locale: { title: 'Two' }, type: 'content', slug: 'next' },
       intro: { locale: { title: 'One' }, type: 'content', slug: 'intro' },
