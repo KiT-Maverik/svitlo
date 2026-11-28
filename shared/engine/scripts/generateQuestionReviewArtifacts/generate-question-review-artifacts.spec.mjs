@@ -30,7 +30,7 @@ function setup(root) {
     return `defineText({id:'${id}',slug:'${slug}',type:'text',params:{},locale:{value:${JSON.stringify(values)}}})`;
   };
   const group = entries =>
-    `{items:{${entries.map(([key, value]) => `${key}:${value}`).join(',')}},order:[${entries.map(([key]) => `'${key}'`).join(',')}]}`;
+    `{children:[${entries.map(([key]) => `'${key}'`).join(',')}],${entries.map(([key, value]) => `${key}:${value}`).join(',')}}`;
   const common = (question, extraExplanation = false) => ({
     question: group([['prompt', block(question, 'prompt')]]),
     hint: group([['hintText', block(question, 'hintText')]]),
@@ -85,11 +85,10 @@ function setup(root) {
   put(
     'sections/testQuiz/index.ts',
     "import { defineQuizSection } from '@svitlo/engine/build';\nimport { intro } from './intro';\n" +
-      "const content={items:{intro},order:['intro']};\n" +
       `export const testQuiz = defineQuizSection({id:'${uuid(95)}',slug:'testQuiz',type:'quiz',` +
       `params:{selection:{mode:'all',questionIds:['${uuid(1)}']}},` +
       `locale:{title:{uk:'Тест',en:'Quiz',pl:'Test',qm:'Sınav'},` +
-      `navigationLabel:{uk:'Перевірка',en:'Check',pl:'Sprawdź',qm:'Teşkerüv'}},content});\n`,
+      `navigationLabel:{uk:'Перевірка',en:'Check',pl:'Sprawdź',qm:'Teşkerüv'}},children:['intro'],intro});\n`,
   );
   put(
     'sections/testQuiz/intro/index.ts',
