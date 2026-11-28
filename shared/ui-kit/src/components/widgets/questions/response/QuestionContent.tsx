@@ -1,7 +1,8 @@
-import type { ContentBlock_Data, LanguageCode } from '@svitlo/engine/runtime';
+import type { LanguageCode } from '@svitlo/engine/runtime';
 
 import type { UiKitMessages } from '#types/uiKitMessages';
 
+import type { ContentBlockViewProps } from '../../../../presentation';
 import { ContentBlockRenderer, type SceneRegistry } from '../../ContentBlockRenderer';
 import {
   assertNever,
@@ -10,7 +11,7 @@ import {
   type LocalizedText,
 } from '../../ContentBlockRenderer/utils';
 
-export type QuestionBlock = ContentBlock_Data;
+export type QuestionBlock = ContentBlockViewProps;
 
 export function QuestionContent({
   blocks,

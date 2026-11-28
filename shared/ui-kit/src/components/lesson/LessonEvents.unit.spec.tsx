@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ContentBlock_Scene_Data, Lesson_Data } from '@svitlo/engine/runtime';
 
+import { toLessonProps } from '../../presentation';
 import { enUiKitMessages } from '../../testing/uiKitMessages.unit.fx';
 import type { LessonLearningLayoutProps } from '../layout/LearningLayout/createLessonLearningLayout';
 import LearningLayout from '../layout/LearningLayout/LearningLayout';
@@ -78,47 +79,44 @@ function lesson(): Lesson_Data {
       lessonCompleted: false,
       lightDiscovered: celebration,
     },
-    section: [
-      {
-        id: uuid(51),
-        slug: 'first',
-        type: 'content',
+    children: ['first', 'second'],
+    first: {
+      id: uuid(51),
+      slug: 'first',
+      type: 'content',
+      params: {},
+      locale: { title: 'First', navigationLabel: 'First' },
+      children: ['textFirst'],
+      textFirst: {
+        id: uuid(56),
+        slug: 'textFirst',
+        type: 'text',
         params: {},
-        locale: { title: 'First', navigationLabel: 'First' },
-        content: [
-          {
-            id: uuid(56),
-            slug: 'textFirst',
-            type: 'text',
-            params: {},
-            locale: { value: 'First section' },
-          },
-        ],
+        locale: { value: 'First section' },
       },
-      {
-        id: uuid(52),
-        slug: 'second',
-        type: 'content',
+    },
+    second: {
+      id: uuid(52),
+      slug: 'second',
+      type: 'content',
+      params: {},
+      locale: { title: 'Second', navigationLabel: 'Second' },
+      children: ['textSecond'],
+      textSecond: {
+        id: uuid(57),
+        slug: 'textSecond',
+        type: 'text',
         params: {},
-        locale: { title: 'Second', navigationLabel: 'Second' },
-        content: [
-          {
-            id: uuid(57),
-            slug: 'textSecond',
-            type: 'text',
-            params: {},
-            locale: { value: 'Second section' },
-          },
-        ],
+        locale: { value: 'Second section' },
       },
-    ],
+    },
   };
 }
 
 function showLesson(overrides?: Record<string, ContentBlock_Scene_Data | false>, response = lesson()) {
   return render(
     <Lesson
-      response={response}
+      response={toLessonProps(response)}
       language="en"
       href="/en/lesson/events"
       messages={enUiKitMessages}
@@ -174,7 +172,8 @@ describe('Engine Props Lesson events', () => {
 
   it('publishes quizCompleted through the Controller action', () => {
     const response = lesson();
-    response.section.push({
+    response.children.push('quiz');
+    response.quiz = {
       id: uuid(53),
       slug: 'quiz',
       type: 'quiz',
@@ -196,8 +195,8 @@ describe('Engine Props Lesson events', () => {
         screen: {},
       },
       locale: { title: 'Quiz', navigationLabel: 'Quiz' },
-      content: [],
-    });
+      children: [],
+    };
     showLesson(undefined, response);
     fireEvent.click(screen.getByRole('button', { name: 'Complete quiz' }));
     fireEvent.click(screen.getByRole('button', { name: 'Complete quiz' }));

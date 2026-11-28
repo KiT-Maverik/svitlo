@@ -23,7 +23,8 @@ test('build bundles the complete Lesson Props base and sparse selected locale', 
   const lessonBase = JSON.parse(readFileSync(baseFile, 'utf8'));
   assert.equal(lessonBase.id, id);
   assert.equal(lessonBase.type, 'lesson');
-  assert.ok(Array.isArray(lessonBase.section));
+  assert.ok(Array.isArray(lessonBase.children));
+  for (const slug of lessonBase.children) assert.equal(typeof lessonBase[slug], 'object');
   // Questions and Flashcards are separate resources, not embedded in Lesson Props.
   assert.equal(Object.hasOwn(lessonBase, 'flashcards'), false);
   assert.equal(Object.hasOwn(lessonBase, 'questions'), false);
