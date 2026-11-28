@@ -6,23 +6,21 @@ import { hashLessonReviewData, lessonReviewIdentifier } from './hashLessonReview
 const sample = () => ({
   base: {
     id: 'lesson',
-    section: [
-      { slug: 'intro', locale: { value: 'One' } },
-      { slug: 'next', locale: { value: 'Two' } },
-    ],
+    children: ['intro', 'next'],
+    intro: { slug: 'intro', type: 'content', locale: { title: 'One' } },
+    next: { slug: 'next', type: 'content', locale: { title: 'Two' } },
   },
-  locale: { uk: { title: 'Світло' }, en: { title: 'Light' } },
+  locale: { uk: { locale: { title: 'Світло' } }, en: { locale: { title: 'Light' } } },
 });
 
-test('Lesson Props digest is stable across key ordering and omitted undefined object fields', () => {
+test('Lesson Data digest is stable across key ordering and omitted undefined object fields', () => {
   const first = hashLessonReviewData(sample());
   const reordered = {
     locale: { en: { title: 'Light' }, uk: { title: 'Світло' } },
     base: {
-      section: [
-        { locale: { value: 'One' }, slug: 'intro' },
-        { locale: { value: 'Two' }, slug: 'next' },
-      ],
+      next: { locale: { title: 'Two' }, type: 'content', slug: 'next' },
+      intro: { locale: { title: 'One' }, type: 'content', slug: 'intro' },
+      children: ['intro', 'next'],
       id: 'lesson',
       ignored: undefined,
     },
@@ -31,18 +29,18 @@ test('Lesson Props digest is stable across key ordering and omitted undefined ob
   assert.match(first, /^[a-f0-9]{20}$/);
 });
 
-test('Lesson Props digest changes for learning content, locale values and ordered Sections', () => {
+test('Lesson Data digest changes for learning content, locale values and ordered child placements', () => {
   const first = hashLessonReviewData(sample());
   const changed = sample();
-  changed.locale.en.title = 'Different';
+  changed.locale.en.locale.title = 'Different';
   assert.notEqual(hashLessonReviewData(changed), first);
   const reversed = sample();
-  reversed.base.section.reverse();
+  reversed.base.children.reverse();
   assert.notEqual(hashLessonReviewData(reversed), first);
   assert.notEqual(hashLessonReviewData({ base: { ...sample().base, extra: 1 } }), first);
 });
 
-test('only JSON-like assembled Props are eligible for a revision digest', () => {
+test('only JSON-like assembled Data are eligible for a revision digest', () => {
   assert.throws(() => hashLessonReviewData({ base: { fn: () => true } }), /serializable JSON/);
   assert.throws(() => hashLessonReviewData({ base: { n: Number.POSITIVE_INFINITY } }), /serializable JSON/);
   assert.throws(() => hashLessonReviewData({ base: new Date() }), /plain JSON/);
