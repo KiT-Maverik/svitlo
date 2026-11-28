@@ -302,7 +302,15 @@ function fakeLesson() {
   return {
     id: reusedLessonId,
     type: 'lesson',
-    config: { base: { id: reusedLessonId, type: 'lesson', skills: [skill], params: { languages: ['uk'] }, locale: { title: { uk: 'Самостійний урок' } } } },
+    config: {
+      base: {
+        id: reusedLessonId,
+        type: 'lesson',
+        skills: [skill],
+        params: { languages: ['uk'] },
+        locale: { title: { uk: 'Самостійний урок' } },
+      },
+    },
     build: {
       data: () => ({ base: {}, locale: undefined }),
       overrides: (raw, selection) => {

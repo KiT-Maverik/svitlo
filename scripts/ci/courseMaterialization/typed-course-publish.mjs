@@ -233,8 +233,7 @@ function assertCourseInventory(manifest, meta, entries) {
         if (
           (row.kind === 'reused'
             ? row.status !== 'verified-reference' || row.stubSourcePath !== undefined
-            : row.status !== 'pending-lesson-override' ||
-              row.stubSourcePath !== row.placementPath + '/stub.ts') ||
+            : row.status !== 'pending-lesson-override' || row.stubSourcePath !== row.placementPath + '/stub.ts') ||
           row.sourcePath !== lessonRoot + '/index.ts' ||
           row.placementSourcePath !== expectedParent(row) ||
           !SHA.test(row.sourceSha || '') ||

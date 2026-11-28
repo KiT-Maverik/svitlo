@@ -66,10 +66,13 @@ test('Course handoff table tracks pending overridden Lesson independently of can
     lessons: [...inventory.lessons, overridden],
   });
   assert.match(result, /pending-lesson-override \| — \| Implement and verify Course-local Lesson override/);
-  assert.equal(reconcileCourseHandoffTables(result, {
-    ...inventory,
-    lessons: [...inventory.lessons, overridden],
-  }), result);
+  assert.equal(
+    reconcileCourseHandoffTables(result, {
+      ...inventory,
+      lessons: [...inventory.lessons, overridden],
+    }),
+    result,
+  );
 });
 
 test('rejects damaged blocks, duplicate placements, unsafe paths and dropped handoffs', () => {

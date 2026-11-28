@@ -93,11 +93,11 @@ function render(kind, rows, previous) {
         ? 'Authorize Lesson Stage 1'
         : row.status === 'pending-lesson-override'
           ? 'Implement and verify Course-local Lesson override'
-        : row.status === 'pending-episode-scenario'
-          ? 'Authorize Episode Stage 1'
-          : row.status === 'pending-assessment-design'
-            ? 'Authorize Assessment Stage 1'
-            : 'Verify downstream publication gates';
+          : row.status === 'pending-episode-scenario'
+            ? 'Authorize Episode Stage 1'
+            : row.status === 'pending-assessment-design'
+              ? 'Authorize Assessment Stage 1'
+              : 'Verify downstream publication gates';
     return (
       '| ' +
       [

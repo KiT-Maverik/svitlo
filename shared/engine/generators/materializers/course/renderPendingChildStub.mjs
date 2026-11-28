@@ -74,15 +74,20 @@ export function renderPendingChildStub({ directory, kind, id, slug, title, sourc
  * Shared by Course, Module and Chapter so nested child slots cannot diverge.
  */
 export function renderPendingChildImport({ kind, slug, location, pendingOverride = false }) {
-  if (!apis[kind] || (pendingOverride && kind !== 'lesson') || !safe(slug ?? '') || !['./', './content/'].includes(location))
+  if (
+    !apis[kind] ||
+    (pendingOverride && kind !== 'lesson') ||
+    !safe(slug ?? '') ||
+    !['./', './content/'].includes(location)
+  )
     throw Error('Invalid pending Course child import');
   return (
     renderBlockerTodo(
-      (pendingOverride
+      pendingOverride
         ? 'Keep this pending Lesson override stub imported until the Course-owned placement and all resources pass TypeScript/preview and editorial verification; then the Coding Agent replaces this import with the reviewed placement index.ts and deletes only this child stub.ts. The original Lesson remains unchanged.'
         : 'Keep this pending ' +
-          kind +
-          ' stub imported until the child Configurator, resources, Scenes, banks, translations and TypeScript/preview checks are verified for Course integration; then the Coding Agent replaces this import with the canonical real Configurator import and deletes only this child stub.ts. Materialization alone never activates the child.'),
+            kind +
+            ' stub imported until the child Configurator, resources, Scenes, banks, translations and TypeScript/preview checks are verified for Course integration; then the Coding Agent replaces this import with the canonical real Configurator import and deletes only this child stub.ts. Materialization alone never activates the child.',
     ) +
     '\nimport { ' +
     slug +

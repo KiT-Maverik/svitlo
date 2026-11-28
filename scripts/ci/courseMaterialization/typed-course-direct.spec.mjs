@@ -232,7 +232,10 @@ test('actual Course source plan binds every generated Lesson seed and Episode ha
   assert.equal(overridden.overrideSourcePath, overridden.placementPath + '/index.ts');
   assert.equal(overridden.stubSourcePath, overridden.placementPath + '/stub.ts');
   assert.equal(overridden.status, 'pending-lesson-override');
-  assert.equal(overridden.sourcePath, 'content/math/data/lessons/' + overridden.id.at(-1) + '/' + overridden.id + '/index.ts');
+  assert.equal(
+    overridden.sourcePath,
+    'content/math/data/lessons/' + overridden.id.at(-1) + '/' + overridden.id + '/index.ts',
+  );
   const overrideStub = complete.entries.find(entry => entry.path === overridden.stubSourcePath);
   assert.ok(overrideStub);
   assert.match(Buffer.from(overrideStub.data, 'base64').toString('utf8'), /defineLessonStub/);
