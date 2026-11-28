@@ -324,7 +324,16 @@ export function materializeChapter(input, context = {}) {
 
     if (stage1Lesson || stage1Episode || pendingAssessment) {
       const refId = stage1Lesson ? (child.lessonId ?? child.id) : child.id;
-      files.push(renderPendingChildStub({ directory: childFolder, kind: raw.type, id: refId, slug: key }));
+      files.push(
+        renderPendingChildStub({
+          directory: childFolder,
+          kind: raw.type,
+          id: refId,
+          slug: key,
+          title: raw.locale?.title,
+          sourceLanguage: lang,
+        }),
+      );
       claim(key, 'pending ' + raw.type + ' in children.' + key);
       imports.push(renderPendingChildImport({ kind: raw.type, slug: key, location: './' }));
       items[key] = key;
