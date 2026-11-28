@@ -36,7 +36,10 @@ test('standalone generator globs discover nested owned specs with correct cwd', 
     ['scripts/generatorCliIntegration/**/*.spec.mjs', 'scripts/generatorCliIntegration/nested/new.spec.mjs'],
     ['scripts/sceneScaffolding/**/*.spec.mjs', 'scripts/sceneScaffolding/new.spec.mjs'],
     ['scripts/loadAuthoredConfigurators/**/*.spec.mjs', 'scripts/loadAuthoredConfigurators/new.spec.mjs'],
-    ['scripts/generateTranslationReviewArtifacts/**/*.spec.mjs', 'scripts/generateTranslationReviewArtifacts/new.spec.mjs'],
+    [
+      'scripts/generateTranslationReviewArtifacts/**/*.spec.mjs',
+      'scripts/generateTranslationReviewArtifacts/new.spec.mjs',
+    ],
     ['scripts/textbook-tooling/buildTextbook/**/*.spec.mjs', 'scripts/textbook-tooling/buildTextbook/new.spec.mjs'],
   ]) {
     assert.equal(fullStep.includes("'" + pattern + "'"), true, 'missing full selector: ' + pattern);
