@@ -48,13 +48,5 @@ jobs:
         run: node scripts/ci/quietRun/quiet-run.mjs -- npm run package:build --workspace @svitlo/engine
       - name: Prove Web and UI Kit Ready trigger coverage
         run: node scripts/ci/quietRun/quiet-run.mjs -- node --test scripts/ci/testRouting/test-routing.spec.mjs
-      - name: Verify separately selected UI Kit regressions are discoverable
-        working-directory: shared/ui-kit
-        run: |
-          node ../../scripts/ci/quietRun/quiet-run.mjs -- npx vitest run src/components/layout/LearningLayout/NavbarPreferences/NavbarPreferences.unit.spec.tsx
-          node ../../scripts/ci/quietRun/quiet-run.mjs -- npx vitest run src/components/widgets/questions/response/QuestionContent.unit.spec.ts
-          node ../../scripts/ci/quietRun/quiet-run.mjs -- npx vitest run src/utils/assessmentMethods.spec.ts
-          node ../../scripts/ci/quietRun/quiet-run.mjs -- npx vitest run data/definitions/assessmentMethods/assessmentMethodTaxonomy.spec.ts
-          node ../../scripts/ci/quietRun/quiet-run.mjs -- npx vitest run data/definitions/educationStandards/catalog.spec.ts
       - name: Run the full package-owned logic, locale and component tests
         run: node scripts/ci/quietRun/quiet-run.mjs -- npm test --workspace @svitlo/ui-kit
