@@ -52,6 +52,7 @@ describe('UserCabinet mockup', () => {
 
     fireEvent.change(current, { target: { value: 'old-demo-password' } });
     fireEvent.change(password, { target: { value: 'short' } });
+    fireEvent.change(confirm, { target: { value: 'short' } });
     await user.click(screen.getByRole('button', { name: messages.changePassword }));
     expect(screen.getByRole('alert')).toHaveTextContent(messages.passwordTooShort);
 
