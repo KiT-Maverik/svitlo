@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { allLanguageCodes } from '@svitlo/engine/runtime';
+import { allLanguageCodes, assembleLessonData } from '@svitlo/engine/runtime';
 
 const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const renderer = join(root, '.vite/renderer/main_window');
@@ -28,9 +28,33 @@ test('build bundles the complete Lesson Props base and sparse selected locale', 
   // Questions and Flashcards are separate resources, not embedded in Lesson Props.
   assert.equal(Object.hasOwn(lessonBase, 'flashcards'), false);
   assert.equal(Object.hasOwn(lessonBase, 'questions'), false);
-  assert.ok(lessonBase.params.languages.includes('uk'));
-  const ukFile = join(resources, 'uk.json');
-  if (existsSync(ukFile)) assert.ok(JSON.parse(readFileSync(ukFile, 'utf8')));
+  const published = JSON.parse(readFileSync(join(renderer, '.svitlo/publish-playground.json'), 'utf8'));
+  const lessonPrefix = 'data/lessons/c/' + id + '/';
+  assert.ok(published.files.includes(lessonPrefix + 'base.json'), 'Lesson base must be publisher-owned');
+
+  // Locale JSON is sparse: a missing file is valid only when the assembled
+  // published base already carries the complete localized data.
+  for (const [language, expectedTitle] of [
+    ['uk', 'Як рухається світло'],
+    ['en', 'How Light Travels'],
+  ]) {
+    assert.ok(lessonBase.params.languages.includes(language), 'Selected Lesson must support ' + language);
+    const relativePath = lessonPrefix + language + '.json';
+    const localeFile = join(resources, language + '.json');
+    const hasLocale = existsSync(localeFile);
+    assert.equal(
+      published.files.includes(relativePath),
+      hasLocale,
+      'The ownership manifest must match the packaged ' + language + ' locale',
+    );
+    const locale = hasLocale ? JSON.parse(readFileSync(localeFile, 'utf8')) : undefined;
+    const assembled = assembleLessonData({ base: lessonBase, locale: { [language]: locale } }, language);
+    assert.equal(assembled.locale.title, expectedTitle, 'Incorrect published Lesson title for ' + language);
+    assert.deepEqual(assembled.children, lessonBase.children);
+    for (const slug of assembled.children) {
+      assert.equal(typeof assembled[slug], 'object', 'Missing localized Lesson child ' + slug);
+    }
+  }
   assert.ok(existsSync(join(renderer, 'data/uiKit/components/uk.json')));
   const methodsRoot = join(renderer, 'data/uiKit/assessmentMethods');
   const base = JSON.parse(readFileSync(join(methodsRoot, 'base.json'), 'utf8'));
@@ -57,7 +81,6 @@ test('build bundles the complete Lesson Props base and sparse selected locale', 
   assert.ok(existsSync(join(renderer, 'data/skills/base.json')));
   assert.ok(existsSync(join(renderer, 'data/skills/uk.json')));
   assert.ok(existsSync(join(renderer, 'flags/ua.svg')));
-  const published = JSON.parse(readFileSync(join(renderer, '.svitlo/publish-playground.json'), 'utf8'));
   assert.equal(published.textbook, 'playground');
   assert.ok(published.files.some(name => name.startsWith('data/lessons/')));
   assert.ok(published.files.includes('data/skills/base.json'));
