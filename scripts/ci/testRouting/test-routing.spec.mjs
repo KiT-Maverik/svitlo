@@ -101,8 +101,8 @@ test('ordinary Web-only changes select real negative-selection, component and pu
 
   const manifest = JSON.parse(readFileSync(resolve(root, 'apps/web/package.json'), 'utf8'));
   assert.match(manifest.scripts['test:components'], /npm run test:unit:selection && vitest run/);
-  assert.match(manifest.scripts['test:unit:selection'], /prepare-textbook\.spec\.mjs/);
-  assert.match(manifest.scripts['test:unit:selection'], /prepare-app-assets\.spec\.mjs/);
+  assert.match(manifest.scripts['test:unit:selection'], /scripts\\/\\*\\*\\/\\*\\.spec\\.mjs/);
+  assert.match(manifest.scripts['test:integration'], /scripts\\/\\*\\*\\/\\*\\.integration\\.test\\.mjs/);
 });
 
 test('UI Kit Ready tests run on direct Engine assessment, standard and language contract edits', () => {
