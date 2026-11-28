@@ -77,7 +77,7 @@ test('Skill resolution rejects candidate drift, missing IDs, and duplicate trust
   git(root, 'clone', '-q', trusted, candidate);
   const refs = input([a]);
   refs.config.params.prerequisites.skills = [];
-  refs.config.content.items.moduleOne.production.outcomes.skills = [];
+  refs.config.moduleOne.production.outcomes.skills = [];
   const entries = resolveTrustedCourseSkills(refs, textbook, candidate, trusted);
   assert.equal(entries.length, 1);
   assert.equal(entries[0].importPath, '#skillsData/test/domainSkill');
