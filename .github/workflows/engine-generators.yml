@@ -145,11 +145,20 @@ jobs:
       - name: Run full generator and CLI regressions (standalone)
         if: ${{ !inputs.only_unit_unique_generator_tests }}
         run: |
+          # Engine-owned TypeScript contract specs resolve their tsconfig from cwd.
+          (
+            cd shared/engine
+            node --test --test-reporter=dot \
+              '.test-build/generators/**/*.spec.js' \
+              '.test-build/assemblers/**/*.spec.js' \
+              'generators/**/*.spec.mjs' \
+              'scripts/generate*/**/*.spec.mjs' \
+              'scripts/generatorCliIntegration/**/*.spec.mjs' \
+              'scripts/sceneScaffolding/**/*.spec.mjs' \
+              'scripts/loadAuthoredConfigurators/**/*.spec.mjs'
+          )
+          # Repository-owned generator regressions run from the repository root.
           node --test --test-reporter=dot \
-            'shared/engine/.test-build/generators/**/*.spec.js' \
-            'shared/engine/.test-build/assemblers/**/*.spec.js' \
-            'shared/engine/generators/**/*.spec.mjs' \
-            'shared/engine/scripts/**/*.spec.mjs' \
             'scripts/generateTranslationReviewArtifacts/**/*.spec.mjs' \
             'scripts/textbook-tooling/generateScenes/**/*.spec.mjs' \
             'scripts/textbook-tooling/verifyAssessmentSelections/**/*.spec.mjs' \
