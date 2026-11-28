@@ -138,7 +138,7 @@ export async function reconcileCommittedPR(manifest, proof, request = getPR) {
   const before = await request(route);
   requirePR(before.pr, proof);
   const body = before.pr.body ?? '';
-  const next = reconcileCourseHandoffTables(body, manifest.inventory);
+  const next = reconcileCourseHandoffTables(body, manifest.inventory, { repository: proof.repo });
   if (next === body) return false;
   const latest = await request(route);
   requirePR(latest.pr, proof);
@@ -171,7 +171,7 @@ async function main() {
   report(
     'Course Stage 5 committed ' +
       proof.commit +
-      '; Lessons/Episodes/Assessments tables ' +
+      '; Lessons/Episodes/Assessments lists ' +
       (changed ? 'updated' : 'already current'),
   );
 }
