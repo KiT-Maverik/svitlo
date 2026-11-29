@@ -8,11 +8,10 @@ import vm from 'node:vm';
 
 import ts from 'typescript';
 
+import { code_Config_Schema } from '../../../configurators/contentBlocks/primitive/defineCode/defineCode.schemas';
 import { defineText } from '../../../configurators/contentBlocks/primitive/defineText/defineText';
 import { defineLesson } from '../../../configurators/lessons/defineLesson/defineLesson';
 import { defineContentSection } from '../../../configurators/sections/defineContentSection/defineContentSection';
-import { code_Config_Schema } from '../../../configurators/contentBlocks/primitive/defineCode/defineCode.schemas';
-import { readDeclarativeDraft } from '../directMaterialization/readDeclarativeDraft';
 import { episodeWorkflowStage2_Schema } from '../../../types/workflow/episodeWorkflow.types';
 import {
   lessonWorkflowSection_Schema,
@@ -20,6 +19,7 @@ import {
   type LessonWorkflowStage2,
   type LessonWorkflowStage2Section,
 } from '../../../types/workflow/lessonWorkflow.types';
+import { readDeclarativeDraft } from '../directMaterialization/readDeclarativeDraft';
 import {
   assertLessonStage6ReleaseReady,
   materializeLessonStage6,
@@ -167,10 +167,11 @@ test('trusted declarative Lesson Reader to Stage 6 materializes a faithful rayCo
   const base = valid();
   const { introduction, ...root } = base.config;
   const { prompt, ...section } = introduction.config;
+  assert.equal(prompt.config.type, 'text');
   // Retain the original Lesson #952 nested shape and real Code identity/title.
   // Keep the instructional code short so this regression tests the boundary,
   // not the independently reviewed learner-facing text.
-  const codeSource = 'type Ray = { blocked: boolean };\\nconst clear: Ray = { blocked: false };\\n';
+  const codeSource = 'type Ray = { blocked: boolean };\nconst clear: Ray = { blocked: false };\n';
   const input = {
     config: {
       ...root,
@@ -201,7 +202,7 @@ test('trusted declarative Lesson Reader to Stage 6 materializes a faithful rayCo
     "import type { LessonWorkflowStage2 } from '@svitlo/engine/build';",
     'export default ' + JSON.stringify(input, null, 2) + ' satisfies LessonWorkflowStage2;',
     '',
-  ].join('\\n');
+  ].join('\n');
   const parsed = readDeclarativeDraft(sourceText, 'lesson');
   const codeModel = (parsed.config as Record<string, unknown>).codeModel as {
     config: { rayCode: { config: { params: object; locale: object } } };
@@ -225,7 +226,7 @@ test('trusted declarative Lesson Reader to Stage 6 materializes a faithful rayCo
   const optionsFromReader = {
     source,
     sourceText,
-    verifySourceInput: (value: LessonWorkflowStage2) =>
+    verifySourceInput: (value: Readonly<LessonWorkflowStage2>) =>
       JSON.stringify(value) === JSON.stringify(readDeclarativeDraft(sourceText, 'lesson')),
     trustedSkillReferences: [{
       approved: true as const,
@@ -243,7 +244,7 @@ test('trusted declarative Lesson Reader to Stage 6 materializes a faithful rayCo
   assert.equal(codeFile.content, codeSource);
   assert.match(module.content, /"language": "typescript"/);
   assert.match(module.content, /"en": "Simplified direct-light model"/);
-  assert.match(module.content, /readCodeSource\\(import\\.meta\\.url, "ts"\\)/);
+  assert.match(module.content, /readCodeSource\(import\.meta\.url, "ts"\)/);
   assert.deepEqual(plan, materializeLessonStage6(parsed, optionsFromReader));
 });
 
