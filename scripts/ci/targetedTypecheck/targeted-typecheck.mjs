@@ -159,10 +159,12 @@ function prepareWorkspaceTypecheck(pkg) {
   }
 }
 
-export function run(base, head) {
-  const changes = changedFileStatuses(base, head);
-  const workspaces = discoverWorkspaces(root);
-  const { live, deleted, missing } = selectLiveChangedTypeScript(changes);
+export function run(base, head, { checkoutRoot = root } = {}) {
+  // Test fixtures can exercise the exact CLI run path with real Git SHAs.
+  // The production CLI always uses the checkout containing this script.
+  const changes = changedFileStatuses(base, head, checkoutRoot);
+  const workspaces = discoverWorkspaces(checkoutRoot);
+  const { live, deleted, missing } = selectLiveChangedTypeScript(changes, checkoutRoot);
   const { selected, unsupported } = selectChangedTypeScript(live, workspaces);
   unsupported.push(...missing);
   if (deleted.length) console.log('Skipped ' + deleted.length + ' Git-deleted TypeScript source(s).');
@@ -177,7 +179,7 @@ export function run(base, head) {
     try {
       buildDependencies(pkg, workspaces, built);
       prepareWorkspaceTypecheck(pkg);
-      typecheckChangedFiles(pkg, files);
+      typecheckChangedFiles(pkg, files, checkoutRoot);
     } catch (error) {
       failures++;
       console.error(pkg.name + ': ' + (error?.stack ?? error));

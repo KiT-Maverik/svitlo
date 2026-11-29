@@ -14,6 +14,7 @@ import {
   selectChangedTypeScript,
   selectLiveChangedTypeScript,
   typecheckChangedFiles,
+  run,
 } from './targeted-typecheck.mjs';
 
 const playground = 'content/playground';
@@ -54,6 +55,9 @@ function fixture(initial, change, verify) {
   try {
     git('init', '-b', 'develop');
     for (const [file, content] of Object.entries({
+      'package.json': JSON.stringify({ private: true, workspaces: ['content/*', 'shared/*'] }),
+      [playground + '/package.json']: JSON.stringify({ name: pkg.name, scripts: pkg.scripts }),
+      [engine + '/package.json']: JSON.stringify({ name: enginePkg.name, scripts: enginePkg.scripts }),
       [playground + '/tsconfig.json']: config,
       [engine + '/tsconfig.json']: config,
       ...initial,
@@ -80,7 +84,8 @@ test('deletion-only diff has no live TypeScript roots, including unowned deleted
   fixture(
     { [lesson]: 'export const draft = 1;\n', 'scripts/orphan.ts': 'export const orphan = 1;\n' },
     ({ remove }) => { remove(lesson); remove('scripts/orphan.ts'); },
-    ({ statuses, roots, scope }) => {
+    ({ root, base, head, statuses, roots, scope }) => {
+      assert.doesNotThrow(() => run(base, head, { checkoutRoot: root }));
       assert.deepEqual(statuses.map(item => item.status), ['D', 'D']);
       assert.deepEqual(roots.live, []);
       assert.deepEqual(roots.deleted.sort(), [lesson, 'scripts/orphan.ts'].sort());
@@ -102,7 +107,8 @@ test('deleted draft plus generated index and TSX Scene checks all surviving sour
       write(index, 'export const lesson: number = 1;\n');
       write(scene, 'export const scene: number = 2;\n');
     },
-    ({ root, statuses, roots, scope }) => {
+    ({ root, base, head, statuses, roots, scope }) => {
+      assert.doesNotThrow(() => run(base, head, { checkoutRoot: root }));
       assert.deepEqual(statuses.map(item => item.status).sort(), ['A', 'A', 'D']);
       assert.deepEqual(roots.deleted, [lesson]);
       assert.deepEqual(scope.unsupported, []);
