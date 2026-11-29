@@ -140,29 +140,23 @@ const imageProduction_Schema = z.strictObject({
   prompt: z.string().trim().min(80, 'Image requires a concrete generation prompt with visual detail'),
   specification: brief_Schema.optional(),
 });
-const videoProduction_Schema = z
-  .strictObject({
-    purpose: brief_Schema.optional(),
-    specification: brief_Schema,
-    storyboard: brief_Schema,
-    hasSpeech: z.boolean(),
-    script: brief_Schema.optional(),
-  })
-  .superRefine((value, ctx) => {
-    if (value.hasSpeech && !value.script)
-      ctx.addIssue({ code: 'custom', path: ['script'], message: 'Spoken video requires an authored script' });
-  });
-const audioProduction_Schema = z
-  .strictObject({
-    purpose: brief_Schema.optional(),
-    specification: brief_Schema,
-    hasSpeech: z.boolean(),
-    script: brief_Schema.optional(),
-  })
-  .superRefine((value, ctx) => {
-    if (value.hasSpeech && !value.script)
-      ctx.addIssue({ code: 'custom', path: ['script'], message: 'Speech audio requires an authored script' });
-  });
+/** Conditional scripts are also enforced by TypeScript `satisfies`, not just
+ * by Stage 6 Zod parsing: declaring speech implies an authored script.
+ */
+const videoBriefFields = {
+  purpose: brief_Schema.optional(),
+  specification: brief_Schema,
+  storyboard: brief_Schema,
+};
+const videoProduction_Schema = z.discriminatedUnion('hasSpeech', [
+  z.strictObject({ ...videoBriefFields, hasSpeech: z.literal(true), script: brief_Schema }),
+  z.strictObject({ ...videoBriefFields, hasSpeech: z.literal(false), script: brief_Schema.optional() }),
+]);
+const audioBriefFields = { purpose: brief_Schema.optional(), specification: brief_Schema };
+const audioProduction_Schema = z.discriminatedUnion('hasSpeech', [
+  z.strictObject({ ...audioBriefFields, hasSpeech: z.literal(true), script: brief_Schema }),
+  z.strictObject({ ...audioBriefFields, hasSpeech: z.literal(false), script: brief_Schema.optional() }),
+]);
 const subtitlesProduction_Schema = z.strictObject({
   purpose: brief_Schema.optional(),
   specification: brief_Schema,
