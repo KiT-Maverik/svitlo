@@ -53,6 +53,7 @@ export type DeclarativeDraftValue<K extends DeclarativeDraftEntityKind> = FinalS
  * Trusted /lesson materialize still dispatches exclusively to Stage 2.
  */
 const lessonStage1 = { name: 'LessonWorkflowStage1', schema: lessonWorkflowStage1_Schema } as const;
+const lessonSeed = { name: 'CourseWorkflowLessonSeed' } as const;
 
 const finalStages: {
   [K in DeclarativeDraftEntityKind]: { name: StageNames[K]; schema: z.ZodType<FinalStageValues[K]> };
@@ -201,15 +202,15 @@ function isTypeOnlyImport(statement: ts.ImportDeclaration): boolean {
  */
 function parseWithPositions(
   sourceText: string,
-  expectedEntityKind: DeclarativeDraftEntityKind | 'lesson-stage1',
+  expectedEntityKind: DeclarativeDraftEntityKind | 'lesson-stage1' | 'lesson-seed',
 ): { value: DraftValue; source: ts.SourceFile; positions: Map<string, number> } {
   if (typeof sourceText !== 'string' || sourceText.length > MAX_SOURCE_LENGTH) {
     throw new DeclarativeDraftError('limit', 1, 1, 'Source must be a string of at most 4 MiB');
   }
-  if (expectedEntityKind !== 'lesson-stage1' && !Object.hasOwn(finalStages, expectedEntityKind)) {
+  if (expectedEntityKind !== 'lesson-stage1' && expectedEntityKind !== 'lesson-seed' && !Object.hasOwn(finalStages, expectedEntityKind)) {
     throw new DeclarativeDraftError('structure', 1, 1, 'Unsupported draft entity kind');
   }
-  const contract = expectedEntityKind === 'lesson-stage1' ? lessonStage1 : finalStages[expectedEntityKind];
+  const contract = expectedEntityKind === 'lesson-stage1' ? lessonStage1 : expectedEntityKind === 'lesson-seed' ? lessonSeed : finalStages[expectedEntityKind];
   let source: ts.SourceFile;
   try {
     source = ts.createSourceFile('draft.ts', sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -339,6 +340,11 @@ function validateParsedDraft<T>(
     throw new DeclarativeDraftError('schema', 1, 1, (error as Error).message);
   }
   return parsed.data;
+}
+
+/** Parse-only Course handoff seed safety. There is no Lesson Stage 1/2 Zod proof yet. */
+export function readLessonSeedSyntax(sourceText: string): void {
+  parseWithPositions(sourceText, 'lesson-seed');
 }
 
 /** Stage 1 editorial diagnostics; **never** a materializer-accepted source. */
