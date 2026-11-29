@@ -10,12 +10,33 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-import { changedFiles } from '../prDiff/changed-files.mjs';
+import { changedFileStatuses } from '../prDiff/changed-files.mjs';
 import { discoverWorkspaces } from '../../runWorkspaceScript/run-workspace-script.mjs';
 import { shouldBuildDependency } from '../workspaceTypecheck/workspace-typecheck.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const sourcePattern = /\.(?:ts|tsx|mts|cts)$/;
+
+/**
+ * A Git deletion is not a compilation root. Missing added/modified sources
+ * still fail closed rather than being mistaken for deleted files.
+ */
+export function selectLiveChangedTypeScript(changes, checkoutRoot = root) {
+  const live = [];
+  const deleted = [];
+  const missing = [];
+  for (const { status, path: file } of changes) {
+    if (!sourcePattern.test(file)) continue;
+    if (status === 'D') {
+      deleted.push(file);
+    } else if (!fs.existsSync(path.join(checkoutRoot, file))) {
+      missing.push(file + ': changed (' + status + ') TypeScript source missing from HEAD checkout');
+    } else {
+      live.push(file);
+    }
+  }
+  return { live, deleted, missing };
+}
 
 export function selectChangedTypeScript(changed, workspaces) {
   const selected = new Map();
@@ -139,17 +160,15 @@ function prepareWorkspaceTypecheck(pkg) {
 }
 
 export function run(base, head) {
-  const changed = changedFiles(base, head);
+  const changes = changedFileStatuses(base, head);
   const workspaces = discoverWorkspaces(root);
-  const { selected, unsupported } = selectChangedTypeScript(changed, workspaces);
-  for (const file of changed.filter(name => sourcePattern.test(name))) {
-    if (!fs.existsSync(path.join(root, file))) {
-      unsupported.push(file + ': deleted TypeScript source needs workspace-level validation');
-    }
-  }
+  const { live, deleted, missing } = selectLiveChangedTypeScript(changes);
+  const { selected, unsupported } = selectChangedTypeScript(live, workspaces);
+  unsupported.push(...missing);
+  if (deleted.length) console.log('Skipped ' + deleted.length + ' Git-deleted TypeScript source(s).');
   if (unsupported.length) throw Error('Targeted check cannot safely cover:\n' + unsupported.join('\n'));
   if (!selected.size) {
-    console.log('No changed TypeScript sources; targeted check not applicable.');
+    console.log('No applicable live TypeScript roots; targeted check has no source diagnostics.');
     return;
   }
   const built = new Set();
