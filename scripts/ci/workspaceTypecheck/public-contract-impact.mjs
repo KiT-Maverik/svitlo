@@ -10,7 +10,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const suffixes = ['', '.ts', '.tsx', '.mts', '/index.ts', '/index.tsx', '/index.mts'];
 
 function resolveModule(from, target, root) {
