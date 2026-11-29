@@ -3,7 +3,7 @@
  * *plan*: parent #775 owns path joining, preflight, symlink checks and writes.
  * This is not a Props/JSON publisher, and never executes the YAML builder.
  */
-import { isDeepStrictEqual } from 'node:util';
+import { deepStrict_Schema } from '#schemas';
 
 import {
   subtitles_Config_Schema,
@@ -12,6 +12,9 @@ import {
 import { UNRESOLVED_RESOURCE_UUID } from '../../../schemas/media.schemas';
 import { renderBlockerTodo } from '../renderBlockerTodo.mjs';
 import { renderTemporaryMediaSpecification } from '../renderTemporaryMediaSpecification';
+
+/** Reject unknown keys at every Config object boundary without comparing prototypes. */
+const strictSubtitlesConfigSchema = deepStrict_Schema(subtitles_Config_Schema);
 
 export type SubtitlesDraftConfig = Pick<ContentBlock_Subtitles_Config, 'id' | 'slug' | 'type'> & {
   params?: Partial<ContentBlock_Subtitles_Config['params']>;
@@ -256,16 +259,18 @@ export function materializeSubtitles(config: SubtitlesDraftConfig, options: Subt
         incomplete.map(item => item.path + ': ' + item.message).join('; '),
     );
   }
-  const checked = subtitles_Config_Schema.safeParse(fields);
+  const checked = strictSubtitlesConfigSchema.safeParse(fields);
   if (!checked.success) {
-    throw new Error('Cannot materialize type-valid Subtitles Config (TODO (BLOCKER)): ' + checked.error.message);
+    const issues = checked.error.issues.flatMap(issue => {
+      const location =
+        '$.config' +
+        issue.path.map(part => (typeof part === 'number' ? '[' + part + ']' : '.' + String(part))).join('');
+      return issue.code === 'unrecognized_keys'
+        ? issue.keys.map(key => location + '.' + key + ': ' + issue.message)
+        : [location + ': ' + issue.message];
+    });
+    throw new Error('Cannot materialize type-valid Subtitles Config (TODO (BLOCKER)): ' + issues.join('; '));
   }
-  // Non-strict Zod objects may strip unknown keys. Never emit those extra
-  // fields (invalid at TS call sites) or silently discard reviewed input.
-  if (!isDeepStrictEqual(checked.data, fields)) {
-    throw new Error('Cannot materialize type-valid Subtitles Config: unsupported authored fields');
-  }
-
   const inlineSpecification = renderTemporaryMediaSpecification(options.production, 'Subtitles');
   if (inlineSpecification) {
     diagnostics.push({
@@ -290,7 +295,7 @@ export function materializeSubtitles(config: SubtitlesDraftConfig, options: Subt
     ' = defineSubtitles<' +
     JSON.stringify(config.slug) +
     ', typeof languages>(' +
-    printValue(fields, expressions) +
+    printValue(checked.data, expressions) +
     ');\n' +
     inlineSpecification;
   files.unshift({ path: 'index.ts', content: source, kind: 'typescript' });
