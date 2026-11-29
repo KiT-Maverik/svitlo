@@ -380,8 +380,8 @@ test('Independent Lesson materialization uses exact editorial Section decisions,
       const root = produced.files.find(f => f.path === 'index.ts')?.content ?? '';
       assert.equal(
         produced.files.filter(f => f.path.startsWith('sections/')).length,
-        2,
-        scenario.name + ' only the authored Content Section and child block were materialized',
+        3,
+        scenario.name + ' has its Section, ContentBlock and named Sections barrel',
       );
       assert.doesNotMatch(
         root,
@@ -468,7 +468,7 @@ test('Lesson emits package-scoped imported Skill Configurators without textbook 
   );
   assert.match(root, /"skills": \[testRecognizeRed\.id, testRecognizeBlue\.id\]/);
   assert.doesNotMatch(root, /skill_ref_|child_section_items_/);
-  assert.match(root, /import \{ introduction \} from "\.\/sections\/introduction"/);
+  assert.match(root, /import \{ introduction \} from "\.\/sections"/);
   assert.match(root, /const __sections = \{\s*introduction,?\s*\}/);
   assert.doesNotMatch(root, /"00000000-0000-4000-8000-000000000001"/);
   assert.doesNotMatch(root, /TODO \(BLOCKER\): Verify Skill/);
