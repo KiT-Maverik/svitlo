@@ -9,6 +9,7 @@ import type { ContentBlock_Text_Config } from '../../../configurators/contentBlo
 import { materializeCheckpointAnswer } from '../checkpointAnswer/materializeCheckpointAnswer';
 import { materializeCheckpointItem } from '../checkpointItem/materializeCheckpointItem';
 import { materializeScene } from '../scene/materializeScene';
+import { flattenSingleSourceModule } from '../sourceLayout';
 import { materializeCheckpoint } from './materializeCheckpoint';
 
 /**
@@ -53,11 +54,11 @@ function renderText(config: ContentBlock_Text_Config, directory: string) {
       ');',
     '',
   ].join('\n');
-  return {
+  return flattenSingleSourceModule({
     exportName: config.slug,
     files: [{ path: directory + '/index.ts', content: code, kind: 'typescript' as const }],
     diagnostics: [],
-  };
+  }, directory);
 }
 
 test('emitted Checkpoint → Item → Answer → Scene modules typecheck against the real Engine build API', () => {
@@ -126,13 +127,13 @@ test('emitted Checkpoint → Item → Answer → Scene modules typecheck against
             renderChild: (block, blockDir) => {
               if (block.type === 'text') return renderText(block, blockDir);
               if (block.type !== 'scene') throw new Error('Unexpected answer child kind: ' + block.type);
-              return materializeScene(block, {
+              return flattenSingleSourceModule(materializeScene(block, {
                 directory: blockDir,
                 documentLanguage: 'uk',
                 languagesImport: languageImport(blockDir),
                 registered: true,
                 production: { specification: '# Reviewed interactive specification\n' },
-              });
+              }), blockDir);
             },
           }),
       }),
@@ -146,7 +147,9 @@ test('emitted Checkpoint → Item → Answer → Scene modules typecheck against
     'registered Scene needs only its temporary specification cleanup',
   );
   assert.ok(!result.files.some(file => file.path.endsWith('specification.md')));
-  const sceneSource = result.files.find(file => file.path.endsWith('/interactive/index.ts'));
+  assert(result.files.some(file => file.path === 'sections/review/first/question.ts'));
+  assert(result.files.some(file => file.path === 'sections/review/first/answer/explanation.ts'));
+  const sceneSource = result.files.find(file => file.path.endsWith('/interactive.ts'));
   assert.ok(sceneSource, 'nested Scene source must exist');
   assert.match(sceneSource.content, /# Reviewed interactive specification/);
   assert.match(sceneSource.content, /TODO \(BLOCKER\): Remove the temporary Scene specification/);
