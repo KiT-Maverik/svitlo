@@ -321,12 +321,48 @@ function rejectStrippedFields(original: DraftValue, parsed: unknown, path: strin
   }
 }
 
+/** Preserve a concrete offending field even when Zod wraps it in nested unions.
+ * Pick the closest matching union alternative (fewest errors, prioritizing
+ * branches without a rejected literal `config.type` discriminator).
+ * This changes diagnostics only; the canonical Zod success/failure is unchanged.
+ */
+function actionableIssue(issue: z.ZodIssue, parentPath: PropertyKey[] = []): { path: PropertyKey[]; message: string } {
+  const path = issue.path.length >= parentPath.length && parentPath.every((part, i) => issue.path[i] === part)
+    ? [...issue.path]
+    : [...parentPath, ...issue.path];
+  if (issue.code === 'invalid_union') {
+    const alternatives = issue.errors
+      .filter(branch => branch.length > 0)
+      .map(branch => {
+        const flattened = branch.map(child => actionableIssue(child, path));
+        const discriminatorErrors = branch.filter(child =>
+          child.code === 'invalid_value' && child.path.at(-1) === 'type',
+        ).length;
+        return {
+          flattened,
+          discriminatorErrors,
+          issueCount: branch.length,
+          deepest: Math.max(...flattened.map(child => child.path.length)),
+        };
+      })
+      .sort((a, b) =>
+        a.discriminatorErrors - b.discriminatorErrors ||
+        a.issueCount - b.issueCount ||
+        b.deepest - a.deepest,
+      );
+    if (alternatives.length) {
+      return alternatives[0].flattened.sort((a, b) => b.path.length - a.path.length)[0];
+    }
+  }
+  return { path, message: issue.message };
+}
+
 /** Shared *read-only* schema diagnostics, including nested authored paths. */
 function validateParsedDraft<T>(parsedDraft: ReturnType<typeof parseWithPositions>, schema: z.ZodType<T>): T {
   const { value: original, source, positions } = parsedDraft;
   const parsed = schema.safeParse(original);
   if (!parsed.success) {
-    const issue = parsed.error.issues[0];
+    const issue = actionableIssue(parsed.error.issues[0]);
     const path = issue.path.map(part => String(part)).join('.');
     const keys = issue.path.map(part => (typeof part === 'symbol' ? String(part) : part));
     let offset = positions.get('[]') ?? 0;
