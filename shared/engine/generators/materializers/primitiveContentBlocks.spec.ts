@@ -92,13 +92,15 @@ check(
     },
   } satisfies ImageDraftConfig,
   image_Config_Schema,
-  value => materializeImage(value, {
-    ...options,
-    production: {
-      ...options.production,
-      prompt: 'Create a labeled educational diagram on a plain light background: show a light source on the left, an opaque square screen in the center, and the resulting shadow on the right; use clearly contrasting shapes and arrows to show which rays are blocked.',
-    },
-  }),
+  value =>
+    materializeImage(value, {
+      ...options,
+      production: {
+        ...options.production,
+        prompt:
+          'Create a labeled educational diagram on a plain light background: show a light source on the left, an opaque square screen in the center, and the resulting shadow on the right; use clearly contrasting shapes and arrows to show which rays are blocked.',
+      },
+    }),
 );
 check(
   'Video',
