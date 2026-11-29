@@ -101,17 +101,17 @@ export default {
             },
             "locale": {
               "alt": {
-                "en": "A lamp sends straight rays toward a screen; an opaque card stops some rays and produces a shaded area."
+                "en": "From left to right, a point lamp shines toward a rectangular screen. A vertical opaque card between them intercepts some straight rays, which stop at the card. The blocked paths leave a shaded region on the screen while rays passing around the card continue to illuminate other regions."
               },
               "caption": {
                 "en": "A lamp sends straight rays toward a screen; an opaque card stops some rays and produces a shaded area."
               },
               "fallback": {
                 "offline": {
-                  "en": "A lamp sends straight rays toward a screen; an opaque card stops some rays and produces a shaded area."
+                  "en": "From left to right, a point lamp shines toward a rectangular screen. A vertical opaque card between them intercepts some straight rays, which stop at the card. The blocked paths leave a shaded region on the screen while rays passing around the card continue to illuminate other regions."
                 },
                 "unavailable": {
-                  "en": "Read the nearby diagram description instead."
+                  "en": "From left to right, a point lamp shines toward a rectangular screen. A vertical opaque card between them intercepts some straight rays, which stop at the card. The blocked paths leave a shaded region on the screen while rays passing around the card continue to illuminate other regions."
                 }
               }
             }
@@ -163,20 +163,20 @@ export default {
               },
               "fallback": {
                 "offline": {
-                  "en": "A card blocks some straight rays from reaching the screen."
+                  "en": "First, the lamp shines straight rays onto the screen. Next, a vertical opaque card is placed between lamp and screen and intercepts some of those rays. Finally, the region that no longer receives the blocked direct rays becomes shaded, while unobstructed rays still light the remaining screen. The shadow's position depends on the lamp, card and screen positions."
                 },
                 "unavailable": {
-                  "en": "Read the accompanying explanation."
+                  "en": "First, the lamp shines straight rays onto the screen. Next, a vertical opaque card is placed between lamp and screen and intercepts some of those rays. Finally, the region that no longer receives the blocked direct rays becomes shaded, while unobstructed rays still light the remaining screen. The shadow's position depends on the lamp, card and screen positions."
                 },
                 "playbackError": {
-                  "en": "Read the accompanying explanation."
+                  "en": "First, the lamp shines straight rays onto the screen. Next, a vertical opaque card is placed between lamp and screen and intercepts some of those rays. Finally, the region that no longer receives the blocked direct rays becomes shaded, while unobstructed rays still light the remaining screen. The shadow's position depends on the lamp, card and screen positions."
                 }
               }
             }
           },
           "production": {
             "purpose": "Observe unobstructed and obstructed direct light.",
-            "specification": "Create a silent 720p local MP4 plus WebP poster, with three stages: source to screen, insert opaque card, show where intercepted straight rays stop. Avoid text baked into video, fast movement and shadows that inaccurately copy the card outline. Retain a complete text equivalent for keyboard, screen reader, weak-device and offline access.",
+            "specification": "Create the approved silent 720p local MP4 and WebP poster: three clearly separated learner-observable stages, lamp rays reaching a screen, insertion of an opaque vertical card, and a resulting shaded screen region with unchanged clear rays. Match the 0–3/3–6/6–9-second storyboard; no fast motion, baked-in text, false object-outline shadow equivalence or network asset. There is currently NO synchronized video-caption track in UI Kit: a separate standalone WebVTT link and the explicit English narrative in video fallback must communicate the same sequence for screen-reader, offline, low-device and playback-failure cases. The narrated Audio description is an additional visible text equivalent; do not claim the media exists before resource production.",
             "storyboard": "0–3 seconds: straight direct rays; 3–6 seconds: opaque obstruction; 6–9 seconds: show screen shadow and unblocked rays."
           }
         },
@@ -288,17 +288,17 @@ export default {
                 },
                 "locale": {
                   "alt": {
-                    "en": "Side-by-side circular and elongated oval outlines showing equal and unequal centre-to-boundary distances."
+                    "en": "Left: a circle with a centre point and two equal-length line segments from the centre to its boundary. Right: an elongated oval with a centre point and visibly unequal centre-to-boundary distances. Rotation and colour do not change which outline is a circle."
                   },
                   "caption": {
                     "en": "Side-by-side circular and elongated oval outlines showing equal and unequal centre-to-boundary distances."
                   },
                   "fallback": {
                     "offline": {
-                      "en": "Side-by-side circular and elongated oval outlines showing equal and unequal centre-to-boundary distances."
+                      "en": "Left: a circle with a centre point and two equal-length line segments from the centre to its boundary. Right: an elongated oval with a centre point and visibly unequal centre-to-boundary distances. Rotation and colour do not change which outline is a circle."
                     },
                     "unavailable": {
-                      "en": "Read the nearby diagram description instead."
+                      "en": "Left: a circle with a centre point and two equal-length line segments from the centre to its boundary. Right: an elongated oval with a centre point and visibly unequal centre-to-boundary distances. Rotation and colour do not change which outline is a circle."
                     }
                   }
                 }
@@ -422,7 +422,7 @@ export default {
             "type": "code",
             "params": {
               "language": "typescript",
-              "codeAsText": "// A qualitative model of one straight light ray in a uniform medium.\n// It asks whether an opaque card lies in that ray's direct path.\ntype Ray = { meetsOpaqueCard: boolean };\n\nconst reachesScreen = (ray: Ray): boolean => !ray.meetsOpaqueCard;\n\nconst clearRay: Ray = { meetsOpaqueCard: false };\nconst blockedRay: Ray = { meetsOpaqueCard: true };\n\nreachesScreen(clearRay);   // true: direct light can reach the screen\nreachesScreen(blockedRay); // false: the card intercepts this ray\n\n// These two cases describe rays, NOT the full shape of a shadow.\n// A screen region is shaded when direct light paths toward it are blocked;\n// its outline also depends on the lamp, obstacle and screen positions."
+              "codeAsText": "// Read this example; you do not need to write or run TypeScript.\n// First predict which ray reaches the screen, then compare both cases.\n// This qualitative model follows ONE direct light path in uniform air.\ntype Ray = { meetsOpaqueCard: boolean };\n\nconst reachesScreen = (ray: Ray): boolean => !ray.meetsOpaqueCard;\n\nconst clearRay: Ray = { meetsOpaqueCard: false };\nconst blockedRay: Ray = { meetsOpaqueCard: true };\n\nconst clearResult = reachesScreen(clearRay);   // true: the ray reaches the screen\nconst blockedResult = reachesScreen(blockedRay); // false: the card intercepts it\n\n// This is not a complete simulation of the projected shadow.\n// The shaded screen area also depends on the lamp, card and screen positions."
             },
             "locale": {
               "title": {
@@ -436,7 +436,7 @@ export default {
         }
       },
       "production": {
-        "purpose": "Offer a read-only TypeScript ray-obstruction model as a worked analogy: identify blocked and unblocked cases without making coding proficiency a new lesson outcome."
+        "purpose": "Show an optional read-only TypeScript representation alongside the already explained non-code ray model; reading the comments and comparing clear/blocked outcomes never requires writing code, scoring or a programming Skill."
       }
     },
     "practice": {
@@ -570,7 +570,7 @@ export default {
                     "params": {},
                     "locale": {
                       "value": {
-                        "en": "What changes on the screen after an opaque card interrupts the direct rays? Predict before revealing the explanation."
+                        "en": "Which region of the screen loses direct light when an opaque card intercepts straight rays? Form your prediction before opening the explanation. After comparing it with your prediction, use Check to mark the reflection as reviewed; it does not score your answer."
                       }
                     }
                   },
@@ -608,7 +608,7 @@ export default {
             }
           },
           "production": {
-            "purpose": "Prompt an ungraded prediction about which rays reach the screen and reveal a short causal explanation without substituting for the separate Quiz."
+            "purpose": "Invite a verbal prediction and explanation reveal in the actual accordion Checkpoint; its manual Check button marks reflection reviewed but does not score or gate the independent Quiz."
           }
         }
       },
@@ -751,17 +751,17 @@ export default {
                     },
                     "locale": {
                       "alt": {
-                        "en": "Static ray diagram with the opaque card, screen and shaded region."
+                        "en": "From left to right, a point lamp shines toward a rectangular screen. A vertical opaque card between them intercepts some straight rays, which stop at the card. The blocked paths leave a shaded region on the screen while rays passing around the card continue to illuminate other regions."
                       },
                       "caption": {
                         "en": "Static ray diagram with the opaque card, screen and shaded region."
                       },
                       "fallback": {
                         "offline": {
-                          "en": "Static ray diagram with the opaque card, screen and shaded region."
+                          "en": "From left to right, a point lamp shines toward a rectangular screen. A vertical opaque card between them intercepts some straight rays, which stop at the card. The blocked paths leave a shaded region on the screen while rays passing around the card continue to illuminate other regions."
                         },
                         "unavailable": {
-                          "en": "Read the nearby diagram description instead."
+                          "en": "From left to right, a point lamp shines toward a rectangular screen. A vertical opaque card between them intercepts some straight rays, which stop at the card. The blocked paths leave a shaded region on the screen while rays passing around the card continue to illuminate other regions."
                         }
                       }
                     }
