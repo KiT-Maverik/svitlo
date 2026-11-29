@@ -18,7 +18,7 @@
 | Ready PR to `develop`                   | Scoped typechecks in FastGate; separate Ready generator/host/browser suites, selected content build, blocking TODO checks                                                                             |
 | Ready child PR to an integration parent | FastGate typechecks only directly changed workspaces (and builds their compilation prerequisites); other targeted checks, selected content builds and blocking authored TODO checks remain applicable |
 | Ready promotion PR to `main`            | Full production quality remains authoritative; FastGate separately checks directly changed workspaces, without replacing the full promotion gate                                                      |
-| Manual `workflow_dispatch`              | Explicit full diagnostics/builds on a selected branch, including a Draft branch                                                                                                                       |
+| Manual `workflow_dispatch`              | Explicit workflow-specific diagnostics on a selected ref (including Draft); FastGate without `lesson_draft` runs configured workspace typechecks, with it runs Lesson AST+Zod only                      |
 | Push to `main`                          | Avoid duplicating expensive pre-merge quality checks; run deployment-specific checks only when needed                                                                                                 |
 
 ### Agent PR lifecycle: ordinary coding PRs versus multi-stage entity production
@@ -67,11 +67,12 @@ mark deferred coverage. Artifact safety, actor authorization, blocker TODO
 reporting and trustworthy source provenance cannot be disabled to save time.
 
 Use the **Actions → Run workflow** control (or `gh workflow run <workflow>.yml
---ref <pr-branch>`) to request a deep suite on a Draft branch before Ready. A
-manual `fast-gate.yml` run checks all workspace types only; use the separate
-production-quality, test or generator workflows for deeper diagnostics;
-`workflow_dispatch` must bypass Draft deferral while retaining normal security
-checks. The workflow must exist on the default branch for the manual control.
+--ref <pr-branch>`) for explicit diagnostics **on the selected Draft branch HEAD** before Ready. `fast-gate.yml` has two **distinct** manual modes, after the workflow update is **deployed to the default branch** (the new input is unavailable before that deployment):
+
+- **No `lesson_draft` input:** `run-fast-gate.mjs --all` typechecks the **configured workspaces**. It does **not** guarantee a particular authored `draft.ts` is part of those `tsconfig` projects, and does not run the Lesson AST+Zod preflight.
+- **Canonical Lesson root `lesson_draft` path provided:** the trusted Engine is built and the exact selected HEAD's inert Lesson `draft.ts` is parsed and validated using **Stage 1/2 Zod only**. **No TypeScript semantic typechecking runs in this input-specific mode**; an AST `satisfies` annotation is not semantic TS proof. See [Lesson draft preflight](../../scripts/ci/lessonDraftValidation/README.md).
+
+Run the two modes **separately** if both forms of evidence are needed, and report their actual scope. Ordinary Draft PR events still defer both operations; neither mode grants an editorial stage approval, authorizes materialization or moves a production PR to Ready. Use separate production-quality, test or generator workflows for deeper diagnostics; manual dispatch does not weaken security checks or final Ready requirements.
 Do not use a fake success job or a permanent Draft skip for any check that
 must execute before merge.
 
