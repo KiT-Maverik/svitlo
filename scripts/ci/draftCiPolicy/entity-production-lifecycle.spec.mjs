@@ -1,6 +1,6 @@
 /** Regression for owner-approved Draft→Ready state boundary.
  * Instruction-only test; it does NOT manipulate GitHub PR state or pretend
- * that a Draft FastGate actually typechecks incomplete editorial content.
+ * that a Draft targeted TypeScript result proves an entire Lesson or materialization.
  */
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -53,17 +53,22 @@ test('all six production Skills retain Draft through intermediate stage and mate
   }
 });
 
-test('Lesson Stage 2/3 handoff does not claim Draft FastGate compiled or validated its source', () => {
+test('Draft entity checks use TypeScript only, not early Zod or materialization', () => {
   const agent = text('AGENTS.md');
   const skill = text('studio/skills/lesson-workflow/create-lesson-flow.skill.md');
-  const fastgate = text('.github/workflows/fast-gate.yml');
+  const targeted = text('.github/workflows/typescript-targeted.yml');
+  const workspace = text('.github/workflows/typescript-workspace.yml');
+  const full = text('.github/workflows/typescript-full.yml');
   assert.match(agent, /six multi-stage entity production PRs/);
   assert.match(skill, /after a successful Stage 2 or independent Stage 3 review/);
-  assert.match(skill, /does not run TypeScript or Zod/);
-  assert.match(fastgate, /Explain lightweight Draft validation/);
-  assert.match(fastgate, /github\.event\.pull_request\.draft/);
-  assert.match(fastgate, /Validate pinned Lesson draft through inert Reader and stage-correct Zod/);
-  assert.match(fastgate, /workflow_dispatch/);
+  assert.match(skill, /Draft `TypeScript \/ targeted` checks changed source files/);
+  assert.match(targeted, /name: TypeScript \/ targeted/);
+  assert.match(targeted, /github\.event\.pull_request\.draft/);
+  assert.match(targeted, /workflow_dispatch/);
+  assert.doesNotMatch(targeted, /check-lesson-draft|Zod|lesson_draft|materialize/);
+  assert.match(workspace, /name: TypeScript \/ workspace/);
+  assert.doesNotMatch(workspace, /check-lesson-draft|Zod|lesson_draft|materialize/);
+  assert.match(full, /workflow_call/);
 });
 
 test('ordinary complete coding PR becomes Ready and retains latest-head checks', () => {

@@ -8,7 +8,7 @@
 - `main` is production. Only same-repository Ready `develop → main` PRs are allowed by `Production Quality / verify`, including on edited/retargeted PRs. Full validation and owner authorization are required. Deploy a pinned release commit/tag, not arbitrary Draft work.
 - Do not mass-retarget in-flight PRs. Their existing base/parent branch relationships and independent review evidence remain valid until individually reconciled.
 - **Verified 2026-11-19:** `develop` is already the default branch. Active `Protect develop` and `Protect main` rulesets target literal branches and require pull requests. Preserve historical nested PR ancestry; owner approval is needed for any individual reconciliation.
-- Require stable `Blocker TODOs / clean`, `Affected content / build, taxonomy and packaging` status contexts on protected branches, with FastGate on develop and full Quality on main as appropriate. The obsolete `Agent CI Artifacts / clean` workflow was deleted; any live ruleset still requiring it must be updated by the owner **before merge**. Verify actual current-head required checks; labels alone cannot prevent merges.
+- Preserve `Blocker TODOs / clean` and `Affected content / build, taxonomy and packaging` protections. Require `TypeScript / workspace` on develop after it is deployed and verified; Ready main promotions require `Production Quality / verify`. Check the actual live ruleset rather than relying on text guidance.
 
 ## Validation tiers
 
@@ -122,7 +122,7 @@ The GitHub PR triggers include `edited` and `ready_for_review` so a branch retar
 **Ruleset transition:** `Protect develop` previously required `FastGate / verify`. As of 2026-11-29 the owner removed that obsolete required context. Once the new Ready job is available and verified, require `TypeScript / workspace` through GitHub's required status checks; do not disable the remaining protected contexts.
 
 The separate `/engine-coverage` PR comment invokes optional, diagnostic-only
-Engine coverage; FastGate never invokes coverage automatically. Content Build plans scope before
+Engine coverage; TypeScript jobs never invoke coverage automatically. Content Build plans scope before
 npm install: Draft defers distribution builds, Ready `develop` selects impacted
 textbooks, and Ready `main` or manual dispatch builds all. With zero selected
 textbooks, avoid `npm ci` while emitting the same stable required status.
