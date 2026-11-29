@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, posix, resolve, sep } from 'node:path';
 import test from 'node:test';
@@ -1324,9 +1324,7 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
     // Engine test specs compile as CommonJS; Node 26 can load the isolated,
     // dependency-free trusted ESM publisher without a file:// require.
     const load = createRequire(join(ciRoot, 'lesson-typed-materialization.mjs'));
-    const { indexed, typedManifest, verifyTypedManifest } = load(
-      join(ciRoot, 'lesson-typed-materialization.mjs'),
-    );
+    const { indexed, typedManifest, verifyTypedManifest } = load(join(ciRoot, 'lesson-typed-materialization.mjs'));
     const { lessonSourceIdentity } = load(join(ciRoot, 'lesson-typed-gate.mjs'));
     const info = {
       number: 960,
