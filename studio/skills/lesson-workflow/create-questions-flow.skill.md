@@ -255,7 +255,7 @@ not evidence of a successful review. An independent reviewer can make **owner-au
 
 ## Completion evidence and PR template
 
-Keep the Questions PR Draft while assigned work is unfinished or actively changing. After completing the authorized work and making it fit for owner review, **mark Ready for review automatically** and verify the target-specific latest-head checks; the owner alone authorizes merge and any separate production stage. Draft-only omission of expensive CI is intentional, not a blocker. Track these
+Keep the **Questions Bank production PR Draft across all seven stages**, including after a completed Stage 1/2/3/4 and separately authorized Stage 5 trusted materialization, and while translation, independent review, selection/integration or other necessary resources remain incomplete. Completing an assigned stage requires a pinned source/review SHA and next authorized handoff, **not** Ready. Mark Ready for **final owner review only when the entire applicable seven-stage Questions workflow, all requisite assets, translations, bank integration and independent approvals are complete/N/A with no blockers**, then run latest-head Ready checks; owner alone authorizes merge or another production stage. A green Draft FastGate does not run typechecks or Zod; request focused nonmaterializing stage-correct validation when needed. Deferred CI is neither a failure nor a pass. Track these
 seven stages in the PR body, with:
 
 - Lesson UUID, parent Lesson PR, source language, supported languages,
