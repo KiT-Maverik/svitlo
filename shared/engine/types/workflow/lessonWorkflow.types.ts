@@ -281,9 +281,18 @@ export const lessonWorkflowContentSection_Schema = requiresProduction(
 );
 export const lessonWorkflowOrdinarySection_Schema = z.union([
   lessonWorkflowContentSection_Schema,
-  requiresProduction(workflowChildren_Schema(practiceSection_Metadata_Config_Schema, block_Schema), practiceSectionProduction_Schema),
-  requiresProduction(workflowChildren_Schema(codingTaskSection_Metadata_Config_Schema, block_Schema), codingTaskSectionProduction_Schema),
-  requiresProduction(workflowChildren_Schema(learningFlowSection_Metadata_Config_Schema, block_Schema), learningFlowSectionProduction_Schema),
+  requiresProduction(
+    workflowChildren_Schema(practiceSection_Metadata_Config_Schema, block_Schema),
+    practiceSectionProduction_Schema,
+  ),
+  requiresProduction(
+    workflowChildren_Schema(codingTaskSection_Metadata_Config_Schema, block_Schema),
+    codingTaskSectionProduction_Schema,
+  ),
+  requiresProduction(
+    workflowChildren_Schema(learningFlowSection_Metadata_Config_Schema, block_Schema),
+    learningFlowSectionProduction_Schema,
+  ),
 ]);
 
 /** Quiz/Flashcards keep named selection/scoring params while ordering real child blocks. */

@@ -151,7 +151,11 @@ test('all ordinary Section kinds require a real Section-purpose handoff', () => 
       const candidate = structuredClone(input);
       if (invalid === undefined) delete candidate.config.introduction.production;
       else candidate.config.introduction.production = invalid;
-      assert.equal(lessonWorkflowStage2_Schema.safeParse(candidate).success, false, kind + ' rejects absent/blank/wrong purpose');
+      assert.equal(
+        lessonWorkflowStage2_Schema.safeParse(candidate).success,
+        false,
+        kind + ' rejects absent/blank/wrong purpose',
+      );
     }
   }
 });
@@ -171,17 +175,24 @@ test('Stage 2 media and Scene briefs enforce per-kind requirements before assets
   const container = base.config.introduction.config;
   const image = {
     config: {
-      id: id('40'), slug: 'image', type: 'image', params: { width: 640, height: 360 },
+      id: id('40'),
+      slug: 'image',
+      type: 'image',
+      params: { width: 640, height: 360 },
       locale: { alt: { en: 'Shadow geometry' } },
     },
     production: {
       purpose: 'Explain the direction of light',
-      prompt: 'Create an educational view of a desk lamp on the left and an opaque block at center casting a shadow to the right, with straight light rays and a white background.',
+      prompt:
+        'Create an educational view of a desk lamp on the left and an opaque block at center casting a shadow to the right, with straight light rays and a white background.',
     },
   };
   const video = {
     config: {
-      id: id('41'), slug: 'video', type: 'video', params: {},
+      id: id('41'),
+      slug: 'video',
+      type: 'video',
+      params: {},
       locale: { label: { en: 'A demonstration' } },
     },
     production: {
@@ -191,7 +202,13 @@ test('Stage 2 media and Scene briefs enforce per-kind requirements before assets
     },
   };
   const audio = {
-    config: { id: id('42'), slug: 'audio', type: 'audio', params: {}, locale: { title: { en: 'Sound demonstration' } } },
+    config: {
+      id: id('42'),
+      slug: 'audio',
+      type: 'audio',
+      params: {},
+      locale: { title: { en: 'Sound demonstration' } },
+    },
     production: { specification: 'Play two distinct sounds with a text equivalent.', hasSpeech: false },
   };
   const subtitles = {
@@ -199,16 +216,31 @@ test('Stage 2 media and Scene briefs enforce per-kind requirements before assets
     production: { specification: 'Provide exact source-language captions and cue timing as WebVTT.' },
   };
   const youtube = {
-    config: { id: id('44'), slug: 'youtube', type: 'youtube', params: { mode: 'link' }, locale: { label: 'Reference video' } },
-    production: { specification: 'Identify the intended accessible resource, permissions and offline-equivalent explanation.' },
+    config: {
+      id: id('44'),
+      slug: 'youtube',
+      type: 'youtube',
+      params: { mode: 'link' },
+      locale: { label: 'Reference video' },
+    },
+    production: {
+      specification: 'Identify the intended accessible resource, permissions and offline-equivalent explanation.',
+    },
   };
   const scene = {
     config: { id: id('45'), slug: 'scene', type: 'scene', params: {}, locale: { value: { en: 'Try it' } } },
-    production: { purpose: 'Explore shadow changes', specification: 'Provide keyboard actions, state changes, feedback, reset and a nonvisual equivalent.' },
+    production: {
+      purpose: 'Explore shadow changes',
+      specification: 'Provide keyboard actions, state changes, feedback, reset and a nonvisual equivalent.',
+    },
   };
   Object.assign(container, { image, video, audio, subtitles, youtube, scene });
   container.children.push('image', 'video', 'audio', 'subtitles', 'youtube', 'scene');
-  assert.equal(lessonWorkflowStage2_Schema.safeParse(base).success, true, 'all media can be planned without delivered assets');
+  assert.equal(
+    lessonWorkflowStage2_Schema.safeParse(base).success,
+    true,
+    'all media can be planned without delivered assets',
+  );
 
   for (const key of ['image', 'video', 'audio', 'subtitles', 'youtube', 'scene']) {
     const candidate = structuredClone(base);
@@ -216,9 +248,15 @@ test('Stage 2 media and Scene briefs enforce per-kind requirements before assets
     assert.equal(lessonWorkflowStage2_Schema.safeParse(candidate).success, false, key + ' needs production');
   }
   for (const [key, field] of [
-    ['image', 'purpose'], ['image', 'prompt'], ['video', 'specification'], ['video', 'storyboard'],
-    ['audio', 'specification'], ['subtitles', 'specification'], ['youtube', 'specification'],
-    ['scene', 'purpose'], ['scene', 'specification'],
+    ['image', 'purpose'],
+    ['image', 'prompt'],
+    ['video', 'specification'],
+    ['video', 'storyboard'],
+    ['audio', 'specification'],
+    ['subtitles', 'specification'],
+    ['youtube', 'specification'],
+    ['scene', 'purpose'],
+    ['scene', 'specification'],
   ]) {
     const candidate = structuredClone(base);
     candidate.config.introduction.config[key].production[field] = '   ';
@@ -231,7 +269,11 @@ test('Stage 2 media and Scene briefs enforce per-kind requirements before assets
     candidate.config.introduction.config[key].production.script = '   ';
     assert.equal(lessonWorkflowStage2_Schema.safeParse(candidate).success, false, key + ' rejects blank script');
     candidate.config.introduction.config[key].production.script = 'Read this exact source-language script aloud.';
-    assert.equal(lessonWorkflowStage2_Schema.safeParse(candidate).success, true, key + ' accepts a reviewed speech script');
+    assert.equal(
+      lessonWorkflowStage2_Schema.safeParse(candidate).success,
+      true,
+      key + ' accepts a reviewed speech script',
+    );
   }
 });
 
@@ -805,11 +847,19 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
       params: {},
       locale: { label: { en: 'Watch the explanation' }, ...(fileName ? { fileName } : {}) },
     },
-    production: { ...resource('Show the process'), storyboard: 'First show the starting state, then the change, then the result', hasSpeech: false },
+    production: {
+      ...resource('Show the process'),
+      storyboard: 'First show the starting state, then the change, then the result',
+      hasSpeech: false,
+    },
   });
   const audio = (slug: string, number: string) => ({
     config: { id: id(number), slug, type: 'audio' as const, params: {}, locale: { title: { en: 'Narration' } } },
-    production: { ...resource('Narrate the process'), hasSpeech: true, script: 'Listen as we describe how the process works.' },
+    production: {
+      ...resource('Narrate the process'),
+      hasSpeech: true,
+      script: 'Listen as we describe how the process works.',
+    },
   });
   const subtitles = (slug: string, number: string) => ({
     config: { id: id(number), slug, type: 'subtitles' as const, params: {}, locale: {} },
@@ -933,30 +983,104 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
                   subtitles: subtitles('questSubtitles', '31'),
                 },
               },
-              production: { specification: 'Start in a guided state; play each media alternative and allow a supported transition to the Task.' },
+              production: {
+                specification:
+                  'Start in a guided state; play each media alternative and allow a supported transition to the Task.',
+              },
             },
           },
-          tasks: { start: { config: { id: id('32'), slug: 'start', type: 'questTask', scene }, production: { specification: 'Let the learner complete the Scene and transition back with retry feedback.' } } },
+          tasks: {
+            start: {
+              config: { id: id('32'), slug: 'start', type: 'questTask', scene },
+              production: {
+                specification: 'Let the learner complete the Scene and transition back with retry feedback.',
+              },
+            },
+          },
         },
         production: { ...resource('Guide practice'), runtimeStatus: 'unimplemented' },
       },
     },
     production: { ...base.production, languages: { document: 'en', planned: ['en'] } },
   };
-  assert.equal(lessonWorkflowStage2_Schema.safeParse(fixture).success, true, 'complete nested per-kind briefs are a valid Stage 2 source');
+  assert.equal(
+    lessonWorkflowStage2_Schema.safeParse(fixture).success,
+    true,
+    'complete nested per-kind briefs are a valid Stage 2 source',
+  );
   for (const [location, invalidate] of [
-    ['Carousel purpose', (v: any) => { delete v.config.introduction.config.carousel.production; }],
-    ['Carousel nested Image', (v: any) => { delete v.config.introduction.config.carousel.config.slide.production.purpose; }],
-    ['Checkpoint purpose', (v: any) => { v.config.introduction.config.checkpoint.production.purpose = '  '; }],
-    ['Checkpoint answer Image', (v: any) => { delete v.config.introduction.config.checkpoint.config.first.config.answer.config.answerImage.production; }],
-    ['Quest purpose', (v: any) => { delete v.config.quest.production.purpose; }],
-    ['Quest Stage specification', (v: any) => { delete v.config.quest.config.stages.start.production; }],
-    ['Quest Task specification', (v: any) => { v.config.quest.config.tasks.start.production.specification = '  '; }],
-    ['Quest Task Scene', (v: any) => { delete v.config.quest.config.tasks.start.config.scene.production.specification; }],
-    ['Quest nested video', (v: any) => { delete v.config.quest.config.stages.start.config.content.video.medium.production.storyboard; }],
-    ['Quest nested audio', (v: any) => { delete v.config.quest.config.stages.start.config.content.audio.dialogue.production.script; }],
-    ['Quest nested subtitles', (v: any) => { delete v.config.quest.config.stages.start.config.content.subtitles.production; }],
-    ['Quest runtime status', (v: any) => { v.config.quest.production.runtimeStatus = 'implemented'; }],
+    [
+      'Carousel purpose',
+      (v: any) => {
+        delete v.config.introduction.config.carousel.production;
+      },
+    ],
+    [
+      'Carousel nested Image',
+      (v: any) => {
+        delete v.config.introduction.config.carousel.config.slide.production.purpose;
+      },
+    ],
+    [
+      'Checkpoint purpose',
+      (v: any) => {
+        v.config.introduction.config.checkpoint.production.purpose = '  ';
+      },
+    ],
+    [
+      'Checkpoint answer Image',
+      (v: any) => {
+        delete v.config.introduction.config.checkpoint.config.first.config.answer.config.answerImage.production;
+      },
+    ],
+    [
+      'Quest purpose',
+      (v: any) => {
+        delete v.config.quest.production.purpose;
+      },
+    ],
+    [
+      'Quest Stage specification',
+      (v: any) => {
+        delete v.config.quest.config.stages.start.production;
+      },
+    ],
+    [
+      'Quest Task specification',
+      (v: any) => {
+        v.config.quest.config.tasks.start.production.specification = '  ';
+      },
+    ],
+    [
+      'Quest Task Scene',
+      (v: any) => {
+        delete v.config.quest.config.tasks.start.config.scene.production.specification;
+      },
+    ],
+    [
+      'Quest nested video',
+      (v: any) => {
+        delete v.config.quest.config.stages.start.config.content.video.medium.production.storyboard;
+      },
+    ],
+    [
+      'Quest nested audio',
+      (v: any) => {
+        delete v.config.quest.config.stages.start.config.content.audio.dialogue.production.script;
+      },
+    ],
+    [
+      'Quest nested subtitles',
+      (v: any) => {
+        delete v.config.quest.config.stages.start.config.content.subtitles.production;
+      },
+    ],
+    [
+      'Quest runtime status',
+      (v: any) => {
+        v.config.quest.production.runtimeStatus = 'implemented';
+      },
+    ],
   ] as const) {
     const invalid = structuredClone(fixture) as any;
     invalidate(invalid);
@@ -964,14 +1088,21 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
   }
   const plan = materializeLessonStage6(fixture, options);
   assert.deepEqual(plan, materializeLessonStage6(fixture, options));
-  const generatedVideo = plan.files.find(file => file.path === folder + 'sections/introduction/video/index.ts')?.content ?? '';
+  const generatedVideo =
+    plan.files.find(file => file.path === folder + 'sections/introduction/video/index.ts')?.content ?? '';
   assert.match(generatedVideo, /# hasSpeech[\s\S]*false/);
   assert.match(generatedVideo, /# storyboard[\s\S]*First show/);
-  const generatedAudio = plan.files.find(file => file.path === folder + 'sections/introduction/audio/index.ts')?.content ?? '';
+  const generatedAudio =
+    plan.files.find(file => file.path === folder + 'sections/introduction/audio/index.ts')?.content ?? '';
   assert.match(generatedAudio, /# script[\s\S]*Listen as we describe/);
-  const generatedImage = plan.files.find(file => file.path === folder + 'sections/introduction/image/index.ts')?.content ?? '';
+  const generatedImage =
+    plan.files.find(file => file.path === folder + 'sections/introduction/image/index.ts')?.content ?? '';
   assert.match(generatedImage, /# purpose[\s\S]*Explain the diagram/);
-  const generatedQuestScene = plan.files.find(file => file.path.includes('/scenes/') && file.path.endsWith('.tsx') && file.content.includes('Practice the concept'))?.content ?? '';
+  const generatedQuestScene =
+    plan.files.find(
+      file =>
+        file.path.includes('/scenes/') && file.path.endsWith('.tsx') && file.content.includes('Practice the concept'),
+    )?.content ?? '';
   assert.match(generatedQuestScene, /Purpose: Practice the concept/);
   const lessonRoot = plan.files.find(file => file.path === folder + 'index.ts')?.content ?? '';
   assert.match(lessonRoot, /TODO \(BLOCKER\): Implement and verify Quest runtime support or remove the Quest/);
