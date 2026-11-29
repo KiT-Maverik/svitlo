@@ -23,11 +23,26 @@
 
 ### Agent PR lifecycle: ordinary coding PRs versus multi-stage entity production
 
-1. **Open Draft:** all Coding Agent PRs start Draft. Cheap source/security/blocker checks provide early feedback while the agent is still committing. Missing Ready-only typecheck, build, test or full-quality checks are **intentionally deferred, not failed** and must never be reported as a blocking CI failure or as a passing suite.
+1. **Open Draft:** all Coding Agent PRs start Draft. **Steps 2–5 below apply to ordinary coding/feature/tooling/documentation PRs; see the multi-stage production exception after them.** Cheap source/security/blocker checks provide early feedback while the agent is still committing. Missing Ready-only typecheck, build, test or full-quality checks are **intentionally deferred, not failed** and must never be reported as a blocking CI failure or as a passing suite.
 2. **Resume editing:** if an existing PR is Ready and the agent needs to make active commits, convert it to Draft _before_ starting the edit/commit cycle. This avoids repeated expensive Ready CI runs for intermediate commits. Do not convert Ready PRs merely for a read-only status/review task.
-3. **Finish and present:** after the authorized work is genuinely complete, relevant local/focused validation has been attempted, known in-scope corrections are committed, and the PR is fit for owner inspection, **mark the Draft PR Ready for review without requiring a second request**. The `ready_for_review` event initiates the target-specific validation tier even when the SHA is unchanged. A production `main` promotion has the stronger full-quality gate; an integration child gets the applicable targeted Ready suites. Do not demand `main`-tier suites on a child PR.
-4. **Triage latest-head Ready checks:** verify applicable checks and actual outcomes for the _current_ SHA. If actionable failures require commits, return to Draft before repairs; when repairs are done, mark Ready again and inspect the new current-head runs. Pending checks are pending, not a permanent work blocker; report exact pending status without claiming success. A genuine unresolved source failure or missing prerequisite remains a real blocker regardless of PR state.
+3. **Finish and present (ordinary coding PRs only):** after the entire authorized PR scope is genuinely complete, relevant local/focused validation has been attempted, known in-scope corrections are committed, and the PR is fit for owner inspection, **mark the Draft PR Ready for review without requiring a second request**. The `ready_for_review` event initiates the target-specific validation tier even when the SHA is unchanged. A production `main` promotion has the stronger full-quality gate; an integration child gets the applicable targeted Ready suites. Do not demand `main`-tier suites on a child PR.
+4. **Triage latest-head Ready checks for completed ordinary PRs:** verify applicable checks and actual outcomes for the _current_ SHA. If actionable failures require commits, return to Draft before repairs; when repairs are done, mark Ready again and inspect the new current-head runs. Pending checks are pending, not a permanent work blocker; report exact pending status without claiming success. A genuine unresolved source failure or missing prerequisite remains a real blocker regardless of PR state.
 5. **Never conflate Ready and merge:** Ready hands completed work to the owner for review. It does not grant merge, content approval, Stage 5 materialization, new Lesson Production or permission to bypass protected rules. If the work is unfinished or dependent on unresolved authorization, keep Draft and document the specific blocker, not the intentional absence of Ready suites.
+
+### Multi-stage entity production PR exception
+
+**Course, Lesson, Episode, Assessment, Question Bank and Flashcard Bank PRs stay Draft across authorized editorial stages and reviews**, regardless of whether the last assigned *stage* was successfully handed off. Each stage records its actual source/review SHA, owners, findings and first eligible next stage in the same entity PR; stage completion never triggers Ready. **All six trusted materialization commands require a Draft entity PR and separate explicit owner authorization**; trusted static source reading, stage-correct Zod, source/HEAD pinning, actor permission and create-only publication remain unchanged. A materialization commit still leaves the PR Draft: unfinished resources, media/Scenes, bank integration, translations, independent reviews and human QA keep the entity nonfinal.
+
+| Entity production PR phase | PR state | Technical evidence |
+| --- | --- | --- |
+| Stage 1/2/3 authoring and independent reviews | **Draft** | SHA-pinned stage-correct source review; optional explicit targeted nonmaterializing diagnostics |
+| Separately authorized trusted source materialization (entity-specific stage) | **Draft** | Exact source/branch/actor gates; static reader + final-stage Zod; sealed safe write |
+| Later resources, Scenes, banks, languages, QA or other required stages incomplete | **Draft** | Only actually executed scoped checks and resolved deliverables; record deferred work |
+| All stages applicable to **that entity**, required assets and dependencies, independent reviews and human QA completed/N/A | **Ready** | Latest-head full-for-target Ready checks before owner-authorized merge |
+
+**Draft FastGate / verify is lightweight only.** It does **not** install npm dependencies, run TypeScript typechecks, Zod parsing or the full target suites. An intentional skip is neither proof nor failure. Before final Ready, use an explicitly triggered/scoped nonmaterializing check of the current stage's committed inert `draft.ts` with its **actual** `Stage1`/`Stage2`/`Stage3` schema and safe reader where available. Such a diagnostic must not invoke a trusted materializer, grant approval or run unrelated textbook builds merely to get feedback. If no suitable targeted validator is implemented, disclose that gap. Full applicable Required contexts and final Ready checks remain compulsory; never substitute fake-success statuses or bypass rulesets.
+
+**Ordinary coding, feature, infrastructure and documentation PRs are unaffected by this exception:** after fully completing their authorized PR scope, mark Ready automatically and verify current-head CI. No rule extends entity Draft deferral to those PRs.
 
 ### Why Draft is a first-class CI mode
 
@@ -42,7 +57,7 @@ candidate and not permission to merge unchecked code.
 
 Draft and target branch are independent dimensions: a Draft to `develop`,
 a nested Course/Lesson child Draft and a Draft targeting `main` all receive
-lightweight FastGate status/guards without installing dependencies or running typechecks. Ready for review is the **explicit validation boundary**:
+lightweight FastGate status/guards without installing dependencies or running typechecks. **For ordinary coding PRs and fully completed entity PRs**, Ready for review is the **full-for-target validation boundary**:
 `ready_for_review` must trigger the necessary checks even if no source SHA
 changes, and subsequent `synchronize` events on a Ready PR must rerun them
 for the latest revision. Draft PRs still report fast required contexts
