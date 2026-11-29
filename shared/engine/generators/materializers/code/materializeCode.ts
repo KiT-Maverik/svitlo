@@ -3,7 +3,7 @@
  * *plan*: parent #775 owns path joining, preflight, symlink checks and writes.
  * This is not a Props/JSON publisher, and never executes the YAML builder.
  */
-import { isDeepStrictEqual } from 'node:util';
+import { deepStrict_Schema } from '#schemas';
 
 import { validateReplacementVariables } from '../../../configurators/contentBlocks/_shared__contentBlocks';
 import {
@@ -11,6 +11,9 @@ import {
   type ContentBlock_Code_Config,
 } from '../../../configurators/contentBlocks/primitive/defineCode';
 import { renderBlockerTodo } from '../renderBlockerTodo.mjs';
+
+/** Derived from the real Config contract: every nested object rejects unknown fields. */
+const strictCodeConfigSchema = deepStrict_Schema(code_Config_Schema);
 
 export type CodeDraftConfig = Pick<ContentBlock_Code_Config, 'id' | 'slug' | 'type'> & {
   params?: Partial<ContentBlock_Code_Config['params']>;
@@ -308,14 +311,21 @@ export function materializeCode(config: CodeDraftConfig, options: CodeMaterializ
         incomplete.map(item => item.path + ': ' + item.message).join('; '),
     );
   }
-  const checked = code_Config_Schema.safeParse(fields);
+  // Parse using the canonical Config contract with strict nested object
+  // boundaries. Unlike a deep-equality comparison, this rejects unknown keys
+  // without mistaking valid object prototypes or schema normalization for
+  // unsupported authoring. Never publish the unvalidated source object.
+  const checked = strictCodeConfigSchema.safeParse(fields);
   if (!checked.success) {
-    throw new Error('Cannot materialize type-valid Code Config (TODO (BLOCKER)): ' + checked.error.message);
-  }
-  // Non-strict Zod objects may strip unknown keys. Never emit those extra
-  // fields (invalid at TS call sites) or silently discard reviewed input.
-  if (!isDeepStrictEqual(checked.data, fields)) {
-    throw new Error('Cannot materialize type-valid Code Config: unsupported authored fields');
+    const issues = checked.error.issues.flatMap(issue => {
+      const location =
+        '$.config' +
+        issue.path.map(part => (typeof part === 'number' ? '[' + part + ']' : '.' + String(part))).join('');
+      return issue.code === 'unrecognized_keys'
+        ? issue.keys.map(key => location + '.' + key + ': ' + issue.message)
+        : [location + ': ' + issue.message];
+    });
+    throw new Error('Cannot materialize type-valid Code Config (TODO (BLOCKER)): ' + issues.join('; '));
   }
 
   // Authored Code is already complete in Config/locale or the source payload.
@@ -337,7 +347,7 @@ export function materializeCode(config: CodeDraftConfig, options: CodeMaterializ
     ' = defineCode<' +
     JSON.stringify(config.slug) +
     ', typeof languages>(' +
-    printValue(fields, expressions) +
+    printValue(checked.data, expressions) +
     ');\n';
   files.unshift({ path: 'index.ts', content: source, kind: 'typescript' });
   return {
