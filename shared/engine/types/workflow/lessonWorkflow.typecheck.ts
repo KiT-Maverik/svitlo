@@ -186,7 +186,7 @@ const quizIntent = {
     locale: { title: { uk: 'Перевірка' }, navigationLabel: { uk: 'Квіз' } },
     children: [],
   },
-  production: { purpose: 'Assess the agreed cognitive method; no fabricated Question UUIDs.' },
+  production: { pedagogicalIntent: 'Assess the agreed cognitive method; no fabricated Question UUIDs.' },
 } satisfies LessonWorkflowStage2QuizSection;
 
 const stage2 = {
