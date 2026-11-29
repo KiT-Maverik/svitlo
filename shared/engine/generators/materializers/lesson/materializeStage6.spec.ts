@@ -1293,8 +1293,7 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
     const draftPath = join(candidateRoot, folder, 'draft.ts');
     mkdirSync(dirname(draftPath), { recursive: true });
     writeFileSync(draftPath, authoredSource);
-    const git = (...args: string[]) =>
-      execFileSync('git', args, { cwd: candidateRoot, encoding: 'utf8' }).trim();
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: candidateRoot, encoding: 'utf8' }).trim();
     git('init', '-q');
     git('add', '.');
     git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'Pinned Quest');
@@ -1325,9 +1324,7 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
     const { indexed, typedManifest, verifyTypedManifest } = await import(
       pathToFileURL(join(ciRoot, 'lesson-typed-materialization.mjs')).href
     );
-    const { lessonSourceIdentity } = await import(
-      pathToFileURL(join(ciRoot, 'lesson-typed-gate.mjs')).href
-    );
+    const { lessonSourceIdentity } = await import(pathToFileURL(join(ciRoot, 'lesson-typed-gate.mjs')).href);
     const info = {
       number: 960,
       repo: 'KiT-Maverik/svitlo',

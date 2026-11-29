@@ -243,7 +243,11 @@ test('Episode and Assessment pinned placements accept child-owned TS without cro
   ];
   assert.equal(checkEpisodeTargets(meta, files, tree), true);
   assert.equal(checkAssessmentTargets(meta, files, tree), true);
-  const newChildCode = { path: owned + 'sections/questPrototype/renderReport.rkt', kind: 'code', content: '(displayln 1)\n' };
+  const newChildCode = {
+    path: owned + 'sections/questPrototype/renderReport.rkt',
+    kind: 'code',
+    content: '(displayln 1)\n',
+  };
   assert.equal(checkEpisodeTargets(meta, [...files, newChildCode], tree), true);
   assert.equal(checkAssessmentTargets(meta, [...files, newChildCode], tree), true);
   assert.throws(
