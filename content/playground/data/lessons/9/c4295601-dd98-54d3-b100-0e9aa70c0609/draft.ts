@@ -213,7 +213,7 @@ export default {
                   "en": "Use the bundled ray diagram and text."
                 },
                 "unavailable": {
-                  "en": "No verified video link has been supplied yet."
+                  "en": "Explore the bundled straight-ray diagram and accompanying explanation instead."
                 }
               }
             }
@@ -344,14 +344,48 @@ export default {
                       },
                       "clear": {
                         "en": "An unblocked direct ray reaches the screen."
+                      },
+                      "predictFirst": {
+                        "en": "Choose a screen region before showing the explanation."
+                      },
+                      "matches": {
+                        "en": "The chosen region receives less direct light because the card blocks that straight path."
+                      },
+                      "reconsider": {
+                        "en": "Compare the chosen region with the interrupted straight ray; an unblocked ray still illuminates its screen region."
+                      },
+                      "circle": {
+                        "en": "Circle: every boundary point is the same distance from its centre."
+                      },
+                      "oval": {
+                        "en": "Oval: centre-to-boundary distances vary; a round-looking outline is not necessarily a circle."
                       }
+                    },
+                    "choices": {
+                      "middle": {
+                        "en": "Middle screen region"
+                      },
+                      "upper": {
+                        "en": "Upper screen region"
+                      }
+                    },
+                    "cardPosition": {
+                      "middle": {
+                        "en": "The card intersects the middle ray."
+                      },
+                      "upper": {
+                        "en": "The card intersects the upper ray."
+                      }
+                    },
+                    "staticEquivalent": {
+                      "en": "In this simplified illustration, a card intercepting the middle ray shades the middle screen region; moving it upward intercepts the upper ray and shifts the shadowed region upward. The other direct rays reach the screen. A circle has equal centre-to-boundary distances in every direction, unlike an elongated oval."
                     }
                   }
                 }
               },
               "production": {
                 "purpose": "Show how moving an obstacle changes direct-light obstruction, then compare independent circle/oval outlines through an accessible interactive model.",
-                "specification": "Future locally registered React Scene: a source, an opaque obstacle and a screen, plus circle-versus-oval outlines. Include native-button equivalents of all pointer gestures, visible keyboard focus, screen-reader state announcements, feedback explaining blocked versus unblocked rays, Reset with deterministic initial state, reduced motion, no scoring/network, and full static text alternative. Do not claim that the Scene is already implemented."
+                "specification": "Carousel concept demonstration. Use a deterministic illustrative three-ray model from a point lamp through the vicinity of an opaque card toward a screen, without claiming quantitative geometric optics. State is { cardPosition: 'middle' | 'upper', prediction: 'middle' | 'upper' | null, revealed: boolean, selectedOutline: 'circle' | 'oval' | null }. Initial state has cardPosition='middle', prediction=null, revealed=false, selectedOutline=null. The middle position intercepts the model's middle direct ray, shading the middle screen band; the upper position intercepts its upper direct ray, shading the upper band; the other illustrated rays remain clear. Provide two labelled prediction choices ('Middle region' and 'Upper region'). 'Move card' toggles middle/upper and clears stale prediction/reveal; announce the new card position and changed light path. 'Show explanation' first requests a choice if none is selected; after a choice it explains the physically causal relation, differentiating blocked and unblocked rays and comparing the learner's prediction, without scoring. 'Reset' restores all initial state, controls and announcements. Separately allow selection of Circle/Oval: a circle's boundary has equal centre-to-edge distances, whereas an elongated oval's vary, with explicit text feedback on both. Expose full localized controls, static-equivalent explanation, screen-region description, focus and live-region updates; native keyboard/touch controls, no drag-only operation, reduced motion, deterministic offline assets, no network. Exact screen-band mappings are *illustrative* simplified cases; no statement that real projected shadows always copy an object's shape. The learner may reveal the relation directly after selecting a predicted screen region; this slide models direct ray obstruction and then independently contrasts circle and oval outlines. No completion or score is recorded. Implement a local, unregistered Scene only after Stage 6.3 authorization; this editorial specification is not a playable runtime Scene."
               }
             }
           },
@@ -388,7 +422,7 @@ export default {
             "type": "code",
             "params": {
               "language": "typescript",
-              "codeAsText": "type Ray = { blockedByCard: boolean; reachesScreen: boolean };\nconst inShadow = (ray: Ray) => ray.blockedByCard && !ray.reachesScreen;\nconst example = { blockedByCard: true, reachesScreen: false };\ninShadow(example);"
+              "codeAsText": "// A qualitative model of one straight light ray in a uniform medium.\n// It asks whether an opaque card lies in that ray's direct path.\ntype Ray = { meetsOpaqueCard: boolean };\n\nconst reachesScreen = (ray: Ray): boolean => !ray.meetsOpaqueCard;\n\nconst clearRay: Ray = { meetsOpaqueCard: false };\nconst blockedRay: Ray = { meetsOpaqueCard: true };\n\nreachesScreen(clearRay);   // true: direct light can reach the screen\nreachesScreen(blockedRay); // false: the card intercepts this ray\n\n// These two cases describe rays, NOT the full shape of a shadow.\n// A screen region is shaded when direct light paths toward it are blocked;\n// its outline also depends on the lamp, obstacle and screen positions."
             },
             "locale": {
               "title": {
@@ -397,7 +431,7 @@ export default {
             }
           },
           "production": {
-            "purpose": "Exercise the Code ContentBlock as read-only, source-language worked material; no executable grading."
+            "purpose": "Present a qualitative, read-only TypeScript comparison of an unobstructed ray and one intercepted by an opaque card; explicitly distinguish individual rays from the full projected shadow."
           }
         }
       },
@@ -458,14 +492,48 @@ export default {
                   },
                   "clear": {
                     "en": "An unblocked direct ray reaches the screen."
+                  },
+                  "predictFirst": {
+                    "en": "Choose a screen region before showing the explanation."
+                  },
+                  "matches": {
+                    "en": "The chosen region receives less direct light because the card blocks that straight path."
+                  },
+                  "reconsider": {
+                    "en": "Compare the chosen region with the interrupted straight ray; an unblocked ray still illuminates its screen region."
+                  },
+                  "circle": {
+                    "en": "Circle: every boundary point is the same distance from its centre."
+                  },
+                  "oval": {
+                    "en": "Oval: centre-to-boundary distances vary; a round-looking outline is not necessarily a circle."
                   }
+                },
+                "choices": {
+                  "middle": {
+                    "en": "Middle screen region"
+                  },
+                  "upper": {
+                    "en": "Upper screen region"
+                  }
+                },
+                "cardPosition": {
+                  "middle": {
+                    "en": "The card intersects the middle ray."
+                  },
+                  "upper": {
+                    "en": "The card intersects the upper ray."
+                  }
+                },
+                "staticEquivalent": {
+                  "en": "In this simplified illustration, a card intercepting the middle ray shades the middle screen region; moving it upward intercepts the upper ray and shifts the shadowed region upward. The other direct rays reach the screen. A circle has equal centre-to-boundary distances in every direction, unlike an elongated oval."
                 }
               }
             }
           },
           "production": {
             "purpose": "Elicit a learner's shadow-location prediction before revealing the modeled result, with an ungraded reset/retry path.",
-            "specification": "Future locally registered React Scene: a source, an opaque obstacle and a screen, plus circle-versus-oval outlines. Include native-button equivalents of all pointer gestures, visible keyboard focus, screen-reader state announcements, feedback explaining blocked versus unblocked rays, Reset with deterministic initial state, reduced motion, no scoring/network, and full static text alternative. Do not claim that the Scene is already implemented."
+            "specification": "Ungraded prediction/retry practice. Use a deterministic illustrative three-ray model from a point lamp through the vicinity of an opaque card toward a screen, without claiming quantitative geometric optics. State is { cardPosition: 'middle' | 'upper', prediction: 'middle' | 'upper' | null, revealed: boolean, selectedOutline: 'circle' | 'oval' | null }. Initial state has cardPosition='middle', prediction=null, revealed=false, selectedOutline=null. The middle position intercepts the model's middle direct ray, shading the middle screen band; the upper position intercepts its upper direct ray, shading the upper band; the other illustrated rays remain clear. Provide two labelled prediction choices ('Middle region' and 'Upper region'). 'Move card' toggles middle/upper and clears stale prediction/reveal; announce the new card position and changed light path. 'Show explanation' first requests a choice if none is selected; after a choice it explains the physically causal relation, differentiating blocked and unblocked rays and comparing the learner's prediction, without scoring. 'Reset' restores all initial state, controls and announcements. Separately allow selection of Circle/Oval: a circle's boundary has equal centre-to-edge distances, whereas an elongated oval's vary, with explicit text feedback on both. Expose full localized controls, static-equivalent explanation, screen-region description, focus and live-region updates; native keyboard/touch controls, no drag-only operation, reduced motion, deterministic offline assets, no network. Exact screen-band mappings are *illustrative* simplified cases; no statement that real projected shadows always copy an object's shape. The learner makes a screen-region prediction before Reveal; on Reveal compare selection to the qualitative state, explain blocked versus clear rays, and allow revision. This is reflection only; it must never issue Question Bank evidence, mastery or Quiz completion. Implement a local, unregistered Scene only after Stage 6.3 authorization; this editorial specification is not a playable runtime Scene."
           }
         },
         "reflect": {
@@ -526,7 +594,7 @@ export default {
                         "params": {},
                         "locale": {
                           "value": {
-                            "en": "Where the card intercepts direct light paths, the corresponding region of the screen receives no direct light and becomes shaded. Other regions can stay illuminated. This is a reflection, **not** graded Question Bank evidence."
+                            "en": "Where the opaque card intercepts straight rays, those rays cannot reach the screen. The corresponding region receives less direct light and appears shaded, while unobstructed regions stay illuminated. Compare this explanation with your prediction: which rays were blocked, and which still reached the screen? Changing the lamp, card or screen positions can change the projected shadow."
                           }
                         }
                       },
@@ -766,20 +834,54 @@ export default {
                         },
                         "clear": {
                           "en": "An unblocked direct ray reaches the screen."
+                        },
+                        "predictFirst": {
+                          "en": "Choose a screen region before showing the explanation."
+                        },
+                        "matches": {
+                          "en": "The chosen region receives less direct light because the card blocks that straight path."
+                        },
+                        "reconsider": {
+                          "en": "Compare the chosen region with the interrupted straight ray; an unblocked ray still illuminates its screen region."
+                        },
+                        "circle": {
+                          "en": "Circle: every boundary point is the same distance from its centre."
+                        },
+                        "oval": {
+                          "en": "Oval: centre-to-boundary distances vary; a round-looking outline is not necessarily a circle."
                         }
+                      },
+                      "choices": {
+                        "middle": {
+                          "en": "Middle screen region"
+                        },
+                        "upper": {
+                          "en": "Upper screen region"
+                        }
+                      },
+                      "cardPosition": {
+                        "middle": {
+                          "en": "The card intersects the middle ray."
+                        },
+                        "upper": {
+                          "en": "The card intersects the upper ray."
+                        }
+                      },
+                      "staticEquivalent": {
+                        "en": "In this simplified illustration, a card intercepting the middle ray shades the middle screen region; moving it upward intercepts the upper ray and shifts the shadowed region upward. The other direct rays reach the screen. A circle has equal centre-to-boundary distances in every direction, unlike an elongated oval."
                       }
                     }
                   }
                 },
                 "production": {
                   "purpose": "Test accessible interactive Scene source and localization.",
-                  "specification": "Future locally registered React Scene: a source, an opaque obstacle and a screen, plus circle-versus-oval outlines. Include native-button equivalents of all pointer gestures, visible keyboard focus, screen-reader state announcements, feedback explaining blocked versus unblocked rays, Reset with deterministic initial state, reduced motion, no scoring/network, and full static text alternative. Do not claim that the Scene is already implemented."
+                  "specification": "Build-only Quest Task start. Use a deterministic illustrative three-ray model from a point lamp through the vicinity of an opaque card toward a screen, without claiming quantitative geometric optics. State is { cardPosition: 'middle' | 'upper', prediction: 'middle' | 'upper' | null, revealed: boolean, selectedOutline: 'circle' | 'oval' | null }. Initial state has cardPosition='middle', prediction=null, revealed=false, selectedOutline=null. The middle position intercepts the model's middle direct ray, shading the middle screen band; the upper position intercepts its upper direct ray, shading the upper band; the other illustrated rays remain clear. Provide two labelled prediction choices ('Middle region' and 'Upper region'). 'Move card' toggles middle/upper and clears stale prediction/reveal; announce the new card position and changed light path. 'Show explanation' first requests a choice if none is selected; after a choice it explains the physically causal relation, differentiating blocked and unblocked rays and comparing the learner's prediction, without scoring. 'Reset' restores all initial state, controls and announcements. Separately allow selection of Circle/Oval: a circle's boundary has equal centre-to-edge distances, whereas an elongated oval's vary, with explicit text feedback on both. Expose full localized controls, static-equivalent explanation, screen-region description, focus and live-region updates; native keyboard/touch controls, no drag-only operation, reduced motion, deterministic offline assets, no network. Exact screen-band mappings are *illustrative* simplified cases; no statement that real projected shadows always copy an object's shape. The same ungraded model is proposed as the single Task Scene, with Reset and learner-controlled retry. No Task completion, branching or Lesson runtime navigation is claimed: Quest controller/renderer and Scene registration remain separately blocked. Implement a local, unregistered Scene only after Stage 6.3 authorization; this editorial specification is not a playable runtime Scene."
                 }
               }
             },
             "production": {
               "purpose": "Mandatory start Task, ungraded Scene.",
-              "specification": "Task state: initial lamp/card/screen diagram → learner chooses predicted shadow region → Move Card changes which straight ray paths intersect obstacle → Reveal offers causal feedback without grading → Reset returns to initial state. Provide native button and keyboard equivalents, screen-reader descriptions, reduced-motion behavior, and local/offline content. The Quest runtime/controller is not implemented; do not claim a playable Task."
+              "specification": "Build-only Task 'start': request qualitative shadow-band prediction in the single Scene; Move Card changes which ray is intercepted, Reveal gives causal feedback, and Reset permits retry. Keep a separate circle/oval discrimination with explanatory text. No scored success, Task-complete status, automatic branch, runtime controller or navigation exists: do not invent these until Quest runtime design and implementation. Native keyboard controls, screen-reader state, reduced-motion/static offline equivalents and descriptive feedback are required. No runtime assets/Scene registration are claimed."
             }
           }
         }
