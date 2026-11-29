@@ -165,6 +165,7 @@ const subtitlesProduction_Schema = z.strictObject({
   script: brief_Schema.optional(),
 });
 const youtubeProduction_Schema = z.strictObject({
+  purpose: brief_Schema.optional(),
   specification: brief_Schema,
 });
 const sceneProduction_Schema = z.strictObject({
