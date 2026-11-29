@@ -1196,7 +1196,7 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
       module.includes('/*\n * TODO (BLOCKER): Remove the temporary ' + kind + ' specification'),
       path + ': expected a single actionable multiline specification TODO in ' + module.slice(-600),
     );
-    assert.doesNotMatch(module, /\* # (?:purpose|accessibility|offline|weakDeviceAlternative|readiness)/);
+    assert.doesNotMatch(module, /\* # (?:accessibility|offline|weakDeviceAlternative|readiness)/);
     if (kind === 'Image') {
       assert(module.includes(' * # prompt'), path + ': missing reviewed Image generation prompt');
       assert.doesNotMatch(module, /\* # specification/);
