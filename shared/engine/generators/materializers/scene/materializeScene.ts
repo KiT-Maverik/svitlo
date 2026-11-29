@@ -157,7 +157,10 @@ export function materializeScene(config: SceneSource, context: SceneSourceContex
   }
   const inlineSpecification =
     typeof specification === 'string' && specification.trim()
-      ? renderTemporaryMediaSpecification({ purpose: context.production?.purpose, specification }, 'Scene')
+      ? renderTemporaryMediaSpecification(
+          { ...(context.production?.purpose ? { purpose: context.production.purpose } : {}), specification },
+          'Scene',
+        )
       : '';
   if (inlineSpecification)
     diagnostics.push({
