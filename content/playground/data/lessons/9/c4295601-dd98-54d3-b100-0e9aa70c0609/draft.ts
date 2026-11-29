@@ -688,13 +688,13 @@ export default {
                         },
                         "fallback": {
                           "offline": {
-                            "en": "A card blocks some straight rays from reaching the screen."
+                            "en": "First, light from the lamp travels along straight paths to the screen. Next, an opaque card enters between lamp and screen and stops the direct rays that meet it. Finally, the screen region those rays would have illuminated becomes shaded while unobstructed rays still light the other regions. Changing the card's position changes which illustrated path is blocked; this three-ray model is qualitative, not a complete shadow-shape prediction."
                           },
                           "unavailable": {
-                            "en": "Read the accompanying explanation."
+                            "en": "First, light from the lamp travels along straight paths to the screen. Next, an opaque card enters between lamp and screen and stops the direct rays that meet it. Finally, the screen region those rays would have illuminated becomes shaded while unobstructed rays still light the other regions. Changing the card's position changes which illustrated path is blocked; this three-ray model is qualitative, not a complete shadow-shape prediction."
                           },
                           "playbackError": {
-                            "en": "Read the accompanying explanation."
+                            "en": "First, light from the lamp travels along straight paths to the screen. Next, an opaque card enters between lamp and screen and stops the direct rays that meet it. Finally, the screen region those rays would have illuminated becomes shaded while unobstructed rays still light the other regions. Changing the card's position changes which illustrated path is blocked; this three-ray model is qualitative, not a complete shadow-shape prediction."
                           }
                         }
                       }
@@ -720,13 +720,13 @@ export default {
                         },
                         "fallback": {
                           "offline": {
-                            "en": "A card blocks some straight rays from reaching the screen."
+                            "en": "First, light from the lamp travels along straight paths to the screen. Next, an opaque card enters between lamp and screen and stops the direct rays that meet it. Finally, the screen region those rays would have illuminated becomes shaded while unobstructed rays still light the other regions. Changing the card's position changes which illustrated path is blocked; this three-ray model is qualitative, not a complete shadow-shape prediction."
                           },
                           "unavailable": {
-                            "en": "Read the accompanying explanation."
+                            "en": "First, light from the lamp travels along straight paths to the screen. Next, an opaque card enters between lamp and screen and stops the direct rays that meet it. Finally, the screen region those rays would have illuminated becomes shaded while unobstructed rays still light the other regions. Changing the card's position changes which illustrated path is blocked; this three-ray model is qualitative, not a complete shadow-shape prediction."
                           },
                           "playbackError": {
-                            "en": "Read the accompanying explanation."
+                            "en": "First, light from the lamp travels along straight paths to the screen. Next, an opaque card enters between lamp and screen and stops the direct rays that meet it. Finally, the screen region those rays would have illuminated becomes shaded while unobstructed rays still light the other regions. Changing the card's position changes which illustrated path is blocked; this three-ray model is qualitative, not a complete shadow-shape prediction."
                           }
                         }
                       }
@@ -751,17 +751,17 @@ export default {
                           "en": "Spoken light and shape explanation"
                         },
                         "description": {
-                          "en": "First observe straight rays reaching a screen. Then predict which region becomes shaded when the card is moved into the light path."
+                          "en": "First observe the lamp sending three illustrated straight rays toward a screen. Predict what will happen when an opaque card enters the light path. The card intercepts only the rays meeting it: those rays stop at the card, so their screen region becomes shaded, while other rays still reach the screen. If the card moves, trace the newly blocked path to predict where the shaded region changes. The illustrated three rays simplify real shadow geometry."
                         },
                         "fallback": {
                           "offline": {
-                            "en": "First observe straight rays reaching a screen. Then predict which region becomes shaded when the card is moved into the light path."
+                            "en": "First observe the lamp sending three illustrated straight rays toward a screen. Predict what will happen when an opaque card enters the light path. The card intercepts only the rays meeting it: those rays stop at the card, so their screen region becomes shaded, while other rays still reach the screen. If the card moves, trace the newly blocked path to predict where the shaded region changes. The illustrated three rays simplify real shadow geometry."
                           },
                           "unavailable": {
-                            "en": "First observe straight rays reaching a screen. Then predict which region becomes shaded when the card is moved into the light path."
+                            "en": "First observe the lamp sending three illustrated straight rays toward a screen. Predict what will happen when an opaque card enters the light path. The card intercepts only the rays meeting it: those rays stop at the card, so their screen region becomes shaded, while other rays still reach the screen. If the card moves, trace the newly blocked path to predict where the shaded region changes. The illustrated three rays simplify real shadow geometry."
                           },
                           "playbackError": {
-                            "en": "First observe straight rays reaching a screen. Then predict which region becomes shaded when the card is moved into the light path."
+                            "en": "First observe the lamp sending three illustrated straight rays toward a screen. Predict what will happen when an opaque card enters the light path. The card intercepts only the rays meeting it: those rays stop at the card, so their screen region becomes shaded, while other rays still reach the screen. If the card moves, trace the newly blocked path to predict where the shaded region changes. The illustrated three rays simplify real shadow geometry."
                           }
                         }
                       }
@@ -769,7 +769,7 @@ export default {
                     "production": {
                       "purpose": "Spoken alternative for the model.",
                       "specification": "Record a locally bundled, clean English narration with no music; the complete text appears visibly in the Audio description.",
-                      "script": "First observe straight rays reaching a screen. Then predict which region becomes shaded when the card is moved into the light path."
+                      "script": "First observe the lamp sending three illustrated straight rays toward a screen. Predict what will happen when an opaque card enters the light path. The card intercepts only the rays meeting it: those rays stop at the card, so their screen region becomes shaded, while other rays still reach the screen. If the card moves, trace the newly blocked path to predict where the shaded region changes. The illustrated three rays simplify real shadow geometry."
                     }
                   },
                   "background": null
@@ -903,14 +903,34 @@ export default {
                         }
                       },
                       "staticEquivalent": {
-                        "en": "In this simplified illustration, a card intercepting the middle ray shades the middle screen region; moving it upward intercepts the upper ray and shifts the shadowed region upward. The other direct rays reach the screen. A circle has equal centre-to-boundary distances in every direction, unlike an elongated oval."
+                        "en": "Text-only Quest Task (before reveal): a small lamp is on the left of a screen, with an opaque card crossing one of three illustrated straight paths. Predict which screen region loses direct light when the card moves upward. Then consider a claim that the blocked ray bends around the card and reaches the screen anyway. Decide if that claim is correct before choosing Show explanation. Finally compare an elongated outline and a circle using centre-to-boundary distances. Reveal feedback only after a learner response, with retry/reset."
+                      },
+                      "diagnosis": {
+                        "prompt": {
+                          "en": "A learner claims: 'The ray blocked by the opaque card bends around the card and still reaches the screen.' Do you agree? Choose before showing the explanation."
+                        },
+                        "choiceReject": {
+                          "en": "No: the blocked straight ray stops at the card"
+                        },
+                        "choiceAccept": {
+                          "en": "Yes: the blocked ray bends around the card"
+                        },
+                        "correct": {
+                          "en": "Correct. In this straight-ray model the interrupted ray ends at the opaque card; only rays that miss the card reach the screen. Trace one clear ray to explain why the whole screen does not become dark."
+                        },
+                        "reconsider": {
+                          "en": "The card does not bend the ray around itself. Trace its original straight path: it meets the card and stops. Compare it with a ray that misses the card, then try again."
+                        },
+                        "retry": {
+                          "en": "Try the claim again"
+                        }
                       }
                     }
                   }
                 },
                 "production": {
                   "purpose": "A build-only Quest Task prototype of error diagnosis: compare two light arrangements and explain why a ray cannot bend around an opaque card; separately revisit the rotated-oval test. It does not duplicate the required Lesson practice or confer mastery.",
-                  "specification": "Build-only Quest Task start. Use a deterministic illustrative three-ray model from a point lamp through the vicinity of an opaque card toward a screen, without claiming quantitative geometric optics. State is { cardPosition: 'middle' | 'upper', prediction: 'middle' | 'upper' | null, revealed: boolean, selectedOutline: 'circle' | 'oval' | null }. Initial state has cardPosition='middle', prediction=null, revealed=false, selectedOutline=null. The middle position intercepts the model's middle direct ray, shading the middle screen band; the upper position intercepts its upper direct ray, shading the upper band; the other illustrated rays remain clear. Provide two labelled prediction choices ('Middle region' and 'Upper region'). 'Move card' toggles middle/upper and clears stale prediction/reveal; announce the new card position and changed light path. 'Show explanation' first requests a choice if none is selected; after a choice it explains the physically causal relation, differentiating blocked and unblocked rays and comparing the learner's prediction, without scoring. 'Reset' restores all initial state, controls and announcements. Separately allow selection of Circle/Oval: a circle's boundary has equal centre-to-edge distances, whereas an elongated oval's vary, with explicit text feedback on both. Expose full localized controls, static-equivalent explanation, screen-region description, focus and live-region updates; native keyboard/touch controls, no drag-only operation, reduced motion, deterministic offline assets, no network. Exact screen-band mappings are *illustrative* simplified cases; no statement that real projected shadows always copy an object's shape. The same ungraded model is proposed as the single Task Scene, with Reset and learner-controlled retry. No Task completion, branching or Lesson runtime navigation is claimed: Quest controller/renderer and Scene registration remain separately blocked. Implement a local, unregistered Scene only after Stage 6.3 authorization; this editorial specification is not a playable runtime Scene. Distinct future-learning intent: unlike the guided Gallery and unscored Practice, this nonpublishable experimental Quest task would ask a learner to diagnose an erroneous claim ('the blocked ray bends around the card') when comparing two model positions, using an explanatory correction and a chance to revise before any reveal. It would also invite an explanation of why rotating an oval cannot change unequal centre-to-boundary distances. The Stage/Task flow is only a design proposal; do not gate present Lesson progression on it."
+                  "specification": "Build-only Quest Task start. Use a deterministic illustrative three-ray model from a point lamp through the vicinity of an opaque card toward a screen, without claiming quantitative geometric optics. State is { cardPosition: 'middle' | 'upper', prediction: 'middle' | 'upper' | null, revealed: boolean, selectedOutline: 'circle' | 'oval' | null }. Initial state has cardPosition='middle', prediction=null, revealed=false, selectedOutline=null. The middle position intercepts the model's middle direct ray, shading the middle screen band; the upper position intercepts its upper direct ray, shading the upper band; the other illustrated rays remain clear. Provide two labelled prediction choices ('Middle region' and 'Upper region'). 'Move card' toggles middle/upper and clears stale prediction/reveal; announce the new card position and changed light path. 'Show explanation' first requests a choice if none is selected; after a choice it explains the physically causal relation, differentiating blocked and unblocked rays and comparing the learner's prediction, without scoring. 'Reset' restores all initial state, controls and announcements. Separately allow selection of Circle/Oval: a circle's boundary has equal centre-to-edge distances, whereas an elongated oval's vary, with explicit text feedback on both. Expose full localized controls, static-equivalent explanation, screen-region description, focus and live-region updates; native keyboard/touch controls, no drag-only operation, reduced motion, deterministic offline assets, no network. Exact screen-band mappings are *illustrative* simplified cases; no statement that real projected shadows always copy an object's shape. The same ungraded model is proposed as the single Task Scene, with Reset and learner-controlled retry. No Task completion, branching or Lesson runtime navigation is claimed: Quest controller/renderer and Scene registration remain separately blocked. Implement a local, unregistered Scene only after Stage 6.3 authorization; this editorial specification is not a playable runtime Scene. Distinct future-learning intent: unlike the guided Gallery and unscored Practice, this nonpublishable experimental Quest task would ask a learner to diagnose an erroneous claim ('the blocked ray bends around the card') when comparing two model positions, using an explanatory correction and a chance to revise before any reveal. It would also invite an explanation of why rotating an oval cannot change unequal centre-to-boundary distances. The Stage/Task flow is only a design proposal; do not gate present Lesson progression on it. Present diagnosis.prompt verbatim as a distinct misconception check, with diagnosis.choiceReject and diagnosis.choiceAccept choices before feedback. Explain using diagnosis.correct or diagnosis.reconsider and permit diagnosis.retry without grading. The static text-only route must present the neutral task and diagnosis question before a learner attempt, with explanatory feedback separately activated on request; never show its answer in the always-visible prompt."
                 }
               }
             },
