@@ -50,19 +50,19 @@ test('canonical Markdown accepts the Reader-shaped null-prototype params without
 
 test('Markdown rejects unknown root and nested authored fields with precise paths', () => {
   const input = authored();
-  assert.throws(() => materializeMarkdown({ ...input, extra: true }, options), /\$\.config\.extra:/);
+  assert.throws(() => materializeMarkdown({ ...input, extra: true } as MarkdownDraftConfig, options), /\$\.config\.extra:/);
   assert.throws(
-    () => materializeMarkdown({ ...input, params: { ...input.params, extra: true } }, options),
+    () => materializeMarkdown({ ...input, params: { ...input.params, extra: true } } as MarkdownDraftConfig, options),
     /\$\.config\.params\.extra:/,
   );
   assert.throws(
-    () => materializeMarkdown({ ...input, locale: { ...input.locale, extra: true } }, options),
+    () => materializeMarkdown({ ...input, locale: { ...input.locale, extra: true } } as MarkdownDraftConfig, options),
     /\$\.config\.locale\.extra:/,
   );
   assert.throws(
     () =>
       materializeMarkdown(
-        { ...input, locale: { value: { en: markdown, invented: 'Not a language' } } },
+        { ...input, locale: { value: { en: markdown, invented: 'Not a language' } } } as MarkdownDraftConfig,
         options,
       ),
     /\$\.config\.locale\.value: mixed locale and non-locale keys/,
@@ -101,7 +101,7 @@ test('Course-added Section and Episode Section delegate the same Markdown render
     assert.equal(sourceFile(plan.files, '/shadowMarkdown/en.md'), markdown);
     assert.match(sourceFile(plan.files, '/shadowMarkdown/index.ts') ?? '', /defineMarkdown/);
   }
-  assert.equal(section.config.shadowMarkdown.config.locale.value.en, markdown);
+  assert.equal(JSON.stringify(section.config.shadowMarkdown.config.locale), JSON.stringify(input.locale));
 });
 
 test('trusted inert Lesson Reader to Stage 6 preserves Markdown and its null-prototype params', () => {
