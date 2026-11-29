@@ -72,6 +72,8 @@ export type LessonStage6Plan = {
   sourceBlobSha: string;
   sourceCommitSha: string;
   publishable: false;
+  /** Trusted Lesson dispatcher Section slugs; never inferred from manifest file paths. */
+  sectionOwners: string[];
   files: Result['files'];
   diagnostics: Result['diagnostics'];
 };
@@ -551,6 +553,7 @@ function planLessonStage6(input: LessonWorkflowStage2, options: LessonStage6Opti
     sourceBlobSha: source.sourceBlobSha,
     sourceCommitSha: source.sourceCommitSha,
     publishable: false,
+    sectionOwners: [...config.children],
     files,
     diagnostics: result.diagnostics,
   };
