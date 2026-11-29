@@ -187,9 +187,7 @@ fabricate upstream references or automatically rewrite Section registries.
 
 A different specialist agent/chat context independently reviews the **entire**
 Stage 3 typed source and every proposed local Quiz design at a pinned baseline
-SHA. Check real correct-answer models, distractors/answer variants, method and
-outcome coverage, unsupported grading, nonredundancy, source locales,
-accessibility restrictions, media needs and upstream-bank dependencies.
+SHA. Judge the correct-answer evidence, plausible misconception-based distractors and variants, assessment-method/outcome coverage, fair grading intent, nonredundancy, language, equivalent accessible evidence, media purpose and upstream-bank ownership. **Do not manually audit renderer/Engine internals, run TypeScript/Zod/CI or certify runtime grading support**; record concrete technical dependencies for Stage 5 Coding Agent and applicable Ready CI.
 The independent reviewer **edits and corrects that same typed bank source**
 within the same Questions PR under Assessment Architect authority; no separate
 review PR, approval properties on Config/Props, `Stage4` authoring type or
