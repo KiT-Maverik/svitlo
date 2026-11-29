@@ -10,7 +10,7 @@ test('single TypeScript source flattens to slug.ts and rebases only relative imp
       content: [
         "import { defineText } from '@svitlo/engine/build';",
         'import { languages } from "../../../constants";',
-        'const copy = \'import { example } from "../notAnImport";\';',
+        'const copy = \'import { example } from "notAnImport";\';',
         'export const prompt = defineText({});',
       ].join('\n') + '\n',
       kind: 'typescript',
@@ -49,4 +49,47 @@ test('child ownership accepts exactly one layout and rejects escapes or mixed tr
     ['sections/intro/prompt/../escape.ts'],
     [],
   ]) assert.throws(() => assertChildSourceOwnership(paths.map(path => ({ path })), 'sections/intro/prompt', 'test'));
+});
+
+
+test('unsupported relative module forms retain their own index.ts without mutation', () => {
+  const cases = [
+    'import {\n  value\n} from "../../../constants";',
+    'export { value } from "../constants";',
+    'export * from "../constants";',
+    'import "../setup";',
+    'import("../dynamic");',
+    'const relative = "../source";',
+    'const resource = new URL("../image.svg", import.meta.url);',
+    'const relative = \`../template\`;',
+  ];
+  for (const content of cases) {
+    const result = {
+      files: [{ path: 'sections/intro/prompt/index.ts', kind: 'typescript', content }],
+      diagnostics: [{ path: 'sections/intro/prompt/index.ts' }],
+    };
+    assert.deepEqual(
+      flattenSingleSourceModule(result, 'sections/intro/prompt'),
+      result,
+      'unsupported relative reference must not be relocated: ' + content,
+    );
+  }
+});
+
+test('supported one-line type imports are rebased without touching aliases', () => {
+  const result = flattenSingleSourceModule({
+    files: [{
+      path: 'sections/intro/prompt/index.ts',
+      kind: 'typescript',
+      content: [
+        'import type { Flags } from "../../../shared";',
+        'import { languages } from "#lessonsData/root/constants";',
+        'export const prompt = {};',
+      ].join('\n'),
+    }],
+    diagnostics: [],
+  }, 'sections/intro/prompt');
+  assert.equal(result.files[0].path, 'sections/intro/prompt.ts');
+  assert.match(result.files[0].content, /from "\.\.\/\.\.\/shared"/);
+  assert.match(result.files[0].content, /from "#lessonsData\/root\/constants"/);
 });

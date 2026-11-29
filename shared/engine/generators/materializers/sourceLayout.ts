@@ -13,8 +13,20 @@ export function flattenSingleSourceModule<
   const original = directory + '/index.ts';
   if (file.path !== original || file.kind !== 'typescript') return result;
   const target = directory + '.ts';
+  // Relocation changes resolution of every relative module reference. Only
+  // rewrite the intentionally supported one-line static imports; keep the
+  // original index.ts when a relative export, side-effect/multiline/dynamic
+  // import, URL or string literal could be affected. Never silently relocate
+  // a source whose relative references were not all accounted for.
+  const supportedImport = /^(import\s+(?:type\s+)?[^\r\n]*?\sfrom\s*)(["'])(\.\.?\/[^"'\r\n]+)\2/gm;
+  const relativeLiterals = [...file.content.matchAll(/(['"`])\.\.?\/[^'"`\r\n]*\1/g)];
+  const supported = [...file.content.matchAll(supportedImport)];
+  if (
+    relativeLiterals.length !== supported.length ||
+    /\b(?:import|require)\s*\(/.test(file.content)
+  ) return result;
   const content = file.content.replace(
-    /^(import\s+(?:type\s+)?[^\n]*?\sfrom\s*)(["'])(\.\.?\/[^"'\n]+)\2/gm,
+    supportedImport,
     (_match, before: string, quote: string, modulePath: string) => {
       const absolute = posix.normalize(posix.join(posix.dirname(original), modulePath));
       const relative = posix.relative(posix.dirname(target), absolute);
