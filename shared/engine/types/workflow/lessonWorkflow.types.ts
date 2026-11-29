@@ -119,18 +119,18 @@ const optionalContentProduction_Schema = z.strictObject({
 });
 export type LessonWorkflowNodeProduction = z.infer<typeof optionalContentProduction_Schema>;
 
-const sectionProduction_Schema = z.strictObject({
-  purpose: brief_Schema,
-  specification: brief_Schema.optional(),
-});
-const assessmentSectionProduction_Schema = z.strictObject({
-  pedagogicalIntent: brief_Schema,
-  specification: brief_Schema.optional(),
-});
-const compositeProduction_Schema = z.strictObject({
-  purpose: brief_Schema,
-  specification: brief_Schema.optional(),
-});
+/** Each parent kind has a concrete strict production contract; reuse only
+ * small field fragments, not a universal optional-only production bag. */
+const purposeBriefFields = { purpose: brief_Schema, specification: brief_Schema.optional() };
+const intentBriefFields = { pedagogicalIntent: brief_Schema, specification: brief_Schema.optional() };
+const contentSectionProduction_Schema = z.strictObject({ ...purposeBriefFields });
+const practiceSectionProduction_Schema = z.strictObject({ ...purposeBriefFields });
+const codingTaskSectionProduction_Schema = z.strictObject({ ...purposeBriefFields });
+const learningFlowSectionProduction_Schema = z.strictObject({ ...purposeBriefFields });
+const quizSectionProduction_Schema = z.strictObject({ ...intentBriefFields });
+const flashcardsSectionProduction_Schema = z.strictObject({ ...intentBriefFields });
+const carouselProduction_Schema = z.strictObject({ ...purposeBriefFields });
+const checkpointProduction_Schema = z.strictObject({ ...purposeBriefFields });
 const imageProduction_Schema = z.strictObject({
   purpose: brief_Schema,
   prompt: z.string().trim().min(80, 'Image requires a concrete generation prompt with visual detail'),
@@ -177,7 +177,11 @@ const questProduction_Schema = z.strictObject({
   specification: brief_Schema,
   runtimeStatus: z.literal('unimplemented'),
 });
-const questChildProduction_Schema = z.strictObject({
+const questStageProduction_Schema = z.strictObject({
+  purpose: brief_Schema.optional(),
+  specification: brief_Schema,
+});
+const questTaskProduction_Schema = z.strictObject({
   purpose: brief_Schema.optional(),
   specification: brief_Schema,
 });
@@ -243,7 +247,7 @@ export type LessonWorkflowStage2SimpleBlock = z.infer<typeof simpleBlock_Schema>
 
 const carouselNode_Schema = requiresProduction(
   workflowChildren_Schema(carousel_Metadata_Config_Schema, z.union([imageNode_Schema, sceneNode_Schema])),
-  compositeProduction_Schema,
+  carouselProduction_Schema,
 );
 export type LessonWorkflowStage2Carousel = z.infer<typeof carouselNode_Schema>;
 
@@ -263,7 +267,7 @@ export type LessonWorkflowStage2CheckpointItem = z.infer<typeof checkpointItemNo
 
 const checkpointNode_Schema = requiresProduction(
   workflowChildren_Schema(checkpoint_Metadata_Config_Schema, checkpointItemNode_Schema),
-  compositeProduction_Schema,
+  checkpointProduction_Schema,
 );
 export type LessonWorkflowStage2Checkpoint = z.infer<typeof checkpointNode_Schema>;
 
@@ -273,13 +277,13 @@ export type LessonWorkflowStage2Block = z.infer<typeof block_Schema>;
 /** Ordinary Section children remain in one ordered direct placement collection. */
 export const lessonWorkflowContentSection_Schema = requiresProduction(
   workflowChildren_Schema(contentSection_Metadata_Config_Schema, block_Schema),
-  sectionProduction_Schema,
+  contentSectionProduction_Schema,
 );
 export const lessonWorkflowOrdinarySection_Schema = z.union([
   lessonWorkflowContentSection_Schema,
-  requiresProduction(workflowChildren_Schema(practiceSection_Metadata_Config_Schema, block_Schema), sectionProduction_Schema),
-  requiresProduction(workflowChildren_Schema(codingTaskSection_Metadata_Config_Schema, block_Schema), sectionProduction_Schema),
-  requiresProduction(workflowChildren_Schema(learningFlowSection_Metadata_Config_Schema, block_Schema), sectionProduction_Schema),
+  requiresProduction(workflowChildren_Schema(practiceSection_Metadata_Config_Schema, block_Schema), practiceSectionProduction_Schema),
+  requiresProduction(workflowChildren_Schema(codingTaskSection_Metadata_Config_Schema, block_Schema), codingTaskSectionProduction_Schema),
+  requiresProduction(workflowChildren_Schema(learningFlowSection_Metadata_Config_Schema, block_Schema), learningFlowSectionProduction_Schema),
 ]);
 
 /** Quiz/Flashcards keep named selection/scoring params while ordering real child blocks. */
@@ -290,7 +294,7 @@ export const lessonWorkflowQuizSection_Schema = requiresProduction(
     }),
     block_Schema,
   ),
-  assessmentSectionProduction_Schema,
+  quizSectionProduction_Schema,
 );
 export type LessonWorkflowStage2QuizSection = z.infer<typeof lessonWorkflowQuizSection_Schema>;
 
@@ -301,7 +305,7 @@ const flashcardsSectionNode_Schema = requiresProduction(
     }),
     block_Schema,
   ),
-  assessmentSectionProduction_Schema,
+  flashcardsSectionProduction_Schema,
 );
 export type LessonWorkflowStage2FlashcardsSection = z.infer<typeof flashcardsSectionNode_Schema>;
 
@@ -319,13 +323,13 @@ const questStageNode_Schema = requiresProduction(
       subtitles: subtitlesNode_Schema,
     }),
   }),
-  questChildProduction_Schema,
+  questStageProduction_Schema,
 );
 export type LessonWorkflowStage2QuestStage = z.infer<typeof questStageNode_Schema>;
 
 const questTaskNode_Schema = requiresProduction(
   task_Config_Schema.extend({ scene: sceneNode_Schema }),
-  questChildProduction_Schema,
+  questTaskProduction_Schema,
 );
 export type LessonWorkflowStage2QuestTask = z.infer<typeof questTaskNode_Schema>;
 
