@@ -6,6 +6,7 @@ import {
   parseInertDraftSyntax,
   readDeclarativeDraft,
   readLessonStage1Draft,
+  readLessonSeedSyntax,
   type DeclarativeDraftEntityKind,
 } from './readDeclarativeDraft';
 
@@ -288,6 +289,12 @@ test('schema diagnostics point to the source path and reject wrong root kind', (
   rejects(draft('lesson'), 'course');
 });
 
+
+test('Course Lesson handoff seed is syntax-checked but never accepted as Lesson Stage 1/2', () => {
+  readLessonSeedSyntax('export default { config: {}, proposal: {}, languageContext: {} } satisfies CourseWorkflowLessonSeed;');
+  assert.throws(() => readLessonSeedSyntax('export default {} satisfies CourseWorkflowLessonSeed;\nprocess.exit(1);'), /Declarative draft structure/);
+  assert.throws(() => readLessonSeedSyntax('export default {} satisfies LessonWorkflowStage2;'), /must satisfy CourseWorkflowLessonSeed/);
+});
 
 test('intermediate Lesson Stage 1 is validated separately and cannot be materialized as Stage 2', () => {
   const stage1 = {
