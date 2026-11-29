@@ -943,8 +943,36 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
     },
     production: { ...base.production, languages: { document: 'en', planned: ['en'] } },
   };
+  assert.equal(lessonWorkflowStage2_Schema.safeParse(fixture).success, true, 'complete nested per-kind briefs are a valid Stage 2 source');
+  for (const [location, invalidate] of [
+    ['Carousel purpose', (v: any) => { delete v.config.introduction.config.carousel.production; }],
+    ['Carousel nested Image', (v: any) => { delete v.config.introduction.config.carousel.config.slide.production.purpose; }],
+    ['Checkpoint purpose', (v: any) => { v.config.introduction.config.checkpoint.production.purpose = '  '; }],
+    ['Checkpoint answer Image', (v: any) => { delete v.config.introduction.config.checkpoint.config.first.config.answer.config.answerImage.production; }],
+    ['Quest purpose', (v: any) => { delete v.config.quest.production.purpose; }],
+    ['Quest Stage specification', (v: any) => { delete v.config.quest.config.stages.start.production; }],
+    ['Quest Task specification', (v: any) => { v.config.quest.config.tasks.start.production.specification = '  '; }],
+    ['Quest Task Scene', (v: any) => { delete v.config.quest.config.tasks.start.config.scene.production.specification; }],
+    ['Quest nested video', (v: any) => { delete v.config.quest.config.stages.start.config.content.video.medium.production.storyboard; }],
+    ['Quest nested audio', (v: any) => { delete v.config.quest.config.stages.start.config.content.audio.dialogue.production.script; }],
+    ['Quest nested subtitles', (v: any) => { delete v.config.quest.config.stages.start.config.content.subtitles.production; }],
+    ['Quest runtime status', (v: any) => { v.config.quest.production.runtimeStatus = 'implemented'; }],
+  ] as const) {
+    const invalid = structuredClone(fixture) as any;
+    invalidate(invalid);
+    assert.equal(lessonWorkflowStage2_Schema.safeParse(invalid).success, false, location + ' is mandatory');
+  }
   const plan = materializeLessonStage6(fixture, options);
   assert.deepEqual(plan, materializeLessonStage6(fixture, options));
+  const generatedVideo = plan.files.find(file => file.path === folder + 'sections/introduction/video/index.ts')?.content ?? '';
+  assert.match(generatedVideo, /# hasSpeech[\\s\\S]*false/);
+  assert.match(generatedVideo, /# storyboard[\\s\\S]*First show/);
+  const generatedAudio = plan.files.find(file => file.path === folder + 'sections/introduction/audio/index.ts')?.content ?? '';
+  assert.match(generatedAudio, /# script[\\s\\S]*Listen as we describe/);
+  const generatedImage = plan.files.find(file => file.path === folder + 'sections/introduction/image/index.ts')?.content ?? '';
+  assert.match(generatedImage, /# purpose[\\s\\S]*Explain the diagram/);
+  const generatedQuestScene = plan.files.find(file => file.path.includes('/scenes/') && file.path.endsWith('.tsx') && file.content.includes('Practice the concept'))?.content ?? '';
+  assert.match(generatedQuestScene, /Purpose: Practice the concept/);
   const lessonRoot = plan.files.find(file => file.path === folder + 'index.ts')?.content ?? '';
   assert.match(lessonRoot, /TODO \(BLOCKER\): Implement and verify Quest runtime support or remove the Quest/);
   assert.doesNotMatch(lessonRoot, /child_section_items_quest|\.\/sections\/quest/);
