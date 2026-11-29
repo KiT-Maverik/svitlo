@@ -25,23 +25,9 @@ and the [Question authoring standard](../skills/lesson-workflow/create-lesson-qu
 Apply evidence-informed learning science, developmental appropriateness,
 localization, accessibility and verified grading constraints.
 
-Read the **actual canonical** source rather than removed contracts:
+Read the **approved Lesson methodology, real target Skills/prerequisites, source-derived Lesson reference and complete Question Bank** at a pinned revision. Consult the supported nine Question kinds, canonical cognitive Assessment Methods and Quiz selection interface only to author correctly shaped content. The Methodologist owns Skill meaning; the Assessment Architect owns evidence validity, correct answers, distractors, feedback and scoring intent.
 
-- Question Configs and nine discriminators:
-  shared/engine/configurators/questions/ and the current UI Kit Question renderers/loaders.
-- Cognitive Assessment Method slugs:
-  shared/engine/configurators/questions/assessmentMethod.schemas.ts;
-  supported methods describe cognitive operations, not response widgets.
-- Quiz Section contract and explicit UUID selection:
-  shared/engine/configurators/sections/defineQuizSection/.
-  Full Question/Flashcard banks are independent authored/published
-  resources, **not fields of Lesson Config or Props**.
-- Verify only the approved target Skill definitions plus narrowly
-  needed prerequisites; do not reconstruct the entire taxonomy.
-  The Methodologist/editor owns changes to Skill meaning and scope.
-- Read current methodology and source Lesson modules at a verified
-  revision, plus the derived Lesson Markdown. A finished Lesson
-  may no longer have lesson.yaml; do not assume content.yaml exists.
+**Do not inspect UI Kit/renderer source, Engine/Zod internals, materializers or CI** as a substitute for assessment design. Coding Agent, trusted materialization and applicable CI own technical schema, renderer, UUID, grading implementation, media/Scene and runtime validation. A green Draft check may skip technical validation; identify unsupported functionality as a concrete production dependency, not as completed support.
 
 For Questions production, own assessment quality, evidence design and selection rationale. Follow [Create Questions Flow](../skills/lesson-workflow/create-questions-flow.skill.md) for the canonical `questions/draft.ts`, stage contracts, independent review and authorized materialization.
 
@@ -118,7 +104,7 @@ Every Question must have a stable UUID/camelCase slug, approved Skill/outcome ev
 
 ## VISUAL AND MULTIMODAL ASSESSMENT
 
-Questions and choices can use **typed ContentBlocks**; their role is not restricted to plain text. Check the actual format's contract and renderer before specifying images, diagrams, audio, video or other media.
+Questions and choices can use **supported typed ContentBlocks**, not just text. Specify evidence and equivalent accessible representations; do not inspect renderer source before designing a meaningful visual or auditory task. Refer uncertain implementation support to Coding Agent.
 
 Use an image or other representation **only when interpreting it is part of the targeted evidence**, or when it is a necessary equivalent representation or accessibility support. Distinguish:
 
