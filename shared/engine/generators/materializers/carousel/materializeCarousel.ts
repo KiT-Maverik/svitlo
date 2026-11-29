@@ -2,6 +2,7 @@ import type { ContentBlock_Carousel_Config } from '../../../configurators/conten
 import type { ContentBlock_Image_Config } from '../../../configurators/contentBlocks/primitive/defineImage/defineImage.schemas';
 import type { SceneSource } from '../scene/materializeScene';
 import { createSourceIdentifierRegistry, renderSourceItem } from '../sourceIdentifiers.mjs';
+import { assertChildSourceOwnership } from '../sourceLayout';
 
 export type CarouselSlideSource = ContentBlock_Image_Config | SceneSource;
 export type CarouselSource = ContentBlock_Carousel_Config & { children: string[] };
@@ -140,10 +141,11 @@ export function materializeCarousel(config: CarouselSource, context: CarouselCon
       throw new Error('Carousel.children.' + key + ': child materializer returned no valid export');
     }
     const name = claim(result.exportName, 'children.' + key);
+    assertChildSourceOwnership(result.files, childDirectory, 'Carousel.children.' + key);
     imports.push('import { ' + name + ' } from ' + JSON.stringify('./slides/' + key) + ';');
     entries.push('    ' + renderSourceItem(key, name) + ',');
     for (const f of result.files) {
-      if (!f.path.startsWith(childDirectory + '/')) {
+      if (f.path !== childDirectory + '.ts' && !f.path.startsWith(childDirectory + '/')) {
         throw new Error('Carousel.children.' + key + ': child emitted a file outside its owned directory: ' + f.path);
       }
       if (emitted.has(f.path) || f.path === (directory ? directory + '/' : '') + 'index.ts') {

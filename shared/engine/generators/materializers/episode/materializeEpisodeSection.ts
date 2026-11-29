@@ -4,6 +4,7 @@ import { materializeCheckpoint } from '../checkpoint/materializeCheckpoint';
 import { materializeCheckpointAnswer } from '../checkpointAnswer/materializeCheckpointAnswer';
 import { materializeCheckpointItem } from '../checkpointItem/materializeCheckpointItem';
 import { materializeCode } from '../code/materializeCode';
+import { flattenSingleSourceModule } from '../sourceLayout';
 import { materializeCodingTaskSection } from '../codingTaskSection/codingTaskSection';
 import { materializeContentSection } from '../contentSection/contentSection';
 import { materializeImage } from '../image/materializeImage';
@@ -39,6 +40,7 @@ function block(value: unknown, context: Context): Result {
   const opts = { ...context, ...(production ? { production } : {}), plannedLanguages: [context.documentLanguage] };
   const render = (item: unknown, directory: string): Result =>
     block(item, { ...context, directory, production: productionOf(item) });
+  const materialized = (() => {
   switch (config.type) {
     case 'text':
       return materializeText(config as Parameters<typeof materializeText>[0], opts) as Result;
@@ -89,6 +91,8 @@ function block(value: unknown, context: Context): Result {
     default:
       throw new Error('Unsupported Episode ContentBlock type: ' + config.type);
   }
+  })();
+  return flattenSingleSourceModule(materialized, context.directory);
 }
 
 /** Real Engine Section materializers are shared with Lesson source production.

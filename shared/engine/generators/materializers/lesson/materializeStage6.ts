@@ -15,6 +15,7 @@ import { materializeCheckpoint } from '../checkpoint/materializeCheckpoint';
 import { materializeCheckpointAnswer } from '../checkpointAnswer/materializeCheckpointAnswer';
 import { materializeCheckpointItem } from '../checkpointItem/materializeCheckpointItem';
 import { materializeCode } from '../code/materializeCode';
+import { flattenSingleSourceModule } from '../sourceLayout';
 import { materializeCodingTaskSection } from '../codingTaskSection/codingTaskSection';
 import { materializeContentSection } from '../contentSection/contentSection';
 import { materializeFlashcardsSection } from '../flashcardsSection/flashcardsSection';
@@ -258,7 +259,8 @@ function createSectionSourceRenderer(metadata: Map<string, Record<string, unknow
     const production = context.production ?? metadata.get(config.id);
     const opts = { ...context, ...(production ? { production } : {}) };
     const sourceOptions = { ...opts, plannedLanguages: [documentLanguage] };
-    switch (config.type) {
+    const materialized = (() => {
+      switch (config.type) {
       case 'text':
         return materializeText(config as Parameters<typeof materializeText>[0], sourceOptions);
       case 'markdown':
@@ -328,7 +330,9 @@ function createSectionSourceRenderer(metadata: Map<string, Record<string, unknow
         });
       default:
         throw new Error('Lesson Stage 6: unsupported ContentBlock kind ' + config.type);
-    }
+      }
+    })();
+    return flattenSingleSourceModule(materialized, context.directory);
   }
   function stage(config: ChildConfig, opts: RenderOptions): Result {
     return materializeQuestStage(config as Parameters<typeof materializeQuestStage>[0], {
