@@ -4,6 +4,11 @@ on:
   pull_request:
     types: [opened, reopened, synchronize, ready_for_review, edited]
   workflow_dispatch:
+    inputs:
+      lesson_draft:
+        description: 'Optional canonical Lesson root draft.ts path: targeted nonmaterializing Stage 1/2 validation only'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -52,6 +57,28 @@ jobs:
             fi
           fi
 
+      - name: Detect Stage 1/2 Lesson drafts requiring static schema validation
+        id: lesson_drafts
+        if: steps.reuse.outputs.reuse != 'true' && steps.scope.outputs.run == 'true' && (github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft)
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          LESSON_DRAFT_INPUT: ${{ inputs.lesson_draft }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            if [[ -n "$LESSON_DRAFT_INPUT" ]]; then
+              echo 'run=true' >> "$GITHUB_OUTPUT"
+            else
+              echo 'run=false' >> "$GITHUB_OUTPUT"
+            fi
+          elif git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA" | grep -Eq '^content/[a-z][a-z0-9-]*/data/lessons/[a-f0-9]/[a-f0-9-]{36}/draft\.ts$'; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Explain lightweight Draft validation
         if: github.event_name == 'pull_request' && github.event.pull_request.draft
         run: echo 'Draft PR - typechecks are deferred until Ready for review or explicit workflow_dispatch.'
@@ -62,10 +89,28 @@ jobs:
           node-version: '26'
           cache: npm
 
-      - name: Install pinned dependencies for typechecking
+      - name: Install pinned dependencies for Ready and manual diagnostics
         if: steps.reuse.outputs.reuse != 'true' && steps.scope.outputs.run == 'true' && (github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft)
         run: node scripts/ci/quietRun/quiet-run.mjs -- npm ci --no-audit --no-fund
 
+      - name: Build trusted Engine for Lesson Stage 1/2 source validation
+        if: steps.lesson_drafts.outputs.run == 'true'
+        run: node scripts/ci/quietRun/quiet-run.mjs -- npm run package:build --workspace @svitlo/engine
+
+      - name: Validate pinned Lesson draft through inert Reader and stage-correct Zod
+        if: steps.lesson_drafts.outputs.run == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          LESSON_DRAFT_INPUT: ${{ inputs.lesson_draft }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            node scripts/ci/lessonDraftValidation/check-lesson-draft.mjs --file "$LESSON_DRAFT_INPUT" --head "$GITHUB_SHA"
+          else
+            node scripts/ci/lessonDraftValidation/check-lesson-draft.mjs --changed "$BASE_SHA" "$HEAD_SHA"
+          fi
       - name: Verify symbol-aware Course stub guard
         if: steps.reuse.outputs.reuse != 'true' && steps.scope.outputs.run == 'true' && (github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft)
         run: node --test --test-reporter=dot scripts/ci/checkStubImports/check-stub-imports.spec.mjs
@@ -95,7 +140,7 @@ jobs:
           fi
 
       - name: Manually requested typechecks
-        if: github.event_name == 'workflow_dispatch' && steps.scope.outputs.run == 'true'
+        if: github.event_name == 'workflow_dispatch' && steps.scope.outputs.run == 'true' && !inputs.lesson_draft
         env:
           SVITLO_WEB_TEST_SELECTION: web-fixture-alpha
           SVITLO_CI_BUILD_TELEMETRY: ${{ runner.temp }}/svitlo-fastgate-builds.jsonl

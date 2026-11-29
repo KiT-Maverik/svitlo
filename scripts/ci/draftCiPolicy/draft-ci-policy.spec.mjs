@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { runInNewContext } from 'node:vm';
 
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 const workflow = name => readFileSync(new URL('../../../.github/workflows/' + name, import.meta.url), 'utf8');
@@ -23,7 +24,9 @@ test('FastGate limits Ready checks to TypeScript and defers installs for Drafts'
     "if: steps.reuse.outputs.reuse != 'true' && steps.scope.outputs.run == 'true' && (github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft)";
   // Dependency installation, the focused stub-guard test, and the manual
   // typecheck share the Ready/manual gate; Drafts must not execute any of them.
-  assert.equal(fast.split(guard).length - 1, 3);
+  assert.ok(fast.split(guard).length - 1 >= 3, 'Ready/manual build and additional scoped preflight share the guard');
+  assert.match(fast, /Validate pinned Lesson draft through inert Reader and stage-correct Zod/);
+  assert.match(fast, /steps\.lesson_drafts\.outputs\.run == 'true'/);
   assert.match(fast, /name: Verify symbol-aware Course stub guard/);
   assert.match(
     fast,
@@ -42,6 +45,143 @@ test('FastGate limits Ready checks to TypeScript and defers installs for Drafts'
   assert.match(fast, /if: github.event_name == 'workflow_dispatch' && steps.scope.outputs.run == 'true'/);
   assert.match(fast, /Draft PR - typechecks are deferred/);
   assert.doesNotMatch(fast, /test:coverage|test:components|app:build/);
+});
+
+test('actual FastGate step guards separate manual Lesson AST+Zod, manual workspace TS and ordinary Draft/Ready', () => {
+  const fast = workflow('fast-gate.yml');
+  // Evaluate only GitHub's boolean step conditions from this repository-owned
+  // workflow, never authored candidate TypeScript. No external dependencies.
+  const stanza = name => {
+    const start = fast.indexOf('      - name: ' + name + '\n');
+    assert.notEqual(start, -1, 'Missing FastGate step: ' + name);
+    const end = fast.indexOf('\n      - ', start + 1);
+    return fast.slice(start, end === -1 ? fast.length : end);
+  };
+  const guarded = (name, { event, draft = false, input = '', selectedDraft = false }) => {
+    const body = stanza(name);
+    const match = /^        if: (.+)$/m.exec(body);
+    assert(match, 'Step must have an explicit condition: ' + name);
+    assert.match(match[1], /^[\w\s.!=&|()']+$/, 'Step guard must be a simple GitHub boolean expression');
+    return (
+      runInNewContext(
+        match[1],
+        {
+          github: { event_name: event, event: { pull_request: { draft } } },
+          steps: {
+            reuse: { outputs: { reuse: 'false' } },
+            scope: { outputs: { run: 'true' } },
+            lesson_drafts: { outputs: { run: selectedDraft ? 'true' : 'false' } },
+          },
+          inputs: { lesson_draft: input },
+        },
+        { timeout: 100 },
+      ) === true
+    );
+  };
+
+  const names = {
+    detect: 'Detect Stage 1/2 Lesson drafts requiring static schema validation',
+    install: 'Install pinned dependencies for Ready and manual diagnostics',
+    build: 'Build trusted Engine for Lesson Stage 1/2 source validation',
+    zod: 'Validate pinned Lesson draft through inert Reader and stage-correct Zod',
+    manualTs: 'Manually requested typechecks',
+    readyTs: 'Typecheck changed workspaces and public API consumers',
+    draftNotice: 'Explain lightweight Draft validation',
+    stub: 'Verify symbol-aware Course stub guard',
+  };
+  const cases = [
+    {
+      label: 'manual with lesson_draft: AST+Zod only, NO workspace TS',
+      context: {
+        event: 'workflow_dispatch',
+        input: 'content/math/data/lessons/1/example/draft.ts',
+        selectedDraft: true,
+      },
+      expected: {
+        detect: true,
+        install: true,
+        build: true,
+        zod: true,
+        manualTs: false,
+        readyTs: false,
+        draftNotice: false,
+        stub: true,
+      },
+    },
+    {
+      label: 'manual without input: --all workspace TS, NO Lesson AST+Zod',
+      context: { event: 'workflow_dispatch', input: '', selectedDraft: false },
+      expected: {
+        detect: true,
+        install: true,
+        build: false,
+        zod: false,
+        manualTs: true,
+        readyTs: false,
+        draftNotice: false,
+        stub: true,
+      },
+    },
+    {
+      label: 'ordinary Draft PR: neither workspace TS nor Lesson AST+Zod',
+      context: { event: 'pull_request', draft: true, selectedDraft: false },
+      expected: {
+        detect: false,
+        install: false,
+        build: false,
+        zod: false,
+        manualTs: false,
+        readyTs: false,
+        draftNotice: true,
+        stub: false,
+      },
+    },
+    {
+      label: 'Ready PR with changed Lesson draft: both supplemental Zod and Ready workspace TS',
+      context: { event: 'pull_request', draft: false, selectedDraft: true },
+      expected: {
+        detect: true,
+        install: true,
+        build: true,
+        zod: true,
+        manualTs: false,
+        readyTs: true,
+        draftNotice: false,
+        stub: true,
+      },
+    },
+    {
+      label: 'Ready PR without changed Lesson draft: existing typechecks only',
+      context: { event: 'pull_request', draft: false, selectedDraft: false },
+      expected: {
+        detect: true,
+        install: true,
+        build: false,
+        zod: false,
+        manualTs: false,
+        readyTs: true,
+        draftNotice: false,
+        stub: true,
+      },
+    },
+  ];
+  for (const { label, context, expected } of cases) {
+    for (const [key, name] of Object.entries(names)) {
+      assert.equal(guarded(name, context), expected[key], label + ': wrong execution for ' + name);
+    }
+  }
+
+  // The branch-specific dispatcher actually reads the user input, and each
+  // executing guard must route to the documented command (not merely a name).
+  const detector = stanza(names.detect);
+  assert.match(detector, /if \[\[ -n "\$LESSON_DRAFT_INPUT" \]\]/);
+  assert.match(detector, /if \[\[ "\$GITHUB_EVENT_NAME" == "workflow_dispatch" \]\]/);
+  const validator = stanza(names.zod);
+  assert.match(validator, /--file "\$LESSON_DRAFT_INPUT" --head "\$GITHUB_SHA"/);
+  assert.match(validator, /--changed "\$BASE_SHA" "\$HEAD_SHA"/);
+  assert.match(stanza(names.manualTs), /run-fast-gate\.mjs --all/);
+  assert.match(stanza(names.readyTs), /run-fast-gate\.mjs "\$BASE_SHA" "\$HEAD_SHA"/);
+  assert.match(fast, /workflow_dispatch:\s*\n    inputs:\s*\n      lesson_draft:/);
 });
 
 test('heavy PR suites remain Ready/manual, with production generator duplication excluded', () => {

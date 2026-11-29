@@ -39,7 +39,10 @@ const fixture = (): AssessmentWorkflowStage2 =>
           locale: { title: { uk: 'Запитання' }, navigationLabel: '1' },
           children: [],
         },
-        production: { purpose: 'Reviewed knowledge check' },
+        production: {
+          pedagogicalIntent: 'Verify the intended cognitive evidence from the reviewed upstream Question',
+          purpose: 'Reviewed knowledge check',
+        },
       },
     },
     production: {

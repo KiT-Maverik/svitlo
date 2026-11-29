@@ -33,17 +33,11 @@ evidence only in the Questions PR. Stage 5 uses exactly
 creating canonical `define*` modules and the actual bank export. An incomplete Stage 1 file
 must not be imported/published as the final `questions/index.ts` bank.
 
-Use the nine actual Engine Config/Zod variants for scoring and their
-plain nested ContentBlock Config data. Stage 2 Question nodes have the real
-Config and optional `production.specification` for authoring resources, not
-a parallel assessment/evidence record.
-Do not maintain a parallel editor schema, YAML authoring source, status flags, `questionSlugs` or bank-level selection UUID list.
+Author supported **typed Question data** with real type-specific scoring fields and ordered Primitive ContentBlocks; Stage 2 nodes have real `config` and optional `production.specification` for media/Scene handoff, **not** parallel evidence metadata. No separate editor schema, YAML input, status flags, `questionSlugs` or bank-level UUID selection list.
 
-Use actual Engine code for the nine Question discriminators, all
-Assessment Method slugs, params.restrictions Disability[] and nested
-ContentBlock Config fields. Match the real UI Kit support; TypeScript
-type existence alone does not establish a working interactive grader.
-The Question Bank is independent from Lesson Config and Props.
+**Concise Question authoring interface:** the nine current `config.type` values are `selectOneAnswer`, `selectMultipleAnswers`, `matchBlocks`, `answerWithText`, `answerWithNumber`, `orderSequence`, `buildAnswerWithBlocks`, `fillBlanksWithBlocks` and `fillBlanksWithText` (canonical [Question type list](../../../shared/engine/configurators/questions/question.constants.ts)). Choose a kind for the **learner response**, then the appropriate cognitive Assessment Method for the **evidence elicited**, using the [canonical method definitions](../../../shared/ui-kit/data/definitions/assessmentMethods/index.ts) and [method slug list](../../../shared/engine/configurators/questions/assessmentMethod.schemas.ts). Respect typed `params.restrictions` and the actual kind's required answers, locales and supported ContentBlock composition. This is an authoring reference, **not** an instruction to inspect Engine/Zod or UI Kit implementation to design Questions.
+
+The Learning Assessment Architect must author complete, answerable, fair Questions and describe scoring behavior, accessible equivalents and unverified implementation needs. **Stage 5 Coding Agent/technical validation** verify exact Engine fields, real grader/renderer support, reference integrity and TypeScript/Zod constraints. Never infer an interactive grader works solely because the type exists; mark unsupported behavior as an explicit production dependency. The Question Bank remains independent of Lesson Config and Props.
 
 ## 1. Evidence coverage before item writing
 

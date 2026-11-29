@@ -21,6 +21,7 @@ const reviewed = (): EpisodeWorkflowStage2 =>
       locale: { title: { uk: 'Перехід' } },
       children: ['introduction'],
       introduction: {
+        production: { purpose: 'Introduce the setting and orient learners to this narrative transition.' },
         config: {
           id: id('03'),
           type: 'content',
