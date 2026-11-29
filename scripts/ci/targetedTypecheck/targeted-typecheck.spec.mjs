@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { selectChangedTypeScript, typecheckChangedFiles, workspaceTypeScriptProjects } from './targeted-typecheck.mjs';
+import { selectChangedTypeScript, typecheckChangedFiles, workspaceTypeScriptProjects, environmentForTargetedWorkspace } from './targeted-typecheck.mjs';
 
 const workspaces = [
   { path: 'content/playground', name: '@svitlo/playground', scripts: { 'code:check:types': 'tsc -p tsconfig.json' } },
@@ -107,4 +107,13 @@ test('multi-project workspaces typecheck changed sources under all owning config
   } finally {
     rmSync(root, { recursive: true, force: true });
   }
+});
+
+test('Web targeted preparation uses the same explicit fixture selection as workspace checks', () => {
+  const source = { SVITLO_WEB_TEST_SELECTION: 'web-fixture-alpha', OTHER: 'preserve' };
+  const web = environmentForTargetedWorkspace({ name: '@svitlo/web' }, source);
+  assert.equal(web.SVITLO_TEXTBOOK, 'web-fixture-alpha');
+  assert.equal(web.OTHER, 'preserve');
+  assert.equal(source.SVITLO_TEXTBOOK, undefined);
+  assert.deepEqual(environmentForTargetedWorkspace({ name: '@svitlo/ui-kit' }, source), source);
 });

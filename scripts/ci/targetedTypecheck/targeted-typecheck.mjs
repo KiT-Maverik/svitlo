@@ -39,8 +39,8 @@ export function selectChangedTypeScript(changed, workspaces) {
   return { selected, unsupported };
 }
 
-function requireSuccess(command, args) {
-  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', shell: false });
+function requireSuccess(command, args, environment = process.env) {
+  const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', shell: false, env: environment });
   if (result.error || result.status !== 0) {
     throw Error(command + ' ' + args.join(' ') + ' failed: ' + (result.error?.message ?? result.status));
   }
@@ -122,12 +122,19 @@ export function typecheckChangedFiles(pkg, files, workspaceRoot = root) {
   if (allDiagnostics.length) throw Error(format(allDiagnostics));
 }
 
+export function environmentForTargetedWorkspace(pkg, environment = process.env) {
+  return pkg.name === '@svitlo/web' && environment.SVITLO_WEB_TEST_SELECTION
+    ? { ...environment, SVITLO_TEXTBOOK: environment.SVITLO_WEB_TEST_SELECTION }
+    : environment;
+}
+
 function prepareWorkspaceTypecheck(pkg) {
+  const environment = environmentForTargetedWorkspace(pkg);
   if (pkg.scripts?.['precode:check:types']) {
-    requireSuccess('npm', ['run', 'precode:check:types', '--workspace', pkg.name]);
+    requireSuccess('npm', ['run', 'precode:check:types', '--workspace', pkg.name], environment);
   }
   if (/\bnext typegen\b/.test(pkg.scripts?.['code:check:types'] ?? '')) {
-    requireSuccess('npm', ['exec', '--workspace', pkg.name, '--', 'next', 'typegen']);
+    requireSuccess('npm', ['exec', '--workspace', pkg.name, '--', 'next', 'typegen'], environment);
   }
 }
 
