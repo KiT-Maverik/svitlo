@@ -74,6 +74,23 @@ test('Carousel delegates Image/Scene children in authored order without manufact
   assert.equal(syntaxErrorCount(code), 0);
 });
 
+test('Carousel accepts single-file slide paths while retaining the slide order and named exports', () => {
+  const { renderer } = context();
+  const plan = materializeCarousel(carousel(), {
+    ...renderer,
+    renderChild: (slide, directory) => ({
+      exportName: slide.slug,
+      files: [{ path: directory + '.ts', kind: 'typescript' as const, content: 'export const ' + slide.slug + ' = {};\n' }],
+      diagnostics: [],
+    }),
+  });
+  assert(plan.files.some(file => file.path === 'sections/intro/slides/diagram.ts'));
+  assert(plan.files.some(file => file.path === 'sections/intro/slides/interactive.ts'));
+  const source = plan.files.at(-1)?.content ?? '';
+  assert.match(source, /from "\.\/slides\/diagram"/);
+  assert.match(source, /from "\.\/slides\/interactive"/);
+});
+
 test('Carousel rejects disabled authored entries, duplicate and stale child ordering', () => {
   const draft = carousel();
   assert.throws(

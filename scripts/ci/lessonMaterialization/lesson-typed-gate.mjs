@@ -162,6 +162,7 @@ export function typedPath(filename, identity, sectionOwners = [], kind) {
     const expected = relative.endsWith('.md') ? 'markdown' : 'typescript';
     return kind === undefined || kind === expected || (kind === 'specification' && expected === 'markdown');
   }
+  if (relative === 'sections/index.ts') return kind === undefined || kind === 'typescript';
   if (!relative.startsWith('sections/') || !Array.isArray(sectionOwners)) return false;
   const parts = relative.split('/');
   const owner = parts[1];

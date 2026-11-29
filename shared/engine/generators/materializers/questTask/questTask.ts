@@ -1,6 +1,7 @@
 import type { Task_Config } from '../../../configurators/sections/defineQuestSection/defineTask/defineTask.schemas';
 import { renderBlockerSpecification, renderBlockerTodo } from '../renderBlockerTodo.mjs';
 import { createSourceIdentifierRegistry } from '../sourceIdentifiers.mjs';
+import { assertChildSourceOwnership } from '../sourceLayout';
 
 /** Quest Task owns exactly one Scene; interactive Scene implementation belongs to its own agent. */
 /**
@@ -158,8 +159,10 @@ function includeChild(
   key: string,
 ): void {
   if (child.exportName !== exported(key)) throw new Error(dir + ': mismatched child export');
+  assertChildSourceOwnership(child.files, dir, 'Quest child');
   for (const file of child.files) {
-    if (!file.path.startsWith(dir + '/')) throw new Error(dir + ': child escaped its output directory');
+    if (file.path !== dir + '.ts' && !file.path.startsWith(dir + '/'))
+      throw new Error(dir + ': child escaped its output directory');
     if (seen.has(file.path)) throw new Error(dir + ': duplicate output ' + file.path);
     seen.add(file.path);
     target.push(file);

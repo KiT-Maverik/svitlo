@@ -14,7 +14,7 @@ export function flattenSingleSourceModule<
   if (file.path !== original || file.kind !== 'typescript') return result;
   const target = directory + '.ts';
   const content = file.content.replace(
-    /^(import\\s+(?:type\\s+)?[^\\n]*?\\sfrom\\s*)(["'])(\\.\\.?\\/[^"'\\n]+)\\2/gm,
+    /^(import\s+(?:type\s+)?[^\n]*?\sfrom\s*)(["'])(\.\.?\/[^"'\n]+)\2/gm,
     (_match, before: string, quote: string, modulePath: string) => {
       const absolute = posix.normalize(posix.join(posix.dirname(original), modulePath));
       const relative = posix.relative(posix.dirname(target), absolute);

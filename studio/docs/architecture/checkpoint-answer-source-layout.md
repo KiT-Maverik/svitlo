@@ -11,16 +11,16 @@ sections/<sectionSlug>/<checkpointSlug>/
   index.ts                                    # defineCheckpoint
   <checkpointItemSlug>/
     index.ts                                  # defineCheckpointItem
-    question/
-      index.ts                                # one defineText; no extra question slug folder
+    question.ts                              # one defineText, no redundant folder
     answer/
       index.ts                                # defineCheckpointAnswer
+      <contentBlockSlug>.ts                   # concrete Primitive without a sidecar
       <contentBlockSlug>/
-        index.ts                              # concrete Block; may own nested modules
-        code.ts / text.md / locale/...       # only when the concrete Primitive kind owns them
+        index.ts                              # only for a Block with owned sidecars
+        code.ts / text.md / locale/...       # actual additional files only
 ```
 
-Question is a flat role folder because there is always one Text child. Answer owns a separately typed and validated collection of Primitive blocks. A Primitive may own implementation/media resources but never an authored ContentBlock child collection. The old Checkpoint → Answer → Carousel → Scene fixture is invalid; use a direct Answer → Scene child or place the Carousel in a sibling ordinary Section slot. Never group nested Blocks by type, invent missing IDs, flatten Answer into an untyped collection or reintroduce a YAML source renderer. Likewise, Carousel child files belong in `slides/<slideSlug>/`, without an `items` directory. Section-level production notes must be incorporated into the Lesson methodology; `specification.md` is not emitted for Sections. These filesystem conventions preserve the Configurator's direct `children` and keyed-child contract; they do not introduce an `items/order` wrapper.
+Question is a single typed role module because there is always one Text child. Answer owns a separately typed and validated collection of Primitive blocks. A Primitive may own implementation/media resources but never an authored ContentBlock child collection. The old Checkpoint → Answer → Carousel → Scene fixture is invalid; use a direct Answer → Scene child or place the Carousel in a sibling ordinary Section slot. Never group nested Blocks by type, invent missing IDs, flatten Answer into an untyped collection or reintroduce a YAML source renderer. Likewise, Carousel child files belong in `slides/<slideSlug>/`, without an `items` directory. Section-level production notes must be incorporated into the Lesson methodology; `specification.md` is not emitted for Sections. These filesystem conventions preserve the Configurator's direct `children` and keyed-child contract; they do not introduce an `items/order` wrapper.
 
 ## Review and verification
 

@@ -75,6 +75,11 @@ test('Lesson source retains immutable ID, order and source-only active languages
   assert.match(root, /"en": "Basics"/);
   assert.doesNotMatch(root, /"uk": "Основи"/);
   assert.equal(first.files.find(f => f.path === 'sections/introduction/index.ts')?.kind, 'typescript');
+  const sectionBarrel = first.files.find(f => f.path === 'sections/index.ts')?.content ?? '';
+  assert.match(sectionBarrel, /export \{ introduction \} from "\.\/introduction\/index";/);
+  assert.match(root, /import \{ introduction \} from "\.\/sections";/);
+  assert.doesNotMatch(sectionBarrel, /export \*/);
+
   const constants = first.files.find(f => f.path === 'constants.ts')?.content ?? '';
   assert.match(constants, /TODO \(BLOCKER\): Restore reviewed Lesson languages/);
   assert.match(constants, /export type Languages = typeof languages;/);
