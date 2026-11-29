@@ -228,13 +228,15 @@ test('trusted declarative Lesson Reader to Stage 6 materializes a faithful rayCo
     sourceText,
     verifySourceInput: (value: Readonly<LessonWorkflowStage2>) =>
       JSON.stringify(value) === JSON.stringify(readDeclarativeDraft(sourceText, 'lesson')),
-    trustedSkillReferences: [{
-      approved: true as const,
-      id: verifiedMathSkillId,
-      path: '#skillsData/geometry/figures/identify2dShapes',
-      exported: 'identify2dShapes',
-      sourceSha: 'a'.repeat(40),
-    }],
+    trustedSkillReferences: [
+      {
+        approved: true as const,
+        id: verifiedMathSkillId,
+        path: '#skillsData/geometry/figures/identify2dShapes',
+        exported: 'identify2dShapes',
+        sourceSha: 'a'.repeat(40),
+      },
+    ],
   };
   const plan = materializeLessonStage6(parsed, optionsFromReader);
   const codeFile = plan.files.find(file => file.path.endsWith('/rayCode/code.ts'));
