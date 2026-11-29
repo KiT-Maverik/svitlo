@@ -4,6 +4,7 @@
  * executes PR-authored TypeScript. Verifies the previously sealed, scoped
  * source manifest and commits its files in ONE guarded Git tree.
  */
+import { safeOwnedSourceFile, assertOutputPathInventory } from '../directMaterialization/source-output-scope.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -36,50 +37,48 @@ function safePath(value) {
   );
 }
 
-function allowedOutput(filename, meta) {
+/**
+ * Entity grant: the pinned Course root, separately verified Scene UUID roots,
+ * and exact Lesson draft seeds. Nested renderers own their source filenames.
+ * Course inventory independently pins every generated stub/draft handoff.
+ */
+function allowedOutput(file, meta) {
+  const filename = file?.path, kind = file?.kind;
   if (!safePath(filename) || !UUID.test(meta.courseId)) return false;
   const course = meta.textbookRoot + '/data/courses/' + meta.courseId.at(-1) + '/' + meta.courseId + '/';
   if (filename.startsWith(course)) {
-    const suffix = filename.slice(course.length);
-    const parts = suffix.split('/');
-    const leaf = parts.at(-1);
-    if (parts.slice(0, -1).some(part => !/^[A-Za-z][A-Za-z0-9]*$/.test(part))) return false;
-    if (parts.length > 12 || ['workflow.stage3.ts'].includes(leaf)) return false;
-    return (
-      ((leaf !== 'constants.ts' || parts.length === 1) &&
-        [
-          'index.ts',
-          'draft.ts',
-          'stub.ts',
-          'constants.ts',
-          'methodology.md',
-          'specification.md',
-          'markdown.md',
-        ].includes(leaf)) ||
-      /^[a-z]{2}(?:-[A-Z]{2})?\.md$/.test(leaf) ||
-      /^code\.[a-z0-9]{1,10}$/.test(leaf)
-    );
+    const relative = filename.slice(course.length);
+    if (relative === 'index.ts' || relative === 'constants.ts') return kind === 'typescript';
+    if (relative === 'methodology.md') return kind === 'markdown';
+    if (!relative.includes('/')) return false;
+    const parts = relative.split('/');
+    if (parts.length > 12 || parts.slice(0, -1).some(p => !/^[A-Za-z][A-Za-z0-9]*$/.test(p)))
+      return false;
+    const last = parts.at(-1);
+    if (['draft.ts', 'stub.ts'].includes(last))
+      return kind === 'typescript' && parts.length > 1;
+    // Never grant child constants or an authored workflow sidecar outside the
+    // Course root; generated nested TypeScript is only allowed in child scopes.
+    if (last === 'constants.ts' || last === 'workflow.stage3.ts') return false;
+    return safeOwnedSourceFile(relative, kind, 12);
   }
-  // The same textbook-level UUID Scene scaffolds emitted by Lesson Stage 6.
-  // Keep this independent of any arbitrary Course path or Scene filename.
   const scenePrefix = meta.textbookRoot + '/scenes/';
   if (filename.startsWith(scenePrefix)) {
     const parts = filename.slice(scenePrefix.length).split('/');
-    const [bucket, id, leaf] = parts;
+    const [bucket, id, name] = parts;
     return (
       parts.length === 3 &&
       /^[0-9a-f]$/.test(bucket) &&
       UUID.test(id ?? '') &&
       bucket === id.at(-1) &&
-      /^(?:index\.ts|[A-Z][A-Za-z0-9]*(?:\.tsx|\.constants\.ts|\.module\.css|\.stories\.tsx|\.unit\.spec\.tsx))$/.test(
-        leaf ?? '',
-      )
+      /^(?:index\.ts|[A-Z][A-Za-z0-9]*(?:\.tsx|\.constants\.ts|\.module\.css|\.stories\.tsx|\.unit\.spec\.tsx))$/.test(name ?? '') &&
+      kind === (name.endsWith('.css') ? 'code' : 'typescript')
     );
   }
-  const lesson = filename.match(
+  const seed = filename.match(
     new RegExp('^' + meta.textbookRoot + '/data/lessons/([a-f0-9])/(' + UUID_PATTERN + ')/draft\\.ts$'),
   );
-  return !!lesson && lesson[1] === lesson[2].at(-1);
+  return !!seed && seed[1] === seed[2].at(-1) && kind === 'typescript';
 }
 
 /** Require the exact six-file Scene scaffold set under each immutable UUID.
@@ -427,7 +426,7 @@ export function verifyTypedCourseManifest(manifest, meta) {
   for (const file of manifest.entries) {
     if (
       !file ||
-      !allowedOutput(file.path, meta) ||
+      !allowedOutput(file, meta) ||
       seen.has(file.path) ||
       !['typescript', 'markdown', 'specification', 'code'].includes(file.kind) ||
       typeof file.data !== 'string' ||
@@ -449,6 +448,7 @@ export function verifyTypedCourseManifest(manifest, meta) {
     bytes += content.length;
     if (bytes > 32 * 1024 * 1024) throw Error('Oversized typed Course source plan');
   }
+  assertOutputPathInventory(seen);
   if (seen.has(meta.sourcePath) || !seen.has(manifest.materializedPath))
     throw Error('Typed Course plan must consume draft.ts and create index.ts');
   assertCourseInventory(manifest, meta, entries);
