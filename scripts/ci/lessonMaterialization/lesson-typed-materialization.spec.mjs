@@ -83,8 +83,11 @@ test('only the canonical Lesson-owned Stage 6 output tree is writable', () => {
     'sections/intro/content/items/prompt/index.ts',
     'sections/intro/content/items/prompt/specification.md',
     'sections/quiz/index.ts',
+    'sections/intro/stages.ts',
+    'sections/intro/tasks.ts',
+    'sections/intro/stages/start/index.ts',
   ])
-    assert.equal(typedPath(folder + '/' + relative, identity), true, relative);
+    assert.equal(typedPath(folder + '/' + relative, identity, ['intro', 'quiz']), true, relative);
   for (const relative of [
     'questions/index.ts',
     'flashcards/index.ts',
@@ -94,7 +97,9 @@ test('only the canonical Lesson-owned Stage 6 output tree is writable', () => {
     'sections/intro//index.ts',
     'sections/intro/.hidden.ts',
     'review.ts',
-    'sections/intro/scene.ts',
+    'sections/untrusted/index.ts',
+    'sections/intro/draft.ts',
+    'sections/intro/subdir/../index.ts',
   ])
     assert.equal(typedPath(folder + '/' + relative, identity), false, relative);
   assert.equal(typedPath('content/history/data/lessons/1/' + id + '/index.ts', identity), false);
@@ -194,6 +199,7 @@ function fixture(callback) {
       sourceBlobSha: info.sourceBlob,
       sourceCommitSha: head,
       publishable: false,
+      sectionOwners: [],
       diagnostics: [{ code: 'pending-scene', severity: 'warning' }],
       files: [
         { path: folder + '/index.ts', kind: 'typescript', content: 'export const lesson = 1;\n' },
