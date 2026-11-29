@@ -5,6 +5,7 @@
  * Source selection uses only the pinned Git comparison and canonical path.
  */
 import fs from 'node:fs';
+import { safeOwnedSourceFile } from '../directMaterialization/source-output-scope.mjs';
 import { github, requireActor, report, safeBranch } from '../courseMaterialization/course-gate.mjs';
 
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/;
@@ -133,24 +134,46 @@ export function sceneScaffoldPath(filename, identity) {
   return { directory: filename.slice(0, filename.lastIndexOf('/')), id: match[3], filename: match[4] };
 }
 
-export function typedPath(filename, identity) {
-  if (sceneScaffoldPath(filename, identity)) return true;
+/**
+ * The renderer's trusted Section owner inventory, not a child's filename,
+ * grants nested ownership. The manifest seals this inventory and the publisher
+ * separately checks that every claimed owner has a canonical index.
+ * Do not infer grants from arbitrary file paths or PR prose.
+ */
+export function typedPath(filename, identity, sectionOwners = [], kind) {
+  const scene = sceneScaffoldPath(filename, identity);
+  if (scene)
+    return kind === undefined || kind === (scene.filename.endsWith('.css') ? 'code' : 'typescript');
   if (
     typeof filename !== 'string' ||
+    typeof identity?.folder !== 'string' ||
     filename.length > 500 ||
     !filename.startsWith(identity.folder + '/') ||
     filename.includes('//') ||
     filename.includes('..') ||
-    filename.includes('\\') ||
-    filename.includes('\0')
-  )
-    return false;
+    filename.includes('\\\\') ||
+    filename.includes('\\0') ||
+    filename.includes('%')
+  ) return false;
   const relative = filename.slice(identity.folder.length + 1);
-  if (['index.ts', 'draft.ts', 'languages.ts', 'constants.ts', 'methodology.md', 'specification.md'].includes(relative))
-    return true;
-  return /^sections\/(?:[A-Za-z][A-Za-z0-9]*\/){1,22}(?:index\.ts|specification\.md|methodology\.md|markdown\.md|[a-z]{2,3}(?:-[A-Za-z0-9]+)?\.md|code\.[A-Za-z0-9]+)$/.test(
-    relative,
-  );
+  if (['index.ts', 'draft.ts', 'languages.ts', 'constants.ts', 'methodology.md', 'specification.md'].includes(relative)) {
+    const expected = relative.endsWith('.md') ? 'markdown' : 'typescript';
+    return kind === undefined || kind === expected || (kind === 'specification' && expected === 'markdown');
+  }
+  if (!relative.startsWith('sections/') || !Array.isArray(sectionOwners)) return false;
+  const parts = relative.split('/');
+  const owner = parts[1];
+  if (
+    parts.length < 3 || typeof owner !== 'string' || owner.length > 64 ||
+    !/^[A-Za-z][A-Za-z0-9]*$/.test(owner) ||
+    ['constructor', 'prototype', '__proto__'].includes(owner.toLowerCase()) ||
+    !sectionOwners.includes(owner)
+  ) return false;
+  const child = parts.slice(2).join('/');
+  // With an explicit kind, enforce extension-kind agreement. When called from
+  // a pure path test, infer only the lexical class, never an ownership grant.
+  const fileKind = kind ?? (child.endsWith('.md') ? 'markdown' : child.split('/').at(-1)?.startsWith('code.') ? 'code' : 'typescript');
+  return safeOwnedSourceFile(child, fileKind);
 }
 
 /** Reject partially forged Scene manifests before privileged Git writes. */
