@@ -12,7 +12,7 @@ import ts from 'typescript';
 
 import { changedFiles } from '../prDiff/changed-files.mjs';
 import { discoverWorkspaces } from '../../runWorkspaceScript/run-workspace-script.mjs';
-import { shouldBuildDependency } from '../../runFastGate/run-fast-gate.mjs';
+import { shouldBuildDependency } from '../workspaceTypecheck/workspace-typecheck.mjs';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const sourcePattern = /\.(?:ts|tsx|mts|cts)$/;

@@ -60,9 +60,9 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$TARGET_BRANCH" == develop ]]; then
-            node scripts/runFastGate/run-fast-gate.mjs "$BASE_SHA" "$HEAD_SHA"
+            node scripts/ci/workspaceTypecheck/workspace-typecheck.mjs "$BASE_SHA" "$HEAD_SHA"
           else
-            node scripts/runFastGate/run-fast-gate.mjs "$BASE_SHA" "$HEAD_SHA" --changed-only
+            node scripts/ci/workspaceTypecheck/workspace-typecheck.mjs "$BASE_SHA" "$HEAD_SHA" --changed-only
           fi
       - name: Report prerequisite package builds
         if: always()
