@@ -35,8 +35,16 @@ function git(args, options = {}) {
 /** Diff only named, canonical Lesson draft blobs in the current PR. */
 export function changedLessonDraftPaths(base, head, exec = git) {
   if (!shaPattern.test(base) || !shaPattern.test(head)) throw Error('Expected 40-character base and head Git SHAs');
-  const output = exec(['diff', '--no-renames', '--name-only', '--diff-filter=ACMR', '-z',
-    base + '...' + head, '--', ':(glob)content/*/data/lessons/*/*/draft.ts']);
+  const output = exec([
+    'diff',
+    '--no-renames',
+    '--name-only',
+    '--diff-filter=ACMR',
+    '-z',
+    base + '...' + head,
+    '--',
+    ':(glob)content/*/data/lessons/*/*/draft.ts',
+  ]);
   return output.toString('utf8').split('\0').filter(Boolean).filter(isCanonicalLessonDraftPath).sort();
 }
 
@@ -58,17 +66,24 @@ export function exactSourceAtCommit(path, head, exec = git) {
 export function authoredLessonStage(sourceText) {
   const source = ts.createSourceFile('draft.ts', sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
   const errors = source.parseDiagnostics ?? [];
-  if (errors.length) throw Error('Malformed authored TypeScript: ' + ts.flattenDiagnosticMessageText(errors[0].messageText, '\n'));
+  if (errors.length)
+    throw Error('Malformed authored TypeScript: ' + ts.flattenDiagnosticMessageText(errors[0].messageText, '\n'));
   let root = source.statements.find(ts.isExportAssignment)?.expression;
   if (root && ts.isIdentifier(root) && root.text === 'draft') {
-    const declaration = source.statements.filter(ts.isVariableStatement)
+    const declaration = source.statements
+      .filter(ts.isVariableStatement)
       .flatMap(statement => [...statement.declarationList.declarations])
       .find(item => ts.isIdentifier(item.name) && item.name.text === 'draft');
     root = declaration?.initializer;
   }
   while (root && ts.isParenthesizedExpression(root)) root = root.expression;
-  if (!root || !ts.isSatisfiesExpression(root) || !ts.isTypeReferenceNode(root.type) ||
-      !ts.isIdentifier(root.type.typeName) || root.type.typeArguments?.length) {
+  if (
+    !root ||
+    !ts.isSatisfiesExpression(root) ||
+    !ts.isTypeReferenceNode(root.type) ||
+    !ts.isIdentifier(root.type.typeName) ||
+    root.type.typeArguments?.length
+  ) {
     throw Error('Lesson draft must export one object satisfying an explicit Stage 1/2 or Course seed type');
   }
   const stage = root.type.typeName.text;
@@ -98,9 +113,8 @@ export function validateLessonEditorialSource(text, path, engine) {
 
 export function run(args, options = {}) {
   const exec = options.exec ?? git;
-  const engine = options.engine ?? require(fileURLToPath(
-    new URL('../../../shared/engine/dist/build.js', import.meta.url),
-  ));
+  const engine =
+    options.engine ?? require(fileURLToPath(new URL('../../../shared/engine/dist/build.js', import.meta.url)));
   let paths, head;
   if (args[0] === '--changed' && args.length === 3) {
     [, , head] = args;
@@ -112,7 +126,8 @@ export function run(args, options = {}) {
     throw Error('Usage: --changed BASE_SHA HEAD_SHA | --file LESSON_DRAFT_PATH --head HEAD_SHA');
   }
 
-  let checked = 0, seeds = 0;
+  let checked = 0,
+    seeds = 0;
   for (const path of paths) {
     try {
       const result = validateLessonEditorialSource(exactSourceAtCommit(path, head, exec), path, engine);
@@ -135,7 +150,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   try {
     run(process.argv.slice(2));
   } catch (error) {
-    process.stderr.write('Lesson draft validation failed: ' + (error instanceof Error ? error.message : String(error)) + '\n');
+    process.stderr.write(
+      'Lesson draft validation failed: ' + (error instanceof Error ? error.message : String(error)) + '\n',
+    );
     process.exitCode = 1;
   }
 }

@@ -199,7 +199,6 @@ const stage2 = {
   },
 } satisfies LessonWorkflowStage2;
 
-
 // Static TypeScript proof of the *root* dynamic-slug limitation.
 // workflowChildren_Schema provides Record<string, unknown> for arbitrary
 // direct placement keys, so this malformed nested Image still satisfies the

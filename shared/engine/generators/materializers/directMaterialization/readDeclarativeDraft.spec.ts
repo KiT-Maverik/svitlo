@@ -5,8 +5,8 @@ import {
   DeclarativeDraftError,
   parseInertDraftSyntax,
   readDeclarativeDraft,
-  readLessonStage1Draft,
   readLessonSeedSyntax,
+  readLessonStage1Draft,
   type DeclarativeDraftEntityKind,
 } from './readDeclarativeDraft';
 
@@ -289,11 +289,18 @@ test('schema diagnostics point to the source path and reject wrong root kind', (
   rejects(draft('lesson'), 'course');
 });
 
-
 test('Course Lesson handoff seed is syntax-checked but never accepted as Lesson Stage 1/2', () => {
-  readLessonSeedSyntax('export default { config: {}, proposal: {}, languageContext: {} } satisfies CourseWorkflowLessonSeed;');
-  assert.throws(() => readLessonSeedSyntax('export default {} satisfies CourseWorkflowLessonSeed;\nprocess.exit(1);'), /Declarative draft structure/);
-  assert.throws(() => readLessonSeedSyntax('export default {} satisfies LessonWorkflowStage2;'), /must satisfy CourseWorkflowLessonSeed/);
+  readLessonSeedSyntax(
+    'export default { config: {}, proposal: {}, languageContext: {} } satisfies CourseWorkflowLessonSeed;',
+  );
+  assert.throws(
+    () => readLessonSeedSyntax('export default {} satisfies CourseWorkflowLessonSeed;\nprocess.exit(1);'),
+    /Declarative draft structure/,
+  );
+  assert.throws(
+    () => readLessonSeedSyntax('export default {} satisfies LessonWorkflowStage2;'),
+    /must satisfy CourseWorkflowLessonSeed/,
+  );
 });
 
 test('intermediate Lesson Stage 1 is validated separately and cannot be materialized as Stage 2', () => {
@@ -321,8 +328,11 @@ test('intermediate Lesson Stage 1 is validated separately and cannot be material
       },
     },
   };
-  const authored = 'import type { LessonWorkflowStage1 } from "@svitlo/engine/build";\n' +
-    'export default ' + JSON.stringify(stage1) + ' satisfies LessonWorkflowStage1;\n';
+  const authored =
+    'import type { LessonWorkflowStage1 } from "@svitlo/engine/build";\n' +
+    'export default ' +
+    JSON.stringify(stage1) +
+    ' satisfies LessonWorkflowStage1;\n';
   assert.equal(readLessonStage1Draft(authored).config.slug, 'pilotLesson');
   assert.throws(() => readDeclarativeDraft(authored, 'lesson'), /must satisfy LessonWorkflowStage2/);
   assert.throws(() => readLessonStage1Draft(authored + 'process.exit(1);'), /Declarative draft structure/);
@@ -362,7 +372,8 @@ test('inert Lesson Stage 2 reader fail-closes on nested content and preserves pe
             },
             production: {
               purpose: 'Explain light occlusion and its observable consequence.',
-              prompt: 'Draw a lamp at the left side of a neutral classroom illustration, an opaque card at the center and a screen on the right; show straight rays stopping at the card and a darker region on the screen.',
+              prompt:
+                'Draw a lamp at the left side of a neutral classroom illustration, an opaque card at the center and a screen on the right; show straight rays stopping at the card and a darker region on the screen.',
             },
           },
         },
@@ -386,16 +397,55 @@ test('inert Lesson Stage 2 reader fail-closes on nested content and preserves pe
   };
   const render = (value: typeof authored) =>
     'import type { LessonWorkflowStage2 } from "@svitlo/engine/build";\n' +
-    'export default ' + JSON.stringify(value) + ' satisfies LessonWorkflowStage2;\n';
+    'export default ' +
+    JSON.stringify(value) +
+    ' satisfies LessonWorkflowStage2;\n';
   assert.equal(readDeclarativeDraft(render(authored), 'lesson').config.slug, 'pilotLesson');
 
   for (const [label, corrupt, message] of [
-    ['missing prompt', (v: typeof authored) => { delete (v.config.intro.config.diagram.production as Partial<typeof v.config.intro.config.diagram.production>).prompt; }, /config.intro.*diagram.*prompt/],
-    ['short prompt', (v: typeof authored) => { v.config.intro.config.diagram.production.prompt = 'Draw a lamp'; }, /config.intro.*diagram.*prompt/],
-    ['absent production', (v: typeof authored) => { delete (v.config.intro.config.diagram as {production?: unknown}).production; }, /config.intro.*diagram/],
-    ['incorrect child kind', (v: typeof authored) => { (v.config.intro.config.diagram.config as {type:string}).type = 'unsupported'; }, /config.intro/],
-    ['missing ordered child', (v: typeof authored) => { v.config.intro.config.children = ['unknownBlock']; }, /config.intro/],
-    ['blank section purpose', (v: typeof authored) => { v.config.intro.production.purpose = '  '; }, /config.intro.*purpose/],
+    [
+      'missing prompt',
+      (v: typeof authored) => {
+        delete (v.config.intro.config.diagram.production as Partial<typeof v.config.intro.config.diagram.production>)
+          .prompt;
+      },
+      /config.intro.*diagram.*prompt/,
+    ],
+    [
+      'short prompt',
+      (v: typeof authored) => {
+        v.config.intro.config.diagram.production.prompt = 'Draw a lamp';
+      },
+      /config.intro.*diagram.*prompt/,
+    ],
+    [
+      'absent production',
+      (v: typeof authored) => {
+        delete (v.config.intro.config.diagram as { production?: unknown }).production;
+      },
+      /config.intro.*diagram/,
+    ],
+    [
+      'incorrect child kind',
+      (v: typeof authored) => {
+        (v.config.intro.config.diagram.config as { type: string }).type = 'unsupported';
+      },
+      /config.intro/,
+    ],
+    [
+      'missing ordered child',
+      (v: typeof authored) => {
+        v.config.intro.config.children = ['unknownBlock'];
+      },
+      /config.intro/,
+    ],
+    [
+      'blank section purpose',
+      (v: typeof authored) => {
+        v.config.intro.production.purpose = '  ';
+      },
+      /config.intro.*purpose/,
+    ],
   ] as const) {
     const candidate = structuredClone(authored);
     corrupt(candidate);

@@ -207,10 +207,19 @@ function parseWithPositions(
   if (typeof sourceText !== 'string' || sourceText.length > MAX_SOURCE_LENGTH) {
     throw new DeclarativeDraftError('limit', 1, 1, 'Source must be a string of at most 4 MiB');
   }
-  if (expectedEntityKind !== 'lesson-stage1' && expectedEntityKind !== 'lesson-seed' && !Object.hasOwn(finalStages, expectedEntityKind)) {
+  if (
+    expectedEntityKind !== 'lesson-stage1' &&
+    expectedEntityKind !== 'lesson-seed' &&
+    !Object.hasOwn(finalStages, expectedEntityKind)
+  ) {
     throw new DeclarativeDraftError('structure', 1, 1, 'Unsupported draft entity kind');
   }
-  const contract = expectedEntityKind === 'lesson-stage1' ? lessonStage1 : expectedEntityKind === 'lesson-seed' ? lessonSeed : finalStages[expectedEntityKind];
+  const contract =
+    expectedEntityKind === 'lesson-stage1'
+      ? lessonStage1
+      : expectedEntityKind === 'lesson-seed'
+        ? lessonSeed
+        : finalStages[expectedEntityKind];
   let source: ts.SourceFile;
   try {
     source = ts.createSourceFile('draft.ts', sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -313,10 +322,7 @@ function rejectStrippedFields(original: DraftValue, parsed: unknown, path: strin
 }
 
 /** Shared *read-only* schema diagnostics, including nested authored paths. */
-function validateParsedDraft<T>(
-  parsedDraft: ReturnType<typeof parseWithPositions>,
-  schema: z.ZodType<T>,
-): T {
+function validateParsedDraft<T>(parsedDraft: ReturnType<typeof parseWithPositions>, schema: z.ZodType<T>): T {
   const { value: original, source, positions } = parsedDraft;
   const parsed = schema.safeParse(original);
   if (!parsed.success) {
@@ -360,5 +366,8 @@ export function readDeclarativeDraft<K extends DeclarativeDraftEntityKind>(
   sourceText: string,
   expectedEntityKind: K,
 ): DeclarativeDraftValue<K> {
-  return validateParsedDraft(parseWithPositions(sourceText, expectedEntityKind), finalStages[expectedEntityKind].schema) as DeclarativeDraftValue<K>;
+  return validateParsedDraft(
+    parseWithPositions(sourceText, expectedEntityKind),
+    finalStages[expectedEntityKind].schema,
+  ) as DeclarativeDraftValue<K>;
 }

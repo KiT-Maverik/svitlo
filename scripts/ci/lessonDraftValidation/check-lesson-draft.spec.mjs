@@ -15,9 +15,11 @@ const head = 'a'.repeat(40);
 const base = 'b'.repeat(40);
 const path = 'content/playground/data/lessons/1/12345678-1234-4234-8234-123456789001/draft.ts';
 const second = 'content/playground/data/lessons/2/12345678-1234-4234-8234-123456789002/draft.ts';
-const stage2 = 'import type { LessonWorkflowStage2 } from "@svitlo/engine/build";\n' +
+const stage2 =
+  'import type { LessonWorkflowStage2 } from "@svitlo/engine/build";\n' +
   'export default { config: {}, production: {} } satisfies LessonWorkflowStage2;\n';
-const stage1 = 'import type { LessonWorkflowStage1 } from "@svitlo/engine/build";\n' +
+const stage1 =
+  'import type { LessonWorkflowStage1 } from "@svitlo/engine/build";\n' +
   'export default { config: {}, production: {} } satisfies LessonWorkflowStage1;\n';
 
 test('only canonical Lesson root drafts are selected, not bank or changed arbitrary paths', () => {
@@ -28,16 +30,27 @@ test('only canonical Lesson root drafts are selected, not bank or changed arbitr
     path.replace('/draft.ts', '/flashcards/draft.ts'),
     path.replace('/data/', '/../data/'),
     'content/playground/data/courses/1/12345678-1234-4234-8234-123456789001/draft.ts',
-  ]) assert.equal(isCanonicalLessonDraftPath(invalid), false, invalid);
-  const list = changedLessonDraftPaths(base, head, () => Buffer.from(second + '\0' + path + '\0' +
-    'content/playground/data/lessons/1/12345678-1234-4234-8234-123456789001/questions/draft.ts\0'));
+  ])
+    assert.equal(isCanonicalLessonDraftPath(invalid), false, invalid);
+  const list = changedLessonDraftPaths(base, head, () =>
+    Buffer.from(
+      second +
+        '\0' +
+        path +
+        '\0' +
+        'content/playground/data/lessons/1/12345678-1234-4234-8234-123456789001/questions/draft.ts\0',
+    ),
+  );
   assert.deepEqual(list, [path, second]);
   assert.throws(() => changedLessonDraftPaths('oops', head, () => Buffer.alloc(0)), /SHAs/);
 });
 
 test('reads only a pinned regular Git blob with valid UTF-8 and canonical path', () => {
   const contents = Buffer.from(stage2);
-  const objectSha = createHash('sha1').update('blob ' + contents.length + '\0').update(contents).digest('hex');
+  const objectSha = createHash('sha1')
+    .update('blob ' + contents.length + '\0')
+    .update(contents)
+    .digest('hex');
   const calls = [];
   const execute = args => {
     calls.push(args[0]);
@@ -47,21 +60,38 @@ test('reads only a pinned regular Git blob with valid UTF-8 and canonical path',
   };
   assert.equal(exactSourceAtCommit(path, head, execute), stage2);
   assert.deepEqual(calls, ['ls-tree', 'cat-file']);
-  assert.throws(() => exactSourceAtCommit(path, head, () => Buffer.from('120000 blob ' + objectSha + '\t' + path + '\0')), /regular/);
-  assert.throws(() => exactSourceAtCommit(path, head, args => args[0] === 'ls-tree' ?
-    Buffer.from('100644 blob ' + objectSha + '\t' + path + '\0') : Buffer.from([0xc3,0x28])), /UTF-8/);
+  assert.throws(
+    () => exactSourceAtCommit(path, head, () => Buffer.from('120000 blob ' + objectSha + '\t' + path + '\0')),
+    /regular/,
+  );
+  assert.throws(
+    () =>
+      exactSourceAtCommit(path, head, args =>
+        args[0] === 'ls-tree'
+          ? Buffer.from('100644 blob ' + objectSha + '\t' + path + '\0')
+          : Buffer.from([0xc3, 0x28]),
+      ),
+    /UTF-8/,
+  );
 });
 
 test('AST stage selection supports Stage 1/2 and Course seeds but not executable or unknown root type', () => {
   assert.equal(authoredLessonStage(stage2), 'LessonWorkflowStage2');
   assert.equal(authoredLessonStage(stage1), 'LessonWorkflowStage1');
-  assert.equal(authoredLessonStage('const draft = {} satisfies LessonWorkflowStage2; export default draft;'), 'LessonWorkflowStage2');
-  assert.equal(authoredLessonStage('export default {} satisfies CourseWorkflowLessonSeed;'), 'CourseWorkflowLessonSeed');
+  assert.equal(
+    authoredLessonStage('const draft = {} satisfies LessonWorkflowStage2; export default draft;'),
+    'LessonWorkflowStage2',
+  );
+  assert.equal(
+    authoredLessonStage('export default {} satisfies CourseWorkflowLessonSeed;'),
+    'CourseWorkflowLessonSeed',
+  );
   for (const invalid of [
     'export default {} satisfies LessonWorkflowStage9;',
     'export default evil();',
     'export default { x: } satisfies LessonWorkflowStage2;',
-  ]) assert.throws(() => authoredLessonStage(invalid));
+  ])
+    assert.throws(() => authoredLessonStage(invalid));
 });
 
 test('correct stage-specific Reader dispatch and no materialization or runtime imports of candidate code', () => {
@@ -77,14 +107,29 @@ test('correct stage-specific Reader dispatch and no materialization or runtime i
   const seed = 'export default {} satisfies CourseWorkflowLessonSeed;';
   assert.equal(validateLessonEditorialSource(seed, path, engine).skipped, true);
   assert.deepEqual(calls, ['stage1:' + stage1.length, 'stage2:lesson:' + stage2.length, 'seed:' + seed.length]);
-  assert.throws(() => validateLessonEditorialSource(stage2, path, { readDeclarativeDraft: () => { throw Error('config.intro.production.prompt missing'); } }), /config.intro.production.prompt/);
+  assert.throws(
+    () =>
+      validateLessonEditorialSource(stage2, path, {
+        readDeclarativeDraft: () => {
+          throw Error('config.intro.production.prompt missing');
+        },
+      }),
+    /config.intro.production.prompt/,
+  );
 });
 
 test('two changed source stages validate against distinct readers without pretending a Course seed passed', () => {
   const seed = 'export default {} satisfies CourseWorkflowLessonSeed;';
-  const sources = new Map([[path, stage2], [second, seed]]);
-  const blobFor = value => createHash('sha1').update('blob ' + Buffer.byteLength(value) + '\0').update(value).digest('hex');
-  const ids = new Map([...sources].map(([p,text]) => [blobFor(text), text]));
+  const sources = new Map([
+    [path, stage2],
+    [second, seed],
+  ]);
+  const blobFor = value =>
+    createHash('sha1')
+      .update('blob ' + Buffer.byteLength(value) + '\0')
+      .update(value)
+      .digest('hex');
+  const ids = new Map([...sources].map(([p, text]) => [blobFor(text), text]));
   const execute = args => {
     if (args[0] === 'diff') return Buffer.from(path + '\0' + second + '\0');
     if (args[0] === 'ls-tree') {
@@ -97,7 +142,11 @@ test('two changed source stages validate against distinct readers without preten
   let parsed = 0;
   const result = run(['--changed', base, head], {
     exec: execute,
-    engine: { readDeclarativeDraft: () => parsed++, readLessonStage1Draft: () => parsed++, readLessonSeedSyntax: () => {} },
+    engine: {
+      readDeclarativeDraft: () => parsed++,
+      readLessonStage1Draft: () => parsed++,
+      readLessonSeedSyntax: () => {},
+    },
   });
   assert.deepEqual(result, { checked: 1, seeds: 1 });
   assert.equal(parsed, 1);

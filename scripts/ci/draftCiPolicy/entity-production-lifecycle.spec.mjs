@@ -8,12 +8,36 @@ import { readFileSync } from 'node:fs';
 
 const text = name => readFileSync(new URL('../../../' + name, import.meta.url), 'utf8');
 const workflows = [
-  ['course', 'studio/skills/course-workflow/create-course-flow.skill.md', 'scripts/ci/courseMaterialization/typed-course-gate.mjs'],
-  ['lesson', 'studio/skills/lesson-workflow/create-lesson-flow.skill.md', 'scripts/ci/lessonMaterialization/lesson-typed-gate.mjs'],
-  ['episode', 'studio/skills/episode-workflow/create-episode-flow.skill.md', 'scripts/ci/episodeMaterialization/episode-gate.mjs'],
-  ['assessment', 'studio/skills/assessment-workflow/create-assessment-flow.skill.md', 'scripts/ci/assessmentMaterialization/assessment-gate.mjs'],
-  ['questions', 'studio/skills/lesson-workflow/create-questions-flow.skill.md', 'scripts/ci/bankMaterialization/bank-typed-gate.mjs'],
-  ['flashcards', 'studio/skills/lesson-workflow/create-flashcards-flow.skill.md', 'scripts/ci/bankMaterialization/bank-typed-gate.mjs'],
+  [
+    'course',
+    'studio/skills/course-workflow/create-course-flow.skill.md',
+    'scripts/ci/courseMaterialization/typed-course-gate.mjs',
+  ],
+  [
+    'lesson',
+    'studio/skills/lesson-workflow/create-lesson-flow.skill.md',
+    'scripts/ci/lessonMaterialization/lesson-typed-gate.mjs',
+  ],
+  [
+    'episode',
+    'studio/skills/episode-workflow/create-episode-flow.skill.md',
+    'scripts/ci/episodeMaterialization/episode-gate.mjs',
+  ],
+  [
+    'assessment',
+    'studio/skills/assessment-workflow/create-assessment-flow.skill.md',
+    'scripts/ci/assessmentMaterialization/assessment-gate.mjs',
+  ],
+  [
+    'questions',
+    'studio/skills/lesson-workflow/create-questions-flow.skill.md',
+    'scripts/ci/bankMaterialization/bank-typed-gate.mjs',
+  ],
+  [
+    'flashcards',
+    'studio/skills/lesson-workflow/create-flashcards-flow.skill.md',
+    'scripts/ci/bankMaterialization/bank-typed-gate.mjs',
+  ],
 ];
 
 test('all six production Skills retain Draft through intermediate stage and materialization', () => {
