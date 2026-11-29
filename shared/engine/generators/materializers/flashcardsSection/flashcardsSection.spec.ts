@@ -63,6 +63,25 @@ test('flashcards: delegates exact subtree and preserves explicit collection/orde
   assert.match(root, new RegExp(id('03')));
   assert.deepEqual(config, input(), 'input must remain unchanged');
 });
+test('flashcards: empty Section-owned Block map preserves independent bank blockers', () => {
+  const { prompt: _unused, ...source } = input();
+  void _unused;
+  const config = { ...source, children: [], params: { ...source.params, selection: { ...source.params.selection, flashcardIds: [] } } };
+  const output = materializeFlashcardsSection(config as Parameters<typeof materializeFlashcardsSection>[0], {
+    documentLanguage: 'en',
+    languagesImport: './languages',
+    renderContentBlock: () => {
+      throw new Error('Empty flashcards must not render a Section-owned Block');
+    },
+  });
+  const root = output.files.find(file => file.path === 'index.ts')?.content ?? '';
+  assert.match(root, /, {}, typeof languages>/);
+  assert.doesNotMatch(root, /const __blocks/);
+  assert.match(root, /TODO \(BLOCKER\)/);
+  assert.doesNotMatch(root, /feedc0de-/);
+  assert(output.diagnostics.length > 0);
+});
+
 test('flashcards: fails closed for invalid ordering, identifiers and path escapes', () => {
   const config = input();
   config.children = [];
