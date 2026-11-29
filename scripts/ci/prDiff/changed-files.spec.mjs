@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, rmSync, renameSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { changedFiles } from './changed-files.mjs';
+import { changedFiles, changedFileStatuses } from './changed-files.mjs';
 
 test('merge-base diff excludes base-only files and preserves renamed/deleted PR paths', () => {
   const cwd = mkdtempSync(join(tmpdir(), 'svitlo-pr-diff-'));
@@ -40,6 +40,15 @@ test('merge-base diff excludes base-only files and preserves renamed/deleted PR 
     git('commit', '-m', 'base advances');
     const base = git('rev-parse', 'HEAD');
     assert.deepEqual(changedFiles(base, head, cwd).sort(), ['feature.ts', 'new-name.ts', 'removed.ts', 'renamed.ts']);
+    assert.deepEqual(
+      changedFileStatuses(base, head, cwd).sort((a, b) => a.path.localeCompare(b.path)),
+      [
+        { status: 'A', path: 'feature.ts' },
+        { status: 'A', path: 'new-name.ts' },
+        { status: 'D', path: 'removed.ts' },
+        { status: 'D', path: 'renamed.ts' },
+      ].sort((a, b) => a.path.localeCompare(b.path)),
+    );
     assert.ok(git('diff', '--name-only', base, head).includes('only-on-base.ts'));
     git('merge', '--no-ff', 'feature', '-m', 'merge feature');
     const merged = git('rev-parse', 'HEAD');
