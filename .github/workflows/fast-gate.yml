@@ -89,7 +89,7 @@ jobs:
           node-version: '26'
           cache: npm
 
-      - name: Install pinned dependencies for typechecking
+      - name: Install pinned dependencies for Ready and manual diagnostics
         if: steps.reuse.outputs.reuse != 'true' && steps.scope.outputs.run == 'true' && (github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft)
         run: node scripts/ci/quietRun/quiet-run.mjs -- npm ci --no-audit --no-fund
 
