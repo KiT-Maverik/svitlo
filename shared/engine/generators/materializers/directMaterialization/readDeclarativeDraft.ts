@@ -327,16 +327,17 @@ function rejectStrippedFields(original: DraftValue, parsed: unknown, path: strin
  * This changes diagnostics only; the canonical Zod success/failure is unchanged.
  */
 function actionableIssue(issue: z.ZodIssue, parentPath: PropertyKey[] = []): { path: PropertyKey[]; message: string } {
-  const path = issue.path.length >= parentPath.length && parentPath.every((part, i) => issue.path[i] === part)
-    ? [...issue.path]
-    : [...parentPath, ...issue.path];
+  const path =
+    issue.path.length >= parentPath.length && parentPath.every((part, i) => issue.path[i] === part)
+      ? [...issue.path]
+      : [...parentPath, ...issue.path];
   if (issue.code === 'invalid_union') {
     const alternatives = issue.errors
       .filter(branch => branch.length > 0)
       .map(branch => {
         const flattened = branch.map(child => actionableIssue(child, path));
-        const discriminatorErrors = branch.filter(child =>
-          child.code === 'invalid_value' && child.path.at(-1) === 'type',
+        const discriminatorErrors = branch.filter(
+          child => child.code === 'invalid_value' && child.path.at(-1) === 'type',
         ).length;
         return {
           flattened,
@@ -345,10 +346,8 @@ function actionableIssue(issue: z.ZodIssue, parentPath: PropertyKey[] = []): { p
           deepest: Math.max(...flattened.map(child => child.path.length)),
         };
       })
-      .sort((a, b) =>
-        a.discriminatorErrors - b.discriminatorErrors ||
-        a.issueCount - b.issueCount ||
-        b.deepest - a.deepest,
+      .sort(
+        (a, b) => a.discriminatorErrors - b.discriminatorErrors || a.issueCount - b.issueCount || b.deepest - a.deepest,
       );
     if (alternatives.length) {
       return alternatives[0].flattened.sort((a, b) => b.path.length - a.path.length)[0];
