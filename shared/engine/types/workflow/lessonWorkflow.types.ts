@@ -122,7 +122,11 @@ export type LessonWorkflowNodeProduction = z.infer<typeof optionalContentProduct
 /** Each parent kind has a concrete strict production contract; reuse only
  * small field fragments, not a universal optional-only production bag. */
 const purposeBriefFields = { purpose: brief_Schema, specification: brief_Schema.optional() };
-const intentBriefFields = { pedagogicalIntent: brief_Schema, specification: brief_Schema.optional() };
+const intentBriefFields = {
+  pedagogicalIntent: brief_Schema,
+  purpose: brief_Schema.optional(),
+  specification: brief_Schema.optional(),
+};
 const contentSectionProduction_Schema = z.strictObject({ ...purposeBriefFields });
 const practiceSectionProduction_Schema = z.strictObject({ ...purposeBriefFields });
 const codingTaskSectionProduction_Schema = z.strictObject({ ...purposeBriefFields });
