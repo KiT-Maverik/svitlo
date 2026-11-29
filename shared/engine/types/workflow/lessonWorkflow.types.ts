@@ -74,7 +74,7 @@ export type LessonWorkflowStage1 = z.infer<typeof lessonWorkflowStage1_Schema>;
  */
 export type LessonWorkflowOrdered<Child> = { children: string[] } & Record<string, Child | string[]>;
 
-export /** Zod 4 union branches are relative to the nested child. Preserve the
+/** Zod 4 union branches are relative to the nested child. Preserve the
  * closest matching discriminator branch before remapping to its owning slug:
  * otherwise nested failures collapse to the unhelpful "Invalid input".
  */
@@ -97,7 +97,7 @@ function nestedChildIssue(issue: z.ZodIssue): { path: PropertyKey[]; message: st
   };
 }
 
-function workflowChildren_Schema<Metadata extends z.ZodObject, Child extends z.ZodType>(
+export function workflowChildren_Schema<Metadata extends z.ZodObject, Child extends z.ZodType>(
   metadata: Metadata,
   child: Child,
 ) {
