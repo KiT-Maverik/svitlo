@@ -16,12 +16,7 @@ owns deterministic TS materialization; independent Assessment/QA/Development
 Reviewers own their respective review decisions; [Technical Translator](../../personas/technical-translator.persona.md)
 and an independent linguistic reviewer own localization.
 
-Read root AGENTS.md/README.md, Studio GitHub labels policy and actual
-Engine Config/Props, UI Kit Question renderer, [Lesson entity](../../docs/entities/lesson.md),
-[Section entity](../../docs/entities/section.md), [bank separation](../../docs/architecture/lesson-assessment-bank-separation.md),
-[UUID addressing](../../docs/architecture/entity-uuid-addressing.md),
-[internationalization/accessibility](../../docs/architecture/internationalization-and-accessibility.md),
-and the [Question authoring standard](./create-lesson-questions.skill.md).
+Read root AGENTS.md/README.md, the Studio GitHub labels policy, [Lesson entity](../../docs/entities/lesson.md), [Section entity](../../docs/entities/section.md), [bank separation](../../docs/architecture/lesson-assessment-bank-separation.md), [UUID addressing](../../docs/architecture/entity-uuid-addressing.md), [internationalization/accessibility](../../docs/architecture/internationalization-and-accessibility.md), and the [Question authoring standard](./create-lesson-questions.skill.md), which gives a concise supported-type/method authoring interface. **Stages 1–4** inspect approved educational source and real bank evidence, not Engine Config/Props or UI Kit renderer internals. **Stage 5 Coding Agent** reads the actual technical contracts, code, materializer and tests and verifies implementation support; Draft CI is not proof that technical checks ran.
 A historical content.yaml or compulsory production Issue is NOT a
 current prerequisite for this PR-based workflow.
 
@@ -187,9 +182,7 @@ fabricate upstream references or automatically rewrite Section registries.
 
 A different specialist agent/chat context independently reviews the **entire**
 Stage 3 typed source and every proposed local Quiz design at a pinned baseline
-SHA. Check real correct-answer models, distractors/answer variants, method and
-outcome coverage, unsupported grading, nonredundancy, source locales,
-accessibility restrictions, media needs and upstream-bank dependencies.
+SHA. Judge the correct-answer evidence, plausible misconception-based distractors and variants, assessment-method/outcome coverage, fair grading intent, nonredundancy, language, equivalent accessible evidence, media purpose and upstream-bank ownership. **Do not manually audit renderer/Engine internals, run TypeScript/Zod/CI or certify runtime grading support**; record concrete technical dependencies for Stage 5 Coding Agent and applicable Ready CI.
 The independent reviewer **edits and corrects that same typed bank source**
 within the same Questions PR under Assessment Architect authority; no separate
 review PR, approval properties on Config/Props, `Stage4` authoring type or
