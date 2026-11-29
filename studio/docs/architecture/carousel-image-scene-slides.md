@@ -15,15 +15,13 @@ records a historical layout prototype, not a current source template.
   domain Data; a UI adapter projects ordered `slides[]` into presentation Props.
   Child identity, type, locale scope and ordered placement are preserved.
 - The typed Stage 6.1 Lesson materializer places each slide under the Carousel's
-  `slides/<slug>/` child path; there are no per-kind `images/` or `scenes/` wrappers:
+  `slides/<slug>.ts` when that slide emits only a TypeScript module; a slide with actual sidecar files retains `slides/<slug>/index.ts`. There are no per-kind `images/` or `scenes/` wrappers:
 
 ```text
 sections/<sectionSlug>/<carouselSlug>/
   index.ts                         # defineCarousel
-  slides/<imageSlideSlug>/
-    index.ts                       # defineImage and removable media brief comment
-  slides/<sceneSlideSlug>/
-    index.ts                       # defineScene; executable Scene draft is textbook-scoped
+  slides/<imageSlideSlug>.ts       # defineImage and removable media brief comment
+  slides/<sceneSlideSlug>.ts       # defineScene; executable Scene draft is textbook-scoped
 ```
 
 The Image slide's reviewed `production` brief appears **after** its

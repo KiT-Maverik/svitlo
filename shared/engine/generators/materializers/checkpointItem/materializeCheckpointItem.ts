@@ -2,6 +2,7 @@ import type { ContentBlock_CheckpointItem_Config } from '../../../configurators/
 import type { ContentBlock_Text_Config } from '../../../configurators/contentBlocks/primitive/defineText/defineText.schemas';
 import type { CheckpointAnswerSource } from '../checkpointAnswer/materializeCheckpointAnswer';
 import { createSourceIdentifierRegistry, renderSourceItem } from '../sourceIdentifiers.mjs';
+import { assertChildSourceOwnership } from '../sourceLayout';
 
 export type CheckpointItemSource = Omit<ContentBlock_CheckpointItem_Config, 'question' | 'answer'> & {
   question: ContentBlock_Text_Config;
@@ -102,8 +103,9 @@ export function materializeCheckpointItem(
     [question, prefix + 'question'],
     [answer, prefix + 'answer'],
   ] as const) {
+    assertChildSourceOwnership(result.files, ownedDirectory, 'CheckpointItem');
     for (const file of result.files) {
-      if (!file.path.startsWith(ownedDirectory + '/')) {
+      if (file.path !== ownedDirectory + '.ts' && !file.path.startsWith(ownedDirectory + '/')) {
         throw new Error('CheckpointItem: child emitted a file outside its owned directory: ' + file.path);
       }
       if (paths.has(file.path) || file.path === prefix + 'index.ts') {

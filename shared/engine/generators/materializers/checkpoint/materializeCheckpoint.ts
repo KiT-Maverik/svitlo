@@ -1,6 +1,7 @@
 import type { ContentBlock_Checkpoint_Config } from '../../../configurators/contentBlocks/composite/defineCheckpoint/defineCheckpoint.schemas';
 import type { CheckpointItemSource } from '../checkpointItem/materializeCheckpointItem';
 import { createSourceIdentifierRegistry, renderSourceItem } from '../sourceIdentifiers.mjs';
+import { assertChildSourceOwnership } from '../sourceLayout';
 
 export type CheckpointSource = ContentBlock_Checkpoint_Config & { children: string[] };
 export type CheckpointFile = {
@@ -136,10 +137,11 @@ export function materializeCheckpoint(config: CheckpointSource, context: Checkpo
       throw new Error('Checkpoint.children.' + key + ': child materializer returned invalid export');
     }
     const name = claim(result.exportName, 'children.' + key);
+    assertChildSourceOwnership(result.files, target, 'Checkpoint.children.' + key);
     imports.push('import { ' + name + ' } from ' + JSON.stringify('./' + key) + ';');
     entries.push('    ' + renderSourceItem(key, name) + ',');
     for (const f of result.files) {
-      if (!f.path.startsWith(target + '/')) {
+      if (f.path !== target + '.ts' && !f.path.startsWith(target + '/')) {
         throw new Error('Checkpoint.children.' + key + ': child emitted a file outside its owned directory: ' + f.path);
       }
       if (paths.has(f.path) || f.path === (directory ? directory + '/' : '') + 'index.ts') {

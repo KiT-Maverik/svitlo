@@ -79,7 +79,10 @@ test('only the canonical Lesson-owned Stage 6 output tree is writable', () => {
     'constants.ts',
     'methodology.md',
     'specification.md',
+    'sections/index.ts',
     'sections/intro/index.ts',
+    'sections/intro/prompt.ts',
+    'sections/intro/slides/diagram.ts',
     'sections/intro/content/items/prompt/index.ts',
     'sections/intro/content/items/prompt/specification.md',
     'sections/quiz/index.ts',
@@ -211,6 +214,24 @@ function fixture(callback) {
     fs.rmSync(root, { recursive: true, force: true });
   }
 }
+
+test('trusted manifest seals Section barrel and flat child modules without weakening ownership', () =>
+  fixture(({ root, info, plan, tracked }) => {
+    plan.sectionOwners = ['intro'];
+    for (const leaf of ['sections/index.ts', 'sections/intro/index.ts', 'sections/intro/prompt.ts']) {
+      plan.files.push({
+        path: folder + '/' + leaf,
+        kind: 'typescript',
+        content: 'export const verified = 1;\n',
+      });
+    }
+    const manifest = typedManifest(plan, info, original, tracked, root);
+    assert(manifest.entries.some(entry => entry.path === folder + '/sections/index.ts'));
+    assert(manifest.entries.some(entry => entry.path === folder + '/sections/intro/prompt.ts'));
+    assert.equal(verifyTypedManifest(manifest, info, root, tracked, original), manifest.entries.length);
+    const forged = { ...plan, files: [...plan.files, { path: folder + '/sections/other/attack.ts', kind: 'typescript', content: 'bad' }] };
+    assert.throws(() => typedManifest(forged, info, original, tracked, root), /out-of-scope/);
+  }));
 
 test('candidate checkout must have the pinned HEAD, clean files and no symlink source', () =>
   fixture(({ root, info }) => {

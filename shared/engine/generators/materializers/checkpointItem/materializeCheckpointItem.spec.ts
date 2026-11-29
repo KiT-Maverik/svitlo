@@ -54,6 +54,26 @@ test('CheckpointItem delegates its enabled Text question and identified Answer i
   assert.deepEqual(result, materializeCheckpointItem(item(), context()));
 });
 
+test('CheckpointItem emits a flat question.ts while preserving its complex Answer directory', () => {
+  const options = context();
+  const result = materializeCheckpointItem(item(), {
+    ...options,
+    renderQuestion: (_config: unknown, directory: string) => ({
+      exportName: 'prompt',
+      files: [{ path: directory + '.ts', content: 'export const prompt = {};\n', kind: 'typescript' as const }],
+      diagnostics: [],
+    }),
+  });
+  assert.deepEqual(result.files.map(file => file.path), [
+    'first/question.ts',
+    'first/answer/index.ts',
+    'first/index.ts',
+  ]);
+  const source = result.files.at(-1)?.content ?? '';
+  assert.match(source, /from "\.\/question"/);
+  assert.match(source, /from "\.\/answer"/);
+});
+
 test('CheckpointItem rejects an incorrect or disabled question, missing answer and reused UUID', () => {
   assert.throws(
     () => materializeCheckpointItem({ ...item(), question: { ...item().question, type: 'scene' as never } }, context()),

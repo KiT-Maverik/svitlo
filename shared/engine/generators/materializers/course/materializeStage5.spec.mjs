@@ -949,7 +949,7 @@ test('new Course-owned Section and Text block materialize below an overridden Le
   const plan = materializeCourse(reviewed, opts);
   const wrapper = plan.files.find(file => file.path === root + '/reused/index.ts')?.content;
   const section = plan.files.find(file => file.path === root + '/reused/sections/practice/index.ts')?.content;
-  const block = plan.files.find(file => file.path === root + '/reused/sections/practice/message/index.ts')?.content;
+  const block = plan.files.find(file => file.path === root + '/reused/sections/practice/message.ts')?.content;
   assert.match(wrapper ?? '', /import \{ practice \} from "\.\/sections\/practice"/);
   assert.match(wrapper ?? '', /,\s*(?:practice|"practice"\s*:\s*practice)\}\s+satisfies CourseLessonBoundPatch/);
   assert.match(section ?? '', /defineContentSection/);
@@ -986,9 +986,9 @@ test('new Course-owned Section and Text block materialize below an overridden Le
     assert(sources.every(file => file.content.includes('TODO (BLOCKER):')));
   }
   assert.ok(plan.diagnostics.filter(d => d.code === 'pending-scene').length >= 2);
-  assert.ok(plan.files.some(file => file.path.endsWith('/directScene/index.ts')));
+  assert.ok(plan.files.some(file => file.path.endsWith('/directScene.ts')));
   assert.ok(plan.files.some(file => file.path.endsWith('/checkpoint/index.ts')));
-  assert.ok(plan.files.some(file => file.path.endsWith('/nestedScene/index.ts')));
+  assert.ok(plan.files.some(file => file.path.endsWith('/nestedScene.ts')));
   assert.ok(
     plan.files.every(file => !file.path.startsWith('content/playground/data/lessons/')),
     'new Section cannot mutate standalone Lesson',

@@ -10,6 +10,7 @@ import type { ContentBlock_Video_Config } from '../../../configurators/contentBl
 import type { ContentBlock_Youtube_Config } from '../../../configurators/contentBlocks/primitive/defineYoutube/defineYoutube.schemas';
 import type { SceneSource } from '../scene/materializeScene';
 import { createSourceIdentifierRegistry, renderSourceItem } from '../sourceIdentifiers.mjs';
+import { assertChildSourceOwnership } from '../sourceLayout';
 
 export type CheckpointAnswerBlockSource =
   | ContentBlock_Audio_Config
@@ -145,10 +146,11 @@ export function materializeCheckpointAnswer(config: CheckpointAnswerSource, cont
       throw new Error('CheckpointAnswer.children.' + key + ': invalid delegate export');
     }
     const name = claim(result.exportName, 'children.' + key);
+    assertChildSourceOwnership(result.files, target, 'CheckpointAnswer.children.' + key);
     imports.push('import { ' + name + ' } from ' + JSON.stringify('./' + key) + ';');
     items.push('    ' + renderSourceItem(key, name) + ',');
     for (const file of result.files) {
-      if (!file.path.startsWith(target + '/')) {
+      if (file.path !== target + '.ts' && !file.path.startsWith(target + '/')) {
         throw new Error(
           'CheckpointAnswer.children.' + key + ': child emitted a file outside its owned directory: ' + file.path,
         );

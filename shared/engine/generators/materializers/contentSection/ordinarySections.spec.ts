@@ -106,6 +106,35 @@ for (const { kind, render } of suites) {
     assert.deepEqual(config, input(sectionType), 'input must remain unchanged');
   });
 
+
+  test(sectionType + ': empty Section has no redundant __blocks declaration', () => {
+    const { prompt: _unused, ...metadata } = input(sectionType);
+    void _unused;
+    const result = render({ ...metadata, children: [] }, {
+      ...options,
+      renderContentBlock: () => {
+        throw new Error('Empty Section should not delegate any ContentBlock');
+      },
+    });
+    const source = result.files.find(file => file.path === 'sections/introduction/index.ts')?.content ?? '';
+    assert.doesNotMatch(source, /const __blocks/);
+    assert.match(source, /, {}, typeof languages>/);
+  });
+
+  test(sectionType + ': accepts direct child <slug>.ts without weakening source ownership', () => {
+    const result = render(input(sectionType), {
+      ...options,
+      renderContentBlock: (child: ChildConfig, opts: { directory: string }) => ({
+        exportName: child.slug,
+        files: [{ path: opts.directory + '.ts', kind: 'typescript' as const, content: '// single source\n' }],
+        diagnostics: [],
+      }),
+    });
+    assert(result.files.some(file => file.path === 'sections/introduction/prompt.ts'));
+    const source = result.files.find(file => file.path === 'sections/introduction/index.ts')?.content ?? '';
+    assert.match(source, /import \{ prompt \} from "\.\/prompt"/);
+  });
+
   test(sectionType + ': fails closed for invalid ordering, identifiers and path escapes', () => {
     const config = input(sectionType);
     config.children = [];

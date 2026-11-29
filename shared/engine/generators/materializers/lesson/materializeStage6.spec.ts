@@ -432,10 +432,11 @@ test('reviewed source yields deterministic ordinary Lesson and nested Section/Co
     paths.filter(path => path.endsWith('index.ts')).sort(),
     [
       folder + 'index.ts',
+      folder + 'sections/index.ts',
       folder + 'sections/introduction/index.ts',
-      folder + 'sections/introduction/prompt/index.ts',
     ].sort(),
   );
+  assert(paths.includes(folder + 'sections/introduction/prompt.ts'));
   assert(paths.includes(folder + 'methodology.md'));
   assert(!paths.includes(folder + 'specification.md'));
   assert(paths.includes(folder + 'constants.ts'));
@@ -1255,14 +1256,14 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
   assert.deepEqual(plan.sectionOwners, ['introduction', 'quest']);
   assert.deepEqual(plan, materializeLessonStage6(fixture, options));
   const generatedVideo =
-    plan.files.find(file => file.path === folder + 'sections/introduction/video/index.ts')?.content ?? '';
+    plan.files.find(file => file.path === folder + 'sections/introduction/video.ts')?.content ?? '';
   assert.match(generatedVideo, /# hasSpeech[\s\S]*false/);
   assert.match(generatedVideo, /# storyboard[\s\S]*First show/);
   const generatedAudio =
-    plan.files.find(file => file.path === folder + 'sections/introduction/audio/index.ts')?.content ?? '';
+    plan.files.find(file => file.path === folder + 'sections/introduction/audio.ts')?.content ?? '';
   assert.match(generatedAudio, /# script[\s\S]*Listen as we describe/);
   const generatedImage =
-    plan.files.find(file => file.path === folder + 'sections/introduction/image/index.ts')?.content ?? '';
+    plan.files.find(file => file.path === folder + 'sections/introduction/image.ts')?.content ?? '';
   assert.match(generatedImage, /# purpose[\s\S]*Explain the diagram/);
   const generatedQuestScene =
     plan.files.find(
@@ -1274,6 +1275,10 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
   assert.match(lessonRoot, /TODO \(BLOCKER\): Implement and verify Quest runtime support or remove the Quest/);
   assert.doesNotMatch(lessonRoot, /child_section_items_quest|\.\/sections\/quest/);
   assert.match(lessonRoot, /"children": \["introduction"\]/);
+  const runtimeBarrel = plan.files.find(file => file.path === folder + 'sections/index.ts')?.content ?? '';
+  assert.match(runtimeBarrel, /export \{ introduction \}/);
+  assert.doesNotMatch(runtimeBarrel, /quest/);
+  assert(plan.files.some(file => file.path.endsWith('/sections/quest/stages/start/video/medium.ts')));
   assert(plan.files.some(file => file.path === folder + 'sections/quest/index.ts'));
   assert(plan.files.some(file => file.path === folder + 'sections/quest/stages.ts'));
   assert(plan.files.some(file => file.path === folder + 'sections/quest/tasks.ts'));
@@ -1380,11 +1385,11 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
   );
   assert(pending.every(item => item.severity === 'warning' && item.message.includes('verified')));
   for (const [path, extension] of [
-    ['sections/introduction/image/index.ts', 'webp'],
-    ['sections/introduction/video/index.ts', 'mp4'],
-    ['sections/introduction/video/index.ts', 'webp'],
-    ['sections/introduction/audio/index.ts', 'mp3'],
-    ['sections/introduction/subtitles/index.ts', 'vtt'],
+    ['sections/introduction/image.ts', 'webp'],
+    ['sections/introduction/video.ts', 'mp4'],
+    ['sections/introduction/video.ts', 'webp'],
+    ['sections/introduction/audio.ts', 'mp3'],
+    ['sections/introduction/subtitles.ts', 'vtt'],
   ]) {
     const source = plan.files.find(file => file.path === folder + path)?.content ?? '';
     assert.match(
@@ -1394,13 +1399,13 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
   }
   for (const path of ['link', 'embed']) {
     const source =
-      plan.files.find(file => file.path === folder + 'sections/introduction/' + path + '/index.ts')?.content ?? '';
+      plan.files.find(file => file.path === folder + 'sections/introduction/' + path + '.ts')?.content ?? '';
     assert.match(
       source,
       /TODO \(BLOCKER\): Supply and verify the YouTube URL, access and captions before publication\.\n"00000000-0000-0000-0000-000000000000"/,
     );
   }
-  const carouselSlide = plan.files.find(file => file.path.endsWith('/carousel/slides/slide/index.ts'))?.content ?? '';
+  const carouselSlide = plan.files.find(file => file.path.endsWith('/carousel/slides/slide.ts'))?.content ?? '';
   assert.match(carouselSlide, new RegExp(id('29') + '\\.png'));
   assert.match(carouselSlide, /An accessible diagram/);
   assert.doesNotMatch(carouselSlide, /Український опис/);
@@ -1414,7 +1419,7 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
     ['sections/introduction/carousel/slides/slide', 'Image'],
   ]) {
     const path = folder + suffix;
-    const module = plan.files.find(file => file.path === path + '/index.ts')?.content ?? '';
+    const module = plan.files.find(file => file.path === path + '.ts')?.content ?? '';
     assert(
       module.includes('/*\n * TODO (BLOCKER): Remove the temporary ' + kind + ' specification'),
       path + ': expected a single actionable multiline specification TODO in ' + module.slice(-600),
@@ -1449,7 +1454,7 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
   const resolvedPlan = materializeLessonStage6(resolved, options);
   assert.equal(resolvedPlan.diagnostics.filter(item => item.code === 'pending-media').length, 12);
   for (const slug of ['link', 'embed']) {
-    const source = resolvedPlan.files.find(file => file.path.endsWith('/' + slug + '/index.ts'))?.content ?? '';
+    const source = resolvedPlan.files.find(file => file.path.endsWith('/' + slug + '.ts'))?.content ?? '';
     assert.match(source, /https:\/\/www\.youtube\.com\/watch\?v=real/);
     assert.doesNotMatch(source, /UNRESOLVED|00000000-0000-0000-0000-000000000000/);
     assert.doesNotMatch(source, /Український|other/);
@@ -1565,13 +1570,13 @@ test('Lesson Stage 6 plans an executable Scene draft alongside its canonical Con
   const paths = result.files.map(file => file.path);
   const executable = paths.filter(path => path.startsWith(root));
   assert.equal(executable.length, 6);
-  assert(paths.includes(folder + 'sections/introduction/chooseShape/index.ts'));
+  assert(paths.includes(folder + 'sections/introduction/chooseShape.ts'));
   assert(paths.includes(root + 'ChooseShape.tsx'));
   assert(paths.includes(root + 'ChooseShape.unit.spec.tsx'));
   assert(!paths.some(path => path === root + 'specification.md'));
-  const sceneConfigPath = folder + 'sections/introduction/chooseShape/';
+  const sceneConfigPath = folder + 'sections/introduction/chooseShape';
   assert(!paths.includes(sceneConfigPath + 'specification.md'));
-  const sceneConfig = result.files.find(file => file.path === sceneConfigPath + 'index.ts')!.content;
+  const sceneConfig = result.files.find(file => file.path === sceneConfigPath + '.ts')!.content;
   assert.match(sceneConfig, /defineScene<[\s\S]*TODO \(BLOCKER\): Remove the temporary Scene specification/);
   assert.match(sceneConfig, /\* \/\n \* export const injected = true;/);
   const tsx = result.files.find(file => file.path === root + 'ChooseShape.tsx')!.content;
@@ -1683,8 +1688,8 @@ test('shared Section renderer preserves direct and nested Scene sources and pend
     languagesImport: '#coursesData/1/12345678-1234-4234-8234-123456789001/constants',
     sceneOutputRoot: 'content/math/scenes',
   });
-  const direct = result.files.find(file => file.path.endsWith('/shadowScene/index.ts'));
-  const nested = result.files.find(file => file.path.endsWith('/nestedScene/index.ts'));
+  const direct = result.files.find(file => file.path.endsWith('/shadowScene.ts'));
+  const nested = result.files.find(file => file.path.endsWith('/nestedScene.ts'));
   for (const source of [direct, nested]) {
     assert.ok(source, 'both direct and nested Scenes must emit their own Configurator sources');
     assert.match(source.content, /defineScene/);

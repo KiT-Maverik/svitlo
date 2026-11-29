@@ -280,7 +280,8 @@ export function materializeLesson(config: Source, options: Options): Result {
   const files: GeneratedFile[] = [],
     diagnostics: Diagnostic[] = [];
   const seen = new Set<string>(),
-    imports: string[] = [];
+    imports: string[] = [],
+    sectionExports: string[] = [];
   const add = (file: GeneratedFile): void => {
     if (seen.has(file.path)) throw new Error('lesson: duplicate output ' + file.path);
     seen.add(file.path);
@@ -324,8 +325,11 @@ export function materializeLesson(config: Source, options: Options): Result {
     if (node.config.type === 'quest') continue;
     const name = claim(child.exportName, 'section.items.' + key);
     items[key] = imported(name);
-    imports.push('import { ' + name + ' } from ' + JSON.stringify('./sections/' + key) + ';');
+    imports.push(name);
+    sectionExports.push('export { ' + name + ' } from ' + JSON.stringify('./' + key + '/index') + ';');
   }
+  if (sectionExports.length)
+    add({ path: destination(dir, 'sections/index.ts'), kind: 'typescript', content: sectionExports.join('\n') + '\n' });
   const blockers: string[] = [];
   const skillImports: string[] = [];
   if (!Array.isArray(config.skills) || config.skills.some(id => typeof id !== 'string' || !uuid.test(id)))
@@ -444,16 +448,19 @@ export function materializeLesson(config: Source, options: Options): Result {
     "import { defineLesson } from '@svitlo/engine/build';",
     'import { languages, type Languages } from "./constants";',
     ...skillImports,
-    ...imports,
+    ...(imports.length ? ['import { ' + imports.join(', ') + ' } from "./sections";'] : []),
     '',
     ...blockers,
     ...assessmentBlockers,
-    'const __sections = ' + render(items) + ';',
+    // The explicit nonempty Section map gives defineLesson's generic an exact
+    // keyed type, not Record<string, Section>. It is intentionally absent when
+    // no Sections exist; generated semantic tests check both branches.
+    ...(imports.length ? ['const __sections = ' + render(items) + ';'] : []),
     'export const ' +
       exported(config.slug) +
       ' = defineLesson<' +
       JSON.stringify(config.slug) +
-      ', Languages, typeof __sections>(',
+      ', Languages, ' + (imports.length ? 'typeof __sections' : '{}') + '>(',
     render(own) + ');',
     '',
   ].join('\n');

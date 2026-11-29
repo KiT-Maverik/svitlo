@@ -75,6 +75,25 @@ test('quiz: delegates exact subtree and preserves explicit collection/order/sour
   assert.match(root, /feedbackMode/);
   assert.deepEqual(config, input(), 'input must remain unchanged');
 });
+test('quiz: empty Section-owned Block map preserves independent bank blockers', () => {
+  const { prompt: _unused, ...source } = input();
+  void _unused;
+  const config = { ...source, children: [], params: { ...source.params, selection: { ...source.params.selection, questionIds: [] } } };
+  const output = materializeQuizSection(config as Parameters<typeof materializeQuizSection>[0], {
+    documentLanguage: 'en',
+    languagesImport: './languages',
+    renderContentBlock: () => {
+      throw new Error('Empty quiz must not render a Section-owned Block');
+    },
+  });
+  const root = output.files.find(file => file.path === 'index.ts')?.content ?? '';
+  assert.match(root, /, {}, typeof languages>/);
+  assert.doesNotMatch(root, /const __blocks/);
+  assert.match(root, /TODO \(BLOCKER\)/);
+  assert.doesNotMatch(root, /feedc0de-/);
+  assert(output.diagnostics.length > 0);
+});
+
 test('quiz: fails closed for invalid ordering, identifiers and path escapes', () => {
   const config = input();
   config.children = [];

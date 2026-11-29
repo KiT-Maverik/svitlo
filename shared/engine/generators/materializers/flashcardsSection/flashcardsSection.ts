@@ -1,6 +1,7 @@
 import type { FlashcardsSection_Config } from '../../../configurators/sections/defineFlashcardsSection/defineFlashcardsSection.schemas';
 import { renderBlockerSpecification, renderBlockerTodo } from '../renderBlockerTodo.mjs';
 import { createSourceIdentifierRegistry } from '../sourceIdentifiers.mjs';
+import { assertChildSourceOwnership } from '../sourceLayout';
 
 /**
  * defineFlashcardsSection source materializer (not a Props/JSON publisher).
@@ -202,11 +203,8 @@ export function materializeFlashcardsSection(config: Source, options: Options): 
       languagesImport: childLanguagesImport(options.languagesImport, 1),
       ...(node.production ? { production: node.production } : {}),
     });
-    for (const file of child.files) {
-      if (!file.path.startsWith(childDirectory + '/'))
-        throw new Error('flashcards: child output escaped ownership: ' + file.path);
-      add(file);
-    }
+    assertChildSourceOwnership(child.files, childDirectory, "flashcardsSection");
+    for (const file of child.files) add(file);
     diagnostics.push(...child.diagnostics);
     const name = claim(child.exportName, 'content.items.' + key);
     items[key] = imported(name);
@@ -291,20 +289,21 @@ export function materializeFlashcardsSection(config: Source, options: Options): 
       message: blocker.join(' '),
       severity: 'warning',
     });
+  const hasBlocks = Object.keys(items).length > 0;
   const contentValue = items;
   const source = [
     "import { defineFlashcardsSection } from '@svitlo/engine/build';",
     'import { languages } from ' + JSON.stringify(options.languagesImport) + ';',
     ...imports,
     '',
-    'const __blocks = ' + render(contentValue) + ';',
+    ...(hasBlocks ? ['const __blocks = ' + render(contentValue) + ';'] : []),
     '',
     ...blocker,
     'export const ' +
       name +
       ' = defineFlashcardsSection<' +
       JSON.stringify(config.slug) +
-      ', typeof __blocks, typeof languages>(',
+      ', ' + (hasBlocks ? 'typeof __blocks' : '{}') + ', typeof languages>(',
     render(own) + ');',
     '',
   ].join('\n');

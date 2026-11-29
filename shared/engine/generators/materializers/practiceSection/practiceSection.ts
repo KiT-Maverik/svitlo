@@ -1,6 +1,7 @@
 import type { PracticeSection_Config } from '../../../configurators/sections/definePracticeSection/definePracticeSection.schemas';
 import { renderBlockerTodo } from '../renderBlockerTodo.mjs';
 import { createSourceIdentifierRegistry } from '../sourceIdentifiers.mjs';
+import { assertChildSourceOwnership } from '../sourceLayout';
 
 /**
  * definePracticeSection source materializer (not a Props/JSON publisher).
@@ -202,11 +203,8 @@ export function materializePracticeSection(config: Source, options: Options): Re
       languagesImport: childLanguagesImport(options.languagesImport, 1),
       ...(node.production ? { production: node.production } : {}),
     });
-    for (const file of child.files) {
-      if (!file.path.startsWith(childDirectory + '/'))
-        throw new Error('practice: child output escaped ownership: ' + file.path);
-      add(file);
-    }
+    assertChildSourceOwnership(child.files, childDirectory, "practiceSection");
+    for (const file of child.files) add(file);
     diagnostics.push(...child.diagnostics);
     const name = claim(child.exportName, 'content.items.' + key);
     items[key] = imported(name);
@@ -245,6 +243,7 @@ export function materializePracticeSection(config: Source, options: Options): Re
       message: blocker.join(' '),
       severity: 'warning',
     });
+  const hasBlocks = Object.keys(items).length > 0;
   const contentValue = items;
   const source = [
     "import { definePracticeSection } from '@svitlo/engine/build';",
@@ -252,13 +251,13 @@ export function materializePracticeSection(config: Source, options: Options): Re
     ...imports,
     '',
     ...blocker,
-    'const __blocks = ' + render(contentValue) + ';',
+    ...(hasBlocks ? ['const __blocks = ' + render(contentValue) + ';'] : []),
     '',
     'export const ' +
       name +
       ' = definePracticeSection<' +
       JSON.stringify(config.slug) +
-      ', typeof __blocks, typeof languages>(',
+      ', ' + (hasBlocks ? 'typeof __blocks' : '{}') + ', typeof languages>(',
     render(own) + ');',
     '',
   ].join('\n');

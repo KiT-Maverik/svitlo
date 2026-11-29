@@ -75,6 +75,11 @@ test('Lesson source retains immutable ID, order and source-only active languages
   assert.match(root, /"en": "Basics"/);
   assert.doesNotMatch(root, /"uk": "Основи"/);
   assert.equal(first.files.find(f => f.path === 'sections/introduction/index.ts')?.kind, 'typescript');
+  const sectionBarrel = first.files.find(f => f.path === 'sections/index.ts')?.content ?? '';
+  assert.match(sectionBarrel, /export \{ introduction \} from "\.\/introduction\/index";/);
+  assert.match(root, /import \{ introduction \} from "\.\/sections";/);
+  assert.doesNotMatch(sectionBarrel, /export \*/);
+
   const constants = first.files.find(f => f.path === 'constants.ts')?.content ?? '';
   assert.match(constants, /TODO \(BLOCKER\): Restore reviewed Lesson languages/);
   assert.match(constants, /export type Languages = typeof languages;/);
@@ -85,6 +90,31 @@ test('Lesson source retains immutable ID, order and source-only active languages
   assert.match(constants, /export const languages = \["en"\] as const/);
   assert.doesNotMatch(first.files.map(f => f.path).join(' '), /languages\.ts|^specification\.md/);
 });
+test('multiple Sections use one named barrel, preserving authored order and literal keys', () => {
+  const source = lesson();
+  const reflection = section();
+  reflection.id = id('04');
+  reflection.slug = 'reflection';
+  reflection.prompt.id = id('05');
+  const planned = {
+    ...source,
+    children: ['introduction', 'reflection'],
+    reflection,
+  };
+  const produced = materializeLesson(planned as Parameters<typeof materializeLesson>[0], {
+    documentLanguage: 'en',
+    renderSection: (child, options) =>
+      renderSection(child as ContentSource, options as Parameters<typeof materializeContentSection>[1]),
+  });
+  const barrel = produced.files.find(file => file.path === 'sections/index.ts')?.content ?? '';
+  assert.match(barrel, /export \{ introduction \} from "\.\/introduction\/index"/);
+  assert.match(barrel, /export \{ reflection \} from "\.\/reflection\/index"/);
+  assert(barrel.indexOf('introduction') < barrel.indexOf('reflection'));
+  const lessonRoot = produced.files.find(file => file.path === 'index.ts')?.content ?? '';
+  assert.match(lessonRoot, /import \{ introduction, reflection \} from "\.\/sections";/);
+  assert.match(lessonRoot, /"children": \["introduction", "reflection"\]/);
+});
+
 test('Section subtree has parent-owned Lesson and Episode language imports', () => {
   const episodeAlias = '#episodesData/1/exampleEpisode/constants';
   const lessonAlias = '#lessonsData/1/' + id('01') + '/constants';
@@ -350,8 +380,8 @@ test('Independent Lesson materialization uses exact editorial Section decisions,
       const root = produced.files.find(f => f.path === 'index.ts')?.content ?? '';
       assert.equal(
         produced.files.filter(f => f.path.startsWith('sections/')).length,
-        2,
-        scenario.name + ' only the authored Content Section and child block were materialized',
+        3,
+        scenario.name + ' has its Section, ContentBlock and named Sections barrel',
       );
       assert.doesNotMatch(
         root,
@@ -438,7 +468,7 @@ test('Lesson emits package-scoped imported Skill Configurators without textbook 
   );
   assert.match(root, /"skills": \[testRecognizeRed\.id, testRecognizeBlue\.id\]/);
   assert.doesNotMatch(root, /skill_ref_|child_section_items_/);
-  assert.match(root, /import \{ introduction \} from "\.\/sections\/introduction"/);
+  assert.match(root, /import \{ introduction \} from "\.\/sections"/);
   assert.match(root, /const __sections = \{\s*introduction,?\s*\}/);
   assert.doesNotMatch(root, /"00000000-0000-4000-8000-000000000001"/);
   assert.doesNotMatch(root, /TODO \(BLOCKER\): Verify Skill/);

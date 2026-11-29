@@ -1,6 +1,7 @@
 import type { CodingTaskSection_Config } from '../../../configurators/sections/defineCodingTaskSection/defineCodingTaskSection.schemas';
 import { renderBlockerTodo } from '../renderBlockerTodo.mjs';
 import { createSourceIdentifierRegistry } from '../sourceIdentifiers.mjs';
+import { assertChildSourceOwnership } from '../sourceLayout';
 
 /**
  * defineCodingTaskSection source materializer (not a Props/JSON publisher).
@@ -202,11 +203,8 @@ export function materializeCodingTaskSection(config: Source, options: Options): 
       languagesImport: childLanguagesImport(options.languagesImport, 1),
       ...(node.production ? { production: node.production } : {}),
     });
-    for (const file of child.files) {
-      if (!file.path.startsWith(childDirectory + '/'))
-        throw new Error('codingTask: child output escaped ownership: ' + file.path);
-      add(file);
-    }
+    assertChildSourceOwnership(child.files, childDirectory, "codingTaskSection");
+    for (const file of child.files) add(file);
     diagnostics.push(...child.diagnostics);
     const name = claim(child.exportName, 'content.items.' + key);
     items[key] = imported(name);
@@ -247,6 +245,7 @@ export function materializeCodingTaskSection(config: Source, options: Options): 
       message: blocker.join(' '),
       severity: 'warning',
     });
+  const hasBlocks = Object.keys(items).length > 0;
   const contentValue = items;
   const source = [
     "import { defineCodingTaskSection } from '@svitlo/engine/build';",
@@ -254,13 +253,13 @@ export function materializeCodingTaskSection(config: Source, options: Options): 
     ...imports,
     '',
     ...blocker,
-    'const __blocks = ' + render(contentValue) + ';',
+    ...(hasBlocks ? ['const __blocks = ' + render(contentValue) + ';'] : []),
     '',
     'export const ' +
       name +
       ' = defineCodingTaskSection<' +
       JSON.stringify(config.slug) +
-      ', typeof __blocks, typeof languages>(',
+      ', ' + (hasBlocks ? 'typeof __blocks' : '{}') + ', typeof languages>(',
     render(own) + ');',
     '',
   ].join('\n');
