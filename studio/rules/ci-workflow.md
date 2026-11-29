@@ -12,14 +12,16 @@
 
 ## Validation tiers
 
-| Event                                   | Scope                                                                                                                                                                                                 |
-| --------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Draft PR (any target)                   | Cheap source/security/artifact guards and authored `TODO (BLOCKER):` warnings; defer npm installs, builds and E2E                                                                                     |
-| Ready PR to `develop`                   | Scoped typechecks in FastGate; separate Ready generator/host/browser suites, selected content build, blocking TODO checks                                                                             |
-| Ready child PR to an integration parent | FastGate typechecks only directly changed workspaces (and builds their compilation prerequisites); other targeted checks, selected content builds and blocking authored TODO checks remain applicable |
-| Ready promotion PR to `main`            | Full production quality remains authoritative; FastGate separately checks directly changed workspaces, without replacing the full promotion gate                                                      |
-| Manual `workflow_dispatch`              | Explicit workflow-specific diagnostics on a selected ref (including Draft); FastGate without `lesson_draft` runs configured workspace typechecks, with it runs Lesson AST+Zod only                    |
-| Push to `main`                          | Avoid duplicating expensive pre-merge quality checks; run deployment-specific checks only when needed                                                                                                 |
+| Event | TypeScript scope | Other gates |
+| --- | --- | --- |
+| Draft PR | `TypeScript / targeted`: check changed TypeScript files with workspace compiler settings and imported declarations | Cheap source/security/blocker guards; no distribution or browser suite |
+| Ready PR to `develop` | `TypeScript / workspace`: edited workspaces and consumers of changed public contracts | Selected content, generators, hosts and source guards |
+| Ready PR to an integration parent | `TypeScript / workspace`: directly edited workspaces, preparing compilation prerequisites | Relevant Ready checks; no full monorepo check |
+| Ready `develop → main` | Reusable `TypeScript / full` inside Production Quality | Full promotion gate |
+| Manual workflow dispatch | Each workflow retains its own scope, with exact branch and SHA inputs | No additional implicit scope |
+| Push after merge | No redundant automatic TypeScript check | Other deployment-specific workflows remain independent |
+
+The three TypeScript workflows have distinct jobs and stable meanings. Neither targeted nor workspace checking invokes trusted authored-source AST parsing, Zod schemas or materialization. Such validation remains in the authorized materialization boundary. A TypeScript pass cannot certify pedagogical quality or publication readiness.
 
 ### Agent PR lifecycle: ordinary coding PRs versus multi-stage entity production
 
@@ -40,7 +42,7 @@
 | Later resources, Scenes, banks, languages, QA or other required stages incomplete                                          | **Draft** | Only actually executed scoped checks and resolved deliverables; record deferred work            |
 | All stages applicable to **that entity**, required assets and dependencies, independent reviews and human QA completed/N/A | **Ready** | Latest-head full-for-target Ready checks before owner-authorized merge                          |
 
-**Draft FastGate / verify is lightweight only.** It does **not** install npm dependencies, run TypeScript typechecks, Zod parsing or the full target suites. An intentional skip is neither proof nor failure. Before final Ready, use an explicitly triggered/scoped nonmaterializing check of the current stage's committed inert `draft.ts` with its **actual** `Stage1`/`Stage2`/`Stage3` schema and safe reader where available. Such a diagnostic must not invoke a trusted materializer, grant approval or run unrelated textbook builds merely to get feedback. If no suitable targeted validator is implemented, disclose that gap. Full applicable Required contexts and final Ready checks remain compulsory; never substitute fake-success statuses or bypass rulesets.
+**Draft `TypeScript / targeted` is a real but intentionally narrow semantic compiler check.** It selects changed .ts/.tsx/.mts/.cts sources by merge-base diff and checks them in the owning workspace's compiler context, including imported types and ambient declarations. It cannot establish whole-package or consumer integrity; unowned/deleted changed TypeScript files fail closed. Ready Workspace and final Production Quality still apply. No TypeScript workflow invokes the Lesson AST Reader, Zod or materializers. Neither a skipped check nor a passed narrow check is proof of broader validation.
 
 **Ordinary coding, feature, infrastructure and documentation PRs are unaffected by this exception:** after fully completing their authorized PR scope, mark Ready automatically and verify current-head CI. No rule extends entity Draft deferral to those PRs.
 
@@ -55,33 +57,18 @@ would burn runner minutes, delay actionable feedback and create noisy,
 quickly obsolete CI results. Draft means **work in progress**, not a release
 candidate and not permission to merge unchecked code.
 
-Draft and target branch are independent dimensions: a Draft to `develop`,
-a nested Course/Lesson child Draft and a Draft targeting `main` all receive
-lightweight FastGate status/guards without installing dependencies or running typechecks. **For ordinary coding PRs and fully completed entity PRs**, Ready for review is the **full-for-target validation boundary**:
-`ready_for_review` must trigger the necessary checks even if no source SHA
-changes, and subsequent `synchronize` events on a Ready PR must rerun them
-for the latest revision. Draft PRs still report fast required contexts
-(`FastGate / verify`, `Affected content / build, taxonomy and packaging`)
-without pretending to have run the deferred suite; the logs must explicitly
-mark deferred coverage. Artifact safety, actor authorization, blocker TODO
-reporting and trustworthy source provenance cannot be disabled to save time.
+Draft and target branch are independent dimensions. Draft PRs automatically run `TypeScript / targeted` for changed source files; Ready PRs (except main promotions) run `TypeScript / workspace` on their affected package scope. Ready promotion `develop → main` invokes `TypeScript / full` from Production Quality. Ready transitions rerun the applicable workflow even without new commits.
 
-Use the **Actions → Run workflow** control (or `gh workflow run <workflow>.yml
---ref <pr-branch>`) for explicit diagnostics **on the selected Draft branch HEAD** before Ready. `fast-gate.yml` has two **distinct** manual modes, after the workflow update is **deployed to the default branch** (the new input is unavailable before that deployment):
+For manual diagnostics, select the exact PR branch/ref in Actions. Targeted and Workspace dispatch require the exact diff base SHA; Workspace also requires the target branch name. Full always checks all workspaces. These are separate workflows, not modes of one FastGate job.
 
-- **No `lesson_draft` input:** `run-fast-gate.mjs --all` typechecks the **configured workspaces**. It does **not** guarantee a particular authored `draft.ts` is part of those `tsconfig` projects, and does not run the Lesson AST+Zod preflight.
-- **Canonical Lesson root `lesson_draft` path provided:** the trusted Engine is built and the exact selected HEAD's inert Lesson `draft.ts` is parsed and validated using **Stage 1/2 Zod only**. **No TypeScript semantic typecheck of the selected authored Lesson, nor the FastGate workspace typecheck, runs in this input-specific mode** (the trusted Engine build compiles only trusted Engine sources); an AST `satisfies` annotation is not semantic TS proof. See [Lesson draft preflight](../../scripts/ci/lessonDraftValidation/README.md).
-
-Run the two modes **separately** if both forms of evidence are needed, and report their actual scope. Ordinary Draft PR events still defer both operations; neither mode grants an editorial stage approval, authorizes materialization or moves a production PR to Ready. Use separate production-quality, test or generator workflows for deeper diagnostics; manual dispatch does not weaken security checks or final Ready requirements.
-Do not use a fake success job or a permanent Draft skip for any check that
-must execute before merge.
+Keep cheap source/security/blocker guards independent from TypeScript. Neither Draft nor Ready typechecking confers editorial approval, materialization eligibility, publication, or merge authorization. If a check is irrelevant, disclose its scope or skip rather than claiming broader success.
 
 **Production Quality is opt-in for agent-initiated runs.** The full suite is intentionally not run automatically on most PRs because it is time-consuming and consumes substantial CI resources. Agents must not manually launch or rerun it (by PR comment, Actions UI, CLI or API) unless the user directly requests Production Quality for the relevant PR or repair cycle. Its absence on a non-release PR is expected, not a blocker. The automatic required gate on Ready `develop → main` promotions is unchanged.
 
 ### Repairing a failed production promotion
 
 When the Ready `develop → main` PR fails `Production Quality / verify`, a green
-FastGate on a separate fix PR is **not** evidence that the full release gate is
+TypeScript / workspace on a separate fix PR is **not** evidence that the full release gate is
 fixed. Keep the existing protections and automatic CI triggers unchanged:
 
 1. Create a temporary, normally named fix branch from the **current `develop`
@@ -126,35 +113,14 @@ failing build.
 
 ### Validation on Ready
 
-FastGate is a **typechecking gate**, not a test, coverage, lint, package-validation,
-or production application-build gate. On **Ready PRs targeting `develop`**, it selects
-changed workspaces plus consumers of changed public TypeScript contracts. On **Ready
-PRs targeting any other branch** (including nested integration parents and `main`),
-it ordinarily selects **only directly changed workspaces**, without downstream
-consumer expansion. Root-level `package.json`, `package-lock.json` and
-`tsconfig*.json` edits are the conservative exception: they select every
-eligible TypeScript workspace even with `--changed-only`, because those changes
-can affect every workspace. For either scope, it builds prerequisite published exports needed for
-TypeScript resolution in dependency order, then runs independent `code:check:types`
-checks concurrently (default two;
-`SVITLO_FASTGATE_PARALLELISM=1..8`). Web/Mobile typechecks remain sequential
-because their npm pre-hooks may rewrite shared `dist/`, making concurrent checks
-unsafe without first separating preparation from compilation. Root
-`npm run code:check:types` checks all workspaces and is not the FastGate default.
-For nested Ready PRs, root-only manifest, lockfile or root TypeScript
-configuration changes automatically select all eligible TypeScript workspaces;
-they must never produce a green zero-typecheck result. The separate manual
-`workflow_dispatch` (`--all`) remains available for explicitly requested full
-diagnostics, not as a necessary workaround for root-only changes. This behavior
-is covered by positive and negative `run-fast-gate.spec.mjs` selection tests;
-actual Ready event coverage must still be verified.
-The GitHub PR trigger includes `edited` so retargeting a Ready PR also re-evaluates
-its correct branch-specific scope. GitHub also emits `edited` for description-only
-changes, even at unchanged HEAD. **Do not skip a required check job solely on
-`edited` without verifying prior required-check conclusions:** GitHub can treat a
-new `skipped` context as acceptable even if an earlier check failed. The PR
-labeler may skip description-only edits because it is not a required check;
-it still processes title and base changes. FastGate and Production Quality may reuse only the newest successful check on a body-only edit of the same open Ready PR, exact merge SHA, head/base SHA and refs, and proven workflow/Ready validation scope. Missing, ambiguous, failed, pending, cancelled, stale or legacy results without proof run the normal validation. Base retargets, source changes, Ready transitions, reopens and manual dispatch never reuse. The required context still reports its own result; Draft keeps its ordinary lightweight tier.
+`TypeScript / workspace` checks changed packages plus public-contract consumers on a Ready PR to `develop`; integration-parent Ready PRs check their directly changed workspaces. Global manifest, lockfile and root tsconfig edits conservatively check all eligible workspaces, even for nested Ready PRs. Build prerequisites are prepared before bounded parallel compilation, with mutating host hooks serialized. See `scripts/ci/workspaceTypecheck/` and its tests.
+
+`TypeScript / targeted` checks only changed source files and their imported type graph, not other authors' Lessons. `TypeScript / full` invokes the canonical root `npm run code:check:types` as a reusable workflow in Production Quality. All three are ordinary TypeScript compiler checks, not Zod or materializer execution.
+
+The GitHub PR triggers include `edited` and `ready_for_review` so a branch retarget or status change is not masked by stale evidence. Only Production Quality has the existing prior-success reuse guard; current-head checks and exact validation scopes must be inspected. Never equate a skipped Ready check with prior passing evidence.
+
+**Ruleset transition:** `Protect develop` previously required `FastGate / verify`. As of 2026-11-29 the owner removed that obsolete required context. Once the new Ready job is available and verified, require `TypeScript / workspace` through GitHub's required status checks; do not disable the remaining protected contexts.
+
 The separate `/engine-coverage` PR comment invokes optional, diagnostic-only
 Engine coverage; FastGate never invokes coverage automatically. Content Build plans scope before
 npm install: Draft defers distribution builds, Ready `develop` selects impacted
@@ -175,7 +141,7 @@ Turbo package/lint tasks disable both local and remote caching, run with
 bounded concurrency, and retain the inherited npm/CI environment. The
 standalone packages worker no longer initializes a build-reuse state.
 All other workers that need job-local SHA-verified repeat-build protection
-retain their helper. FastGate impacted/public-contract selection, exhaustive
+retain their helper. Workspace TypeScript impacted/public-contract selection, exhaustive
 TypeScript checks, npm pre-hooks, root tests, selected components, host
 builds, Docker-isolated generator/materialization, content publication,
 E2E/Chromium and protected `verify` aggregation remain independent. Do
@@ -209,7 +175,7 @@ Within the root TypeScript worker, dependency builds remain sequential and
 SHA-verified before bounded concurrent workspace typechecks; Web and Mobile
 checks stay sequential because their pre-hooks can rewrite shared dist.
 Production TypeScript checks use `SVITLO_TYPECHECK_PARALLELISM=4` by default
-(range 1–8), while FastGate retains its separate existing parallelism setting.
+(range 1–8), while Workspace TypeScript retains its scoped parallelism setting.
 
 Each runner installs its own pinned dependencies and prepares only the
 required local build outputs. The package worker uses Turbo without a reuse
@@ -248,7 +214,7 @@ Affected Content status. Implementation details and validation commands:
 
 Use this sequence for PR diagnosis: **latest-head required check → failing job → failing step → bounded diagnostic**. A green historical run or an optional check is not evidence that the current PR can merge.
 
-1. **Establish the live target.** Read the PR number, base branch, **current head SHA**, and Draft/Ready state. Query the target branch's actual required contexts/ruleset and the check runs/statuses for that SHA (not just the PR's overall check badge). Record each required context's `queued`, `in_progress`, `completed` conclusion, missing/not-reported state and associated URL. Draft and Ready can emit different workflows; do not mistake a deliberately absent Ready-only check on Draft for a successful production gate. On every Ready PR, inspect `FastGate / verify`; its presence on intermediate branches is diagnostic and does not make those branches protected. On `develop`, verify the required FastGate context; on Ready `main`, verify the authoritative `Production Quality / verify` alongside shared required contexts. See [branch policy](#branch-topology) for current conventions; confirm live rulesets before claiming a check is required.
+1. **Establish the live target.** Read the PR number, base branch, **current head SHA**, and Draft/Ready state. Query the target branch's actual required contexts/ruleset and the check runs/statuses for that SHA (not just the PR's overall check badge). Record each required context's `queued`, `in_progress`, `completed` conclusion, missing/not-reported state and associated URL. Draft and Ready can emit different workflows; do not mistake a deliberately absent Ready-only check on Draft for a successful production gate. On a Draft PR inspect `TypeScript / targeted`; on a Ready PR to `develop` or an integration parent inspect `TypeScript / workspace`. On Ready `main`, verify the authoritative `Production Quality / verify` and its reusable TypeScript / full step. See [branch policy](#branch-topology) for current conventions; confirm live rulesets before claiming a check is required.
 2. **Separate current from obsolete runs.** Match a workflow/check's source head SHA and latest attempt to the PR snapshot. A superseded run, old merge ref or cancelled run is **not** a current-head pass. Distinguish cancellation due to supersession from a current-head cancellation or unresolved block; inspect the corresponding workflow run status/reason before deciding whether a retry is useful. If the PR head changes during diagnosis, re-snapshot before drawing conclusions.
 3. **Select only actionable failures.** From required checks, prioritize `failure`, `timed_out`, `action_required`, cancelled/blocked or unexpectedly missing contexts; distinguish genuinely failing jobs from skipped jobs or unfinished dependencies. Optional checks may be relevant to the defect but must be labeled **optional**. Do not infer readiness from successful jobs while a required context is pending or absent.
 4. **Narrow before reading logs.** For the affected workflow, obtain its job list, then fetch **step names, conclusions and durations** for the relevant failing job. Inspect its failing step and job summary/error annotations first. Look for `::error`, `[error]`, `error TS...`, `Error:`, `FAIL`, `not ok`, `fatal:`, and nearby `PASS`/failure markers. Retrieve only a bounded excerpt of the **specific failed job** (e.g. up to 50 relevant lines or ~12 KB), including enough surrounding context to identify the first cause rather than downstream cascade failures. If the API only supplies a whole log, filter/redact it **before** adding it to agent context; never paste full multi-job logs into the prompt.
@@ -265,11 +231,11 @@ This is a **diagnostic retrieval policy**, not a change to workflow triggers, re
 
 ## Verification
 
-Run actual validation before merging: `node --test scripts/ci/quietRun/quiet-run.spec.mjs`, `node --test scripts/runFastGate/run-fast-gate.spec.mjs scripts/runFastGate/public-contract-impact.spec.mjs scripts/ci/prDiff/changed-files.spec.mjs scripts/ci/releaseSource/check-release-source.spec.mjs`, `node --test scripts/ci/checkBlockerTodos/check-blocker-todos.spec.mjs`, `node --test scripts/ci/buildChangedContent/*.spec.mjs`, `node .github/scripts/verify-labels.cjs`, `npm run repo:check:packages`, and any affected workflow tests. Exercise zero-content Draft, changed-content Ready, authored-blocker child, and production-promotion cases; compare billed minutes, wall time and agent-visible log volume. These commands are instructions, **not claims of passing checks**.
+Run actual validation before merging: `node --test scripts/ci/quietRun/quiet-run.spec.mjs`, `node --test scripts/ci/workspaceTypecheck/workspace-typecheck.spec.mjs scripts/ci/workspaceTypecheck/public-contract-impact.spec.mjs scripts/ci/targetedTypecheck/targeted-typecheck.spec.mjs scripts/ci/prDiff/changed-files.spec.mjs scripts/ci/releaseSource/check-release-source.spec.mjs`, `node --test scripts/ci/checkBlockerTodos/check-blocker-todos.spec.mjs`, `node --test scripts/ci/buildChangedContent/*.spec.mjs`, `node .github/scripts/verify-labels.cjs`, `npm run repo:check:packages`, and any affected workflow tests. Exercise zero-content Draft, changed-content Ready, authored-blocker child, and production-promotion cases; compare billed minutes, wall time and agent-visible log volume. These commands are instructions, **not claims of passing checks**.
 
 The default branch is now `develop`; the two active protection rulesets target their literal branches. Comment-triggered workflows use code deployed to the current default branch.
 
-Dedicated EducationStandard catalog/reference GitHub workflows are removed. UI Kit `test:logic` runs typechecking, authored-definition and generated-JSON regressions discovered under `scripts/` and `data/`; FastGate does not run generator tests. The on-demand `/agent-artifacts generate education-standards` functionality remains available.
+Dedicated EducationStandard catalog/reference GitHub workflows are removed. UI Kit `test:logic` runs typechecking, authored-definition and generated-JSON regressions discovered under `scripts/` and `data/`; TypeScript checks do not run generator tests. The on-demand `/agent-artifacts generate education-standards` functionality remains available.
 
 **Historical branch-protection audit (2026-11-19):** GitHub had `develop` as default, with `Protect main` and `Protect develop` rulesets requiring pull requests. At that time both required the now-deleted `Agent CI Artifacts / clean` check alongside Affected content and Blocker TODOs. `main` also required `Production Quality / verify`, and `develop` required `FastGate / verify`. **This is a historical snapshot, not the current ruleset state.** Deleting workflow YAML does not alter GitHub rulesets; the owner must remove the obsolete required context before any merge that would otherwise wait for it. Verify current rulesets directly.
 
@@ -285,7 +251,7 @@ Dedicated EducationStandard catalog/reference GitHub workflows are removed. UI K
   Build matrix; it does not authorize slower CI jobs elsewhere. Production Quality does **not**
   rerun those publication/portability suites; it retains full TypeScript, root
   tests, app builds, package artifacts and Chromium E2E coverage.
-- FastGate determines changed files from the merge-base, compares the public
+- TypeScript / workspace determines changed files from the merge-base, compares the public
   declaration surface of re-exported modules and propagates affected workspace
   typechecks through real dependencies, including transitive consumers.
   Private implementation-only edits remain scoped. Root manifest and lockfile
