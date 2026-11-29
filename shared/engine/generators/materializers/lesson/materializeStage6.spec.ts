@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { tmpdir } from 'node:os';
 import { dirname, join, posix, resolve, sep } from 'node:path';
 import test from 'node:test';
 import { isDeepStrictEqual } from 'node:util';
@@ -982,7 +985,7 @@ test('planned translations and missing Scene remain explicit nonpublishable bloc
   assert.throws(() => assertLessonStage6ReleaseReady(plan), /publication blocked/);
 });
 
-test('typed Stage 2 media placeholders survive nested materialization and fail publication', () => {
+test('typed Stage 2 media placeholders survive nested materialization and fail publication', async () => {
   const resource = (purpose: string) => ({
     purpose,
     specification: 'Produce the reviewed learning resource',
@@ -1249,6 +1252,7 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
     assert.equal(lessonWorkflowStage2_Schema.safeParse(invalid).success, false, location + ' is mandatory');
   }
   const plan = materializeLessonStage6(fixture, options);
+  assert.deepEqual(plan.sectionOwners, ['introduction', 'quest']);
   assert.deepEqual(plan, materializeLessonStage6(fixture, options));
   const generatedVideo =
     plan.files.find(file => file.path === folder + 'sections/introduction/video/index.ts')?.content ?? '';
@@ -1273,6 +1277,88 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
   assert(plan.files.some(file => file.path === folder + 'sections/quest/index.ts'));
   assert(plan.files.some(file => file.path === folder + 'sections/quest/stages.ts'));
   assert(plan.files.some(file => file.path === folder + 'sections/quest/tasks.ts'));
+
+  // One end-to-end source regression, rather than a synthetic publisher plan:
+  // pinned inert Quest draft -> real Reader -> real Engine Stage 6 renderer
+  // -> tokenless manifest -> independent publisher manifest validation.
+  const authoredSource = [
+    "import type { LessonWorkflowStage2 } from '@svitlo/engine/build';",
+    'export default ' + JSON.stringify(fixture, null, 2) + ' satisfies LessonWorkflowStage2;',
+    '',
+  ].join('\n');
+  const parsedDraft = readDeclarativeDraft(authoredSource, 'lesson');
+  assert.deepEqual(JSON.parse(JSON.stringify(parsedDraft)), JSON.parse(JSON.stringify(fixture)));
+  const candidateRoot = mkdtempSync(join(tmpdir(), 'svitlo-real-quest-gate-'));
+  try {
+    const draftPath = join(candidateRoot, folder, 'draft.ts');
+    mkdirSync(dirname(draftPath), { recursive: true });
+    writeFileSync(draftPath, authoredSource);
+    const git = (...args: string[]) => execFileSync('git', args, { cwd: candidateRoot, encoding: 'utf8' }).trim();
+    git('init', '-q');
+    git('add', '.');
+    git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', 'commit', '-qm', 'Pinned Quest');
+    const head = git('rev-parse', 'HEAD');
+    const pinned = {
+      sourcePath: folder + 'draft.ts',
+      sourceBlobSha: blobSha(authoredSource),
+      sourceCommitSha: head,
+    };
+    const realPlan = materializeLessonStage6(parsedDraft, {
+      source: pinned,
+      sourceText: authoredSource,
+      verifySourceInput: (value, actual, text) =>
+        actual.sourceBlobSha === pinned.sourceBlobSha &&
+        text === authoredSource &&
+        JSON.stringify(value) === JSON.stringify(parsedDraft),
+      trustedSkillReferences: [
+        {
+          approved: true,
+          id: verifiedMathSkillId,
+          path: '#skillsData/geometry/figures/identify2dShapes',
+          exported: 'identify2dShapes',
+          sourceSha: 'a'.repeat(40),
+        },
+      ],
+    });
+    const ciRoot = resolve(process.cwd(), '../../scripts/ci/lessonMaterialization');
+    // Engine test specs compile as CommonJS; Node 26 can load the isolated,
+    // dependency-free trusted ESM publisher without a file:// require.
+    const load = createRequire(join(ciRoot, 'lesson-typed-materialization.mjs'));
+    const { indexed, typedManifest, verifyTypedManifest } = load(join(ciRoot, 'lesson-typed-materialization.mjs'));
+    const { lessonSourceIdentity } = load(join(ciRoot, 'lesson-typed-gate.mjs'));
+    const info = {
+      number: 960,
+      repo: 'KiT-Maverik/svitlo',
+      head,
+      branch: 'agent/lesson',
+      base: 'develop',
+      baseHead: 'b'.repeat(40),
+      actor: 'reviewer',
+      sourceBlob: pinned.sourceBlobSha,
+      identity: lessonSourceIdentity(pinned.sourcePath),
+      operation: 'lesson-stage6',
+    };
+    const original = Buffer.from(authoredSource, 'utf8');
+    const tracked = indexed(candidateRoot, 'content/math');
+    const manifest = typedManifest(realPlan, info, original, tracked, candidateRoot);
+    assert.equal(verifyTypedManifest(manifest, info, candidateRoot, tracked, original), realPlan.files.length + 1);
+    assert.deepEqual(manifest.sectionOwners, ['introduction', 'quest']);
+    assert.equal(manifest.publishable, false, 'Quest remains Build-only');
+    for (const leaf of [
+      'sections/quest/stages.ts',
+      'sections/quest/tasks.ts',
+      'sections/quest/stages/start/index.ts',
+      'sections/quest/tasks/start/index.ts',
+    ]) {
+      const emitted = realPlan.files.find(file => file.path === folder + leaf);
+      assert.ok(emitted, 'real materializer must emit ' + leaf);
+      const sealed = manifest.entries.find((entry: { path: string }) => entry.path === emitted.path);
+      assert.equal(sealed?.kind, emitted.kind, 'publisher sees actual kind');
+      assert.equal(Buffer.from(sealed.data, 'base64').toString('utf8'), emitted.content, 'publisher sees exact bytes');
+    }
+  } finally {
+    rmSync(candidateRoot, { recursive: true, force: true });
+  }
   assert(
     plan.diagnostics.some(
       item => item.code === 'pending-lesson' && item.message.includes('Implement and verify Quest runtime support'),
