@@ -113,6 +113,47 @@ const options = {
 function produce(value = valid(), config = options) {
   return materializeLessonStage6(value as unknown as LessonWorkflowStage2, config);
 }
+test('Stage 6 delegates an actual Lesson-shaped Code child without dropping its params or title', () => {
+  const base = valid();
+  const codeSource = 'type Ray = { blocked: boolean };\\nconst clear: Ray = { blocked: false };\\n';
+  const input = {
+    ...base,
+    config: {
+      ...base.config,
+      introduction: {
+        ...base.config.introduction,
+        config: {
+          ...base.config.introduction.config,
+          children: ['prompt', 'rayCode'],
+          rayCode: {
+            config: {
+              id: id('94'),
+              slug: 'rayCode',
+              type: 'code' as const,
+              params: { language: 'typescript', codeAsText: codeSource },
+              locale: { title: { en: 'Simplified direct-light model' } },
+            },
+            production: { purpose: 'Show a read-only shadow-ray comparison' },
+          },
+        },
+      },
+    },
+  };
+  const validation = lessonWorkflowStage2_Schema.safeParse(input);
+  assert.equal(validation.success, true, validation.success ? '' : validation.error.message);
+
+  const plan = produce(input);
+  const codeFile = plan.files.find(file => file.path.endsWith('/rayCode/code.ts'));
+  const indexFile = plan.files.find(file => file.path.endsWith('/rayCode/index.ts'));
+  assert.ok(codeFile, 'nested Code source file is included in the Lesson Stage 6 plan');
+  assert.ok(indexFile, 'nested Code Config module is included in the Lesson Stage 6 plan');
+  assert.equal(codeFile.content, codeSource);
+  assert.match(indexFile.content, /"language": "typescript"/);
+  assert.match(indexFile.content, /"en": "Simplified direct-light model"/);
+  assert.match(indexFile.content, /readCodeSource\\(import\\.meta\\.url, "ts"\\)/);
+  assert.deepEqual(plan, produce(input), 'repeated Stage 6 plans are deterministic');
+});
+
 test('Image authoring requires a substantive generation prompt and rejects policy boilerplate', () => {
   const input = structuredClone(valid()) as unknown as Record<string, any>;
   const section = input.config.introduction.config;
