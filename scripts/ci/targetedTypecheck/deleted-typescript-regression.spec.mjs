@@ -24,7 +24,14 @@ const pkg = { path: playground, name: '@svitlo/playground', scripts: { 'code:che
 const enginePkg = { path: engine, name: '@svitlo/engine', scripts: { 'code:check:types': 'tsc -p tsconfig.json' } };
 const workspaces = [pkg, enginePkg];
 const config = JSON.stringify({
-  compilerOptions: { strict: true, noEmit: true, target: 'ES2022', module: 'ESNext', moduleResolution: 'Node', jsx: 'preserve' },
+  compilerOptions: {
+    strict: true,
+    noEmit: true,
+    target: 'ES2022',
+    module: 'ESNext',
+    moduleResolution: 'Node',
+    jsx: 'preserve',
+  },
   include: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'],
 });
 
@@ -61,7 +68,8 @@ function fixture(initial, change, verify) {
       [playground + '/tsconfig.json']: config,
       [engine + '/tsconfig.json']: config,
       ...initial,
-    })) write(file, content);
+    }))
+      write(file, content);
     git('add', '.');
     git('commit', '-m', 'base');
     const base = git('rev-parse', 'HEAD');
@@ -83,10 +91,16 @@ function fixture(initial, change, verify) {
 test('deletion-only diff has no live TypeScript roots, including unowned deleted files', () => {
   fixture(
     { [lesson]: 'export const draft = 1;\n', 'scripts/orphan.ts': 'export const orphan = 1;\n' },
-    ({ remove }) => { remove(lesson); remove('scripts/orphan.ts'); },
+    ({ remove }) => {
+      remove(lesson);
+      remove('scripts/orphan.ts');
+    },
     ({ root, base, head, statuses, roots, scope }) => {
       assert.doesNotThrow(() => run(base, head, { checkoutRoot: root }));
-      assert.deepEqual(statuses.map(item => item.status), ['D', 'D']);
+      assert.deepEqual(
+        statuses.map(item => item.status),
+        ['D', 'D'],
+      );
       assert.deepEqual(roots.live, []);
       assert.deepEqual(roots.deleted.sort(), [lesson, 'scripts/orphan.ts'].sort());
       assert.deepEqual(roots.missing, []);
@@ -125,10 +139,13 @@ test('renaming across workspaces selects only the new destination with --no-rena
     { [previous]: 'export const moved: number = 3;\n' },
     ({ rename }) => rename(previous, next),
     ({ root, statuses, roots, scope }) => {
-      assert.deepEqual(statuses, [
-        { status: 'D', path: previous },
-        { status: 'A', path: next },
-      ].sort((a, b) => a.path.localeCompare(b.path)));
+      assert.deepEqual(
+        statuses,
+        [
+          { status: 'D', path: previous },
+          { status: 'A', path: next },
+        ].sort((a, b) => a.path.localeCompare(b.path)),
+      );
       assert.deepEqual(roots.live, [next]);
       assert.deepEqual(roots.deleted, [previous]);
       assert.equal(scope.selected.has(pkg.name), false);
@@ -173,10 +190,16 @@ test('surviving unowned and excluded files fail closed; unexpected missing addit
     },
     ({ root, roots, scope, remove }) => {
       assert.deepEqual(scope.unsupported, [orphan + ': no owning TypeScript workspace']);
-      assert.throws(() => typecheckChangedFiles(pkg, [excluded], root), /excluded from all configured TypeScript projects/);
+      assert.throws(
+        () => typecheckChangedFiles(pkg, [excluded], root),
+        /excluded from all configured TypeScript projects/,
+      );
       remove(added); // Simulate a damaged HEAD checkout after the Git diff.
       const rechecked = selectLiveChangedTypeScript(
-        [{ status: 'A', path: added }, { status: 'D', path: lesson }],
+        [
+          { status: 'A', path: added },
+          { status: 'D', path: lesson },
+        ],
         root,
       );
       assert.deepEqual(rechecked.live, []);
