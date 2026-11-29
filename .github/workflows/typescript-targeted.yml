@@ -42,7 +42,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA" | grep -Eq '\.(ts|tsx|mts|cts)$|^scripts/ci/targetedTypecheck/[^/]+\.mjs$|^\.github/workflows/typescript-targeted\.yml$'; then
+          changed_files=$(git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA")
+          if grep -Eq '\.(ts|tsx|mts|cts)$|^scripts/ci/targetedTypecheck/[^/]+\.mjs$|^\.github/workflows/typescript-targeted\.yml$' <<< "$changed_files"; then
             echo 'run=true' >> "$GITHUB_OUTPUT"
           else
             echo 'run=false' >> "$GITHUB_OUTPUT"

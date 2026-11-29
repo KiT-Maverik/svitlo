@@ -51,7 +51,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          if git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA" | grep -Eq '^(apps|content|shared|backend)/|^package(-lock)?\.json$|^tsconfig[^/]*\.json$|^scripts/ci/workspaceTypecheck/[^/]+\.mjs$|^\.github/workflows/typescript-workspace\.yml$'; then
+          changed_files=$(git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA")
+          if grep -Eq '^(apps|content|shared|backend)/|^package(-lock)?\.json$|^tsconfig[^/]*\.json$|^scripts/ci/workspaceTypecheck/[^/]+\.mjs$|^\.github/workflows/typescript-workspace\.yml$' <<< "$changed_files"; then
             echo 'run=true' >> "$GITHUB_OUTPUT"
           else
             echo 'run=false' >> "$GITHUB_OUTPUT"
