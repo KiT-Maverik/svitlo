@@ -439,7 +439,7 @@ export default {
         }
       },
       "production": {
-        "purpose": "A brief optional way of representing the same blocked/clear rule as a readable yes/no decision table; learners can follow the comments and outcomes without coding knowledge, edits or grading. This is a representation choice, not another mastery objective."
+        "purpose": "A short read-only way to represent the same blocked/clear rule as a yes/no decision. Learners need no TypeScript knowledge, editing or grading; include it as a supported representation, not as an optional section the current navigation can skip."
       }
     },
     "practice": {
@@ -469,10 +469,10 @@ export default {
             "locale": {
               "value": {
                 "heading": {
-                  "en": "Independent challenge: new light path and unfamiliar outlines"
+                  "en": "Independent challenge: a lower light path and unfamiliar outlines"
                 },
                 "predict": {
-                  "en": "Predict a changed shadow"
+                  "en": "Predict which region loses direct light"
                 },
                 "move": {
                   "en": "Change the card position"
@@ -519,27 +519,27 @@ export default {
                   "middle": {
                     "en": "Middle screen region"
                   },
-                  "upper": {
-                    "en": "Upper screen region"
+                  "lower": {
+                    "en": "Lower screen region"
                   }
                 },
                 "cardPosition": {
                   "middle": {
-                    "en": "The card intersects the middle ray."
+                    "en": "The card intersects the middle direct ray."
                   },
-                  "upper": {
-                    "en": "The card intersects the upper ray."
+                  "lower": {
+                    "en": "The card is low in the lamp-to-screen gap and intercepts the lowest illustrated direct ray."
                   }
                 },
                 "staticEquivalent": {
-                  "en": "Text-based practice prompt (try before Reveal): a point lamp faces a screen and the opaque card now crosses the UPPER of three straight ray paths. Choose whether the upper or middle screen region loses direct light. Then consider two new, unnamed outlines: outline A is smooth but elongated and rotated, with different centre-to-boundary distances in perpendicular directions; outline B is smaller and rotated, but its centre-to-boundary distance stays the same around the entire boundary. Decide which is a circle, and explain the rule. The 'Check my reasoning' reveal gives causal explanations for each challenge, with a chance to revise; do not show that feedback before the learner responds. For a text-only pathway, offer exactly these prompts and a separately activated explanatory answer, with the same reset/retry opportunity."
+                  "en": "Text-only practice (choose before revealing explanations): a point lamp faces a screen, with three straight paths toward upper, middle and lower screen bands. A small opaque card is placed low, crossing the lowest illustrated path while the other two paths miss it. Choose which screen band loses direct light: lower or middle. Then compare two previously unseen, unlabelled closed outlines with marked centres. Outline A has four sampled centre-to-edge measurements of 3, 4, 3 and 4 units along equally spaced directions; outline B has 2.5, 2.5, 2.5 and 2.5 units along those directions. Which outline better matches a circle, and why? Choose before opening the separately activated explanation; you can revise and reset both responses. Four measurements alone do not prove the shape of an arbitrary curve."
                 },
                 "transfer": {
                   "heading": {
                     "en": "New case: recognize the circle without labels"
                   },
                   "prompt": {
-                    "en": "Outline A is slightly elongated and tilted. Outline B is smaller and rotated. Which one keeps the same distance from its centre to every boundary point? Choose before revealing the explanation."
+                    "en": "These two previously unseen outlines are marked A and B. Compare their centre-to-boundary measurements, then choose which outline best fits the circle rule. Explain your reasoning before revealing the full explanation."
                   },
                   "choiceA": {
                     "en": "Outline A"
@@ -548,16 +548,16 @@ export default {
                     "en": "Outline B"
                   },
                   "descriptionA": {
-                    "en": "Smooth closed outline A: a line from the marked centre to one end is longer than a line from that centre in a perpendicular direction."
+                    "en": "Outline A is a smooth, closed outline with a marked centre, turned on the page. Four centre-to-boundary measurements along equally spaced indicated directions are 3, 4, 3 and 4 units."
                   },
                   "descriptionB": {
-                    "en": "Smooth closed outline B: lines from the marked centre to the boundary are equal in every direction, including between top and side."
+                    "en": "Outline B is a smooth, closed outline with a marked centre, smaller and turned on the page. Four centre-to-boundary measurements along the same indicated directions are 2.5, 2.5, 2.5 and 2.5 units."
                   },
                   "correct": {
-                    "en": "B remains a circle even when smaller or rotated; its centre-to-boundary distance is constant. A is an oval because those distances differ."
+                    "en": "B is a circle in this model: its complete boundary keeps the same distance from its centre in every direction, as these measurements suggest. A is an oval: its distances vary by direction. Several matching samples alone would not prove that an arbitrary unknown outline is exactly circular."
                   },
                   "reconsider": {
-                    "en": "A may look round, but its long and short centre-to-boundary distances are unequal. Turning it cannot change that. Try B and explain why."
+                    "en": "Compare the numbers before naming a shape: A changes between 3 and 4 units, and rotation cannot remove that difference. B has matching distances in the sampled directions. Try B, and explain why the full centre-to-boundary rule, not visual roundness or a few samples alone, decides the classification."
                   },
                   "reset": {
                     "en": "Try both challenges again"
@@ -567,8 +567,8 @@ export default {
             }
           },
           "production": {
-            "purpose": "Independent, non-scored near-transfer practice after the guided gallery: predict a different card position without traced-ray hints, diagnose a mistaken bent-ray explanation, and distinguish fresh unlabelled outlines by centre-to-boundary distance.",
-            "specification": "Ungraded new application, visibly differentiated from the guided Gallery Scene. Present the deterministic three-ray lamp/card/screen model with the card initially interrupting the UPPER path (not the Gallery's middle-path worked case). Before the learner predicts, show the lamp, card and screen but hide the traced-ray answer. Learner chooses 'Upper screen region' or 'Middle screen region'; Reveal then traces blocked and clear rays, compares the choice, and provides the existing localized correct/reconsider/bentRay explanation, with retry and no score. 'Change card position' switches upper↔middle and clears the stale prediction and reveal so the learner must reason again. Distinguish the model explicitly from real projected shadows, which may have another scale/outline. Then require a SECOND, separate unscored attempt: present two previously unseen, unlabelled, high-contrast smooth closed outlines, A (a slightly elongated oval, rotated) and B (a smaller circle, rotated), each with a marked centre, and do not show their category names before the learner chooses. Offer A/B choices and an equivalent neutral text description of each outline from localized transfer.descriptionA/descriptionB. On reveal, use transfer.correct/reconsider to explain that B alone keeps equal centre-to-boundary distances in all directions; size, tilt and visual roundness cannot make an oval a circle. The pre-existing Circle/Oval controls, if retained for inspection, show labelled examples after this independent choice, never the answer-choice labels. Keep independent prediction, reveal, repeat/reset, no drag-only action, accessible feedback announcements, reduced motion, a fully text-based path in the same order, deterministic offline operation, and no mastery or Question Bank evidence. Reset clears both challenges, including outline choice and revealed answer. All controls, descriptions and feedback are sourced from English locale now and require genuine Ukrainian at translation stage. This is an editorial specification, not a claim that the Scene renderer exists. Crucially, the Practice staticEquivalent must present the text-only *questions* without leaking their solutions in advance. Provide the separately activated localized feedback as the answer in both visual and nonvisual modes; equivalent access includes an authentic attempt, not only a completed explanation."
+            "purpose": "Independent, non-scored near-transfer: predict what happens when the card first intersects the lower ray, diagnose a bent-ray misconception and classify new unlabelled outlines from centre-to-boundary evidence rather than answer-bearing labels.",
+            "specification": "Independent ungraded near-transfer after the guided Gallery, not a repeat of its middle/upper demonstration. Use a deterministic illustrative three-ray model: a point lamp facing a screen, with a card initially crossing the LOWER path (neither the Gallery's initial middle path nor its upper worked prediction). State is { cardPosition: 'lower' | 'middle', prediction: 'lower' | 'middle' | null, revealed: boolean, selectedOutline: 'A' | 'B' | null }. Initial state is cardPosition='lower', prediction=null, revealed=false, selectedOutline=null. Before prediction, show an intelligible lamp/card/screen configuration, but not traced shaded-band answer highlights. Offer 'Lower screen region' and 'Middle screen region'; on Reveal, identify the stopped path and still-clear paths, compare the choice using localized matches/reconsider/bentRay explanations, and allow retry without scoring. 'Change card position' toggles lower↔middle and clears old light-path prediction and explanation; Reset clears both challenges and any revealed feedback. The screen-band illustration is a deliberately simplified qualitative model, never a claim about real shadow size or outline. Then independently present two NEW, unlabelled outlines with marked centres: visual A is a slightly elongated rotated oval and visual B is a smaller rotated circle. Neither displays its category or answer before choice. Provide an equally usable text path with neutral centre-to-boundary measurements along four matching directions: A [3,4,3,4] units, B [2.5,2.5,2.5,2.5] units. Prompt A/B classification first, then separately reveal transfer.correct or transfer.reconsider with causal reasoning and the distinction between finite samples and a complete all-direction circle rule. Do not label A as an oval or B as a circle in learner-visible prompt/description/controls before a response; existing Circle/Oval controls, if retained for inspection, belong after the independent attempt. Keep localised, native keyboard/touch input, visible focus and screen-reader live updates, reduced-motion behaviour, screen-region descriptions, equivalent nonvisual attempt/reveal/retry order, offline operation and no drag-only path. Do not record mastery or Question Bank evidence. English is authored now; Ukrainian requires genuine later translation. This is an editorial Scene specification, not a claim that a runtime Scene exists."
           }
         },
         "reflect": {
@@ -643,12 +643,12 @@ export default {
             }
           },
           "production": {
-            "purpose": "Ungraded two-Skill transfer Checkpoint: a new card position and a rotated oval misconception; reveal explanatory feedback after an attempt, then optionally use manual Check for reflection only."
+            "purpose": "Ungraded consolidation Checkpoint for both Skills after practice: explain the earlier middle-to-upper ray change and why a rotated oval remains noncircular. Reveal explanatory feedback after an attempt; optional manual Check records reflection only, not mastery."
           }
         }
       },
       "production": {
-        "purpose": "After guided instruction, require a new upper-path shadow prediction and a fresh unlabelled rotated circle/oval comparison, with first-attempt-before-reveal, explanatory correction, retrial and a two-concept transfer reflection."
+        "purpose": "After guided instruction, require a new lower-path shadow prediction not used in the middle/upper worked examples, plus a fresh unlabelled circle/oval comparison. Require an attempt before reveal, causal feedback, retrial and reflection on both concepts."
       }
     },
     "questPrototype": {
@@ -910,10 +910,10 @@ export default {
                           "en": "A learner claims: 'The ray blocked by the opaque card bends around the card and still reaches the screen.' Do you agree? Choose before showing the explanation."
                         },
                         "choiceReject": {
-                          "en": "No: the blocked straight ray stops at the card"
+                          "en": "Disagree"
                         },
                         "choiceAccept": {
-                          "en": "Yes: the blocked ray bends around the card"
+                          "en": "Agree"
                         },
                         "correct": {
                           "en": "Correct. In this straight-ray model the interrupted ray ends at the opaque card; only rays that miss the card reach the screen. Trace one clear ray to explain why the whole screen does not become dark."
