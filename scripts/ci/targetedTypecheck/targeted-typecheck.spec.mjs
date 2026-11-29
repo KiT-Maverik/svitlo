@@ -3,7 +3,12 @@ import { test } from 'node:test';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { selectChangedTypeScript, typecheckChangedFiles, workspaceTypeScriptProjects, environmentForTargetedWorkspace } from './targeted-typecheck.mjs';
+import {
+  selectChangedTypeScript,
+  typecheckChangedFiles,
+  workspaceTypeScriptProjects,
+  environmentForTargetedWorkspace,
+} from './targeted-typecheck.mjs';
 
 const workspaces = [
   { path: 'content/playground', name: '@svitlo/playground', scripts: { 'code:check:types': 'tsc -p tsconfig.json' } },
