@@ -82,6 +82,8 @@ export function validateLessonEditorialSource(text, path, engine) {
   if (stage === 'CourseWorkflowLessonSeed') {
     // A Course-originated seed is not yet Lesson Stage 1; it remains explicitly
     // outside this Lesson Stage 1/2 validator, never counted as validated.
+    if (typeof engine.readLessonSeedSyntax !== 'function') throw Error('Trusted Course seed safety reader unavailable');
+    engine.readLessonSeedSyntax(text);
     return { path, stage, skipped: true };
   }
   if (stage === 'LessonWorkflowStage1') {
