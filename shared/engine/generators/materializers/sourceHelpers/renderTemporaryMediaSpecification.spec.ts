@@ -51,7 +51,9 @@ test('Image requires a generation prompt and drops generic media policy fields',
   );
   assert.match(brief, /# prompt/);
   assert.match(brief, /lamp on the left/);
-  assert.doesNotMatch(brief, /# purpose|# specification|# accessibility|# offline|# readiness|# weakDeviceAlternative/);
+  assert.match(brief, /# purpose[\s\S]*Illustrate shadows/);
+  assert.match(brief, /# specification[\s\S]*This is a diagram/);
+  assert.doesNotMatch(brief, /# accessibility|# offline|# readiness|# weakDeviceAlternative/);
   assert.throws(() => renderTemporaryMediaSpecification({ specification: 'A diagram' }, 'Image'), /generation prompt/);
 });
 
