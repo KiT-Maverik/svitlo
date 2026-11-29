@@ -160,6 +160,7 @@ const audioProduction_Schema = z
       ctx.addIssue({ code: 'custom', path: ['script'], message: 'Speech audio requires an authored script' });
   });
 const subtitlesProduction_Schema = z.strictObject({
+  purpose: brief_Schema.optional(),
   specification: brief_Schema,
   script: brief_Schema.optional(),
 });
