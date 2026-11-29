@@ -71,9 +71,7 @@ function format(diagnostics) {
 
 export function workspaceTypeScriptProjects(pkg) {
   const script = pkg.scripts?.['code:check:types'] ?? '';
-  const explicit = [...script.matchAll(/\btsc\s+-p\s+([^\s&]+)/g)].map(match =>
-    match[1].replace(/^['"]|['"]$/g, ''),
-  );
+  const explicit = [...script.matchAll(/\btsc\s+-p\s+([^\s&]+)/g)].map(match => match[1].replace(/^['"]|['"]$/g, ''));
   return [...new Set(explicit.length ? explicit : ['tsconfig.json'])];
 }
 
@@ -98,7 +96,13 @@ export function typecheckChangedFiles(pkg, files, workspaceRoot = root) {
     roots.forEach(file => covered.add(file));
     const supportDeclarations = parsed.fileNames.filter(file => /\.d\.(?:ts|mts|cts)$/.test(file));
     const rootNames = [...new Set([...roots, ...supportDeclarations])];
-    const options = { ...parsed.options, incremental: false, composite: false, tsBuildInfoFile: undefined, noEmit: true };
+    const options = {
+      ...parsed.options,
+      incremental: false,
+      composite: false,
+      tsBuildInfoFile: undefined,
+      noEmit: true,
+    };
     const program = ts.createProgram({ rootNames, options, projectReferences: parsed.projectReferences });
     allDiagnostics.push(...program.getOptionsDiagnostics(), ...program.getGlobalDiagnostics());
 
@@ -111,10 +115,10 @@ export function typecheckChangedFiles(pkg, files, workspaceRoot = root) {
   }
 
   const excluded = inputs.filter(file => !covered.has(file));
-  if (excluded.length) throw Error(
-    'Changed source is excluded from all configured TypeScript projects in ' +
-    pkg.name + ': ' + excluded.join(', '),
-  );
+  if (excluded.length)
+    throw Error(
+      'Changed source is excluded from all configured TypeScript projects in ' + pkg.name + ': ' + excluded.join(', '),
+    );
   if (allDiagnostics.length) throw Error(format(allDiagnostics));
 }
 

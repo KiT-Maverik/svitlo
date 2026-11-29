@@ -74,14 +74,20 @@ test('multi-project workspaces typecheck changed sources under all owning config
   try {
     const workspace = join(root, 'shared/ui-kit');
     mkdirSync(workspace, { recursive: true });
-    writeFileSync(join(workspace, 'tsconfig.json'), JSON.stringify({
-      compilerOptions: { strict: true, noEmit: true, target: 'ES2022' },
-      include: ['main.ts'],
-    }));
-    writeFileSync(join(workspace, 'tsconfig.data.json'), JSON.stringify({
-      compilerOptions: { strict: true, noEmit: true, target: 'ES2022' },
-      include: ['data.ts'],
-    }));
+    writeFileSync(
+      join(workspace, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: { strict: true, noEmit: true, target: 'ES2022' },
+        include: ['main.ts'],
+      }),
+    );
+    writeFileSync(
+      join(workspace, 'tsconfig.data.json'),
+      JSON.stringify({
+        compilerOptions: { strict: true, noEmit: true, target: 'ES2022' },
+        include: ['data.ts'],
+      }),
+    );
     writeFileSync(join(workspace, 'main.ts'), "const invalid: number = 'unrelated';\n");
     writeFileSync(join(workspace, 'data.ts'), 'export const value: number = 42;\n');
     writeFileSync(join(workspace, 'excluded.ts'), 'export const ignored = 1;\n');
