@@ -177,7 +177,10 @@ test('trusted Assessment Reader to Stage 4 preserves a real Markdown Section wit
   const rendered = result.files.find(file => file.path.endsWith('/shadowMarkdown/uk.md'));
   assert.ok(rendered);
   assert.equal(rendered.content, markdownSource);
-  assert.match(result.files.find(file => file.path.endsWith('/shadowMarkdown/index.ts'))?.content ?? '', /defineMarkdown/);
+  assert.match(
+    result.files.find(file => file.path.endsWith('/shadowMarkdown/index.ts'))?.content ?? '',
+    /defineMarkdown/,
+  );
   assert.equal(result.publishable, false);
   assert.deepEqual(result, materializeAssessment(parsed, options(sourceText)));
 });

@@ -35,32 +35,35 @@ const check = <T extends ConfigWithObjects>(
   schema: { safeParse(value: unknown): { success: boolean }; parse(value: unknown): { params: object } },
   materialize: (input: T) => Plan,
 ) => {
-  test(kind + ' accepts schema-valid null-prototype Config params, emits deterministic reviewed source and rejects extras', () => {
-    const params = Object.assign(Object.create(null), config.params);
-    const input = { ...config, params } as T;
-    assert.equal(schema.safeParse(input).success, true, kind + ' fixture must be schema-valid');
-    const normalized = schema.parse(input);
-    assert.equal(isDeepStrictEqual(normalized.params, params), false, 'Zod normalizes only the prototype');
-    const source = JSON.stringify(input);
-    const plan = materialize(input);
-    assert.match(plan.files.find(file => file.path.endsWith('/index.ts'))?.content ?? '', /define[A-Z]/);
-    assert.deepEqual(plan, materialize(input), 'deterministic source rendering');
-    assert.equal(JSON.stringify(input), source, 'the author-reviewed source remains unchanged');
-    if (kind !== 'Text') {
-      assert.ok(
-        plan.diagnostics.some(item => item.code === 'pending-locales'),
-        'translation is still an explicit pending obligation',
+  test(
+    kind + ' accepts schema-valid null-prototype Config params, emits deterministic reviewed source and rejects extras',
+    () => {
+      const params = Object.assign(Object.create(null), config.params);
+      const input = { ...config, params } as T;
+      assert.equal(schema.safeParse(input).success, true, kind + ' fixture must be schema-valid');
+      const normalized = schema.parse(input);
+      assert.equal(isDeepStrictEqual(normalized.params, params), false, 'Zod normalizes only the prototype');
+      const source = JSON.stringify(input);
+      const plan = materialize(input);
+      assert.match(plan.files.find(file => file.path.endsWith('/index.ts'))?.content ?? '', /define[A-Z]/);
+      assert.deepEqual(plan, materialize(input), 'deterministic source rendering');
+      assert.equal(JSON.stringify(input), source, 'the author-reviewed source remains unchanged');
+      if (kind !== 'Text') {
+        assert.ok(
+          plan.diagnostics.some(item => item.code === 'pending-locales'),
+          'translation is still an explicit pending obligation',
+        );
+      }
+      assert.throws(
+        () => materialize({ ...input, params: { ...input.params, unexpectedParam: true } } as T),
+        /\$\.config\.params\.unexpectedParam:/,
       );
-    }
-    assert.throws(
-      () => materialize({ ...input, params: { ...input.params, unexpectedParam: true } } as T),
-      /\$\.config\.params\.unexpectedParam:/,
-    );
-    assert.throws(
-      () => materialize({ ...input, locale: { ...input.locale, unexpectedLocale: true } } as T),
-      /\$\.config\.locale\.unexpectedLocale:/,
-    );
-  });
+      assert.throws(
+        () => materialize({ ...input, locale: { ...input.locale, unexpectedLocale: true } } as T),
+        /\$\.config\.locale\.unexpectedLocale:/,
+      );
+    },
+  );
 };
 
 check(
@@ -156,42 +159,62 @@ check(
 test('Image/Video/Audio/Youtube reject unknown nested accessibility fallback fields', () => {
   const cases = [
     () =>
-      materializeImage({
-        type: 'image',
-        slug: 'shadowImage',
-        id: uid('91'),
-        params: { width: 640, height: 480 },
-        locale: { fileName: UNRESOLVED_RESOURCE_UUID + '.webp', alt: { en: 'Shadow' }, fallback: { unknown: 'wrong' } },
-      } as ImageDraftConfig, options),
+      materializeImage(
+        {
+          type: 'image',
+          slug: 'shadowImage',
+          id: uid('91'),
+          params: { width: 640, height: 480 },
+          locale: {
+            fileName: UNRESOLVED_RESOURCE_UUID + '.webp',
+            alt: { en: 'Shadow' },
+            fallback: { unknown: 'wrong' },
+          },
+        } as ImageDraftConfig,
+        options,
+      ),
     () =>
-      materializeVideo({
-        type: 'video',
-        slug: 'shadowVideo',
-        id: uid('92'),
-        params: {},
-        locale: {
-          fileName: UNRESOLVED_RESOURCE_UUID + '.mp4',
-          posterFileName: UNRESOLVED_RESOURCE_UUID + '.webp',
-          label: { en: 'Video' },
-          fallback: { unknown: 'wrong' },
-        },
-      } as VideoDraftConfig, options),
+      materializeVideo(
+        {
+          type: 'video',
+          slug: 'shadowVideo',
+          id: uid('92'),
+          params: {},
+          locale: {
+            fileName: UNRESOLVED_RESOURCE_UUID + '.mp4',
+            posterFileName: UNRESOLVED_RESOURCE_UUID + '.webp',
+            label: { en: 'Video' },
+            fallback: { unknown: 'wrong' },
+          },
+        } as VideoDraftConfig,
+        options,
+      ),
     () =>
-      materializeAudio({
-        type: 'audio',
-        slug: 'audioNotes',
-        id: uid('94'),
-        params: {},
-        locale: { fileName: UNRESOLVED_RESOURCE_UUID + '.mp3', title: { en: 'Audio' }, fallback: { unknown: 'wrong' } },
-      } as AudioDraftConfig, options),
+      materializeAudio(
+        {
+          type: 'audio',
+          slug: 'audioNotes',
+          id: uid('94'),
+          params: {},
+          locale: {
+            fileName: UNRESOLVED_RESOURCE_UUID + '.mp3',
+            title: { en: 'Audio' },
+            fallback: { unknown: 'wrong' },
+          },
+        } as AudioDraftConfig,
+        options,
+      ),
     () =>
-      materializeYoutube({
-        type: 'youtube',
-        slug: 'externalVideo',
-        id: uid('93'),
-        params: { mode: 'link' },
-        locale: { href: UNRESOLVED_YOUTUBE_HREF, label: { en: 'Video' }, fallback: { unknown: 'wrong' } },
-      } as YoutubeDraftConfig, options),
+      materializeYoutube(
+        {
+          type: 'youtube',
+          slug: 'externalVideo',
+          id: uid('93'),
+          params: { mode: 'link' },
+          locale: { href: UNRESOLVED_YOUTUBE_HREF, label: { en: 'Video' }, fallback: { unknown: 'wrong' } },
+        } as YoutubeDraftConfig,
+        options,
+      ),
   ];
   for (const run of cases) assert.throws(run, /\$\.config\.locale\.fallback\.unknown:/);
 });

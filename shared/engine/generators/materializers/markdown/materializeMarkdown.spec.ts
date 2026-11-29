@@ -50,7 +50,10 @@ test('canonical Markdown accepts the Reader-shaped null-prototype params without
 
 test('Markdown rejects unknown root and nested authored fields with precise paths', () => {
   const input = authored();
-  assert.throws(() => materializeMarkdown({ ...input, extra: true } as MarkdownDraftConfig, options), /\$\.config\.extra:/);
+  assert.throws(
+    () => materializeMarkdown({ ...input, extra: true } as MarkdownDraftConfig, options),
+    /\$\.config\.extra:/,
+  );
   assert.throws(
     () => materializeMarkdown({ ...input, params: { ...input.params, extra: true } } as MarkdownDraftConfig, options),
     /\$\.config\.params\.extra:/,
@@ -176,13 +179,15 @@ test('trusted inert Lesson Reader to Stage 6 preserves Markdown and its null-pro
     sourceText,
     verifySourceInput: (value: unknown) =>
       JSON.stringify(value) === JSON.stringify(readDeclarativeDraft(sourceText, 'lesson')),
-    trustedSkillReferences: [{
-      approved: true as const,
-      id: skillId,
-      path: '#skillsData/geometry/figures/identify2dShapes',
-      exported: 'identify2dShapes',
-      sourceSha: 'a'.repeat(40),
-    }],
+    trustedSkillReferences: [
+      {
+        approved: true as const,
+        id: skillId,
+        path: '#skillsData/geometry/figures/identify2dShapes',
+        exported: 'identify2dShapes',
+        sourceSha: 'a'.repeat(40),
+      },
+    ],
   };
   const plan = materializeLessonStage6(parsed, opts);
   assert.equal(sourceFile(plan.files, '/shadowMarkdown/en.md'), markdown);
