@@ -251,6 +251,9 @@ export function materializeContentSection(config: Source, options: Options): Res
     ...imports,
     '',
     ...blocker,
+    // typeof __blocks preserves literal ContentBlock keys and the owning
+    // language scope through defineContentSection's explicit generic overload.
+    // Empty collections use {} without an unused runtime type witness.
     ...(hasBlocks ? ['const __blocks = ' + render(contentValue) + ';'] : []),
     '',
     'export const ' +

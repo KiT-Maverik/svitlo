@@ -452,6 +452,9 @@ export function materializeLesson(config: Source, options: Options): Result {
     '',
     ...blockers,
     ...assessmentBlockers,
+    // The explicit nonempty Section map gives defineLesson's generic an exact
+    // keyed type, not Record<string, Section>. It is intentionally absent when
+    // no Sections exist; generated semantic tests check both branches.
     ...(imports.length ? ['const __sections = ' + render(items) + ';'] : []),
     'export const ' +
       exported(config.slug) +
