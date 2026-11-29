@@ -49,7 +49,8 @@ function allowedOutput(file, meta) {
   if (filename.startsWith(course)) {
     const relative = filename.slice(course.length);
     if (relative === 'index.ts' || relative === 'constants.ts') return kind === 'typescript';
-    if (relative === 'methodology.md') return kind === 'markdown';
+    if (['methodology.md', 'specification.md', 'markdown.md'].includes(relative))
+      return ['markdown', 'specification'].includes(kind);
     if (!relative.includes('/')) return false;
     const parts = relative.split('/');
     if (parts.length > 12 || parts.slice(0, -1).some(p => !/^[A-Za-z][A-Za-z0-9]*$/.test(p)))
