@@ -122,3 +122,17 @@ test('Web targeted preparation uses the same explicit fixture selection as works
   assert.equal(source.SVITLO_TEXTBOOK, undefined);
   assert.deepEqual(environmentForTargetedWorkspace({ name: '@svitlo/ui-kit' }, source), source);
 });
+
+/**
+ * PR scope scaffold: deleted TypeScript paths are not compiler roots.
+ *
+ * Implement these as real regression assertions in this *existing* CI suite,
+ * not as permanent skipped tests. The implementation must distinguish Git
+ * deletions/renames from files absent for other reasons and continue to reject
+ * existing but unowned/excluded TypeScript source. Ready workspace checks
+ * retain responsibility for unchanged consumers of removed exports.
+ */
+test.todo('deleted-only .ts/.tsx/.mts/.cts diff selects no nonexistent roots without failing Draft targeted');
+test.todo('mixed added/modified/deleted diff checks surviving changed files and reports semantic errors');
+test.todo('TypeScript rename checks the new source path without rejecting the deleted previous path');
+test.todo('existing unowned or excluded TypeScript files still fail closed and Ready workspace checks remain unchanged');
