@@ -12,4 +12,17 @@ node scripts/ci/lessonDraftValidation/check-lesson-draft.mjs --file content/play
 node --test scripts/ci/lessonDraftValidation/check-lesson-draft.spec.mjs
 ```
 
-The Ready FastGate step runs only when a changed Lesson root draft is detected; it first builds the trusted Engine and then uses the existing Reader's Zod validation. For intermediate **Draft** work use the manual FastGate workflow's `lesson_draft` field to request explicit typecheck and parse validation without marking the entity PR Ready. A green ordinary Draft FastGate (no explicit manual dispatch) does **not** typecheck or perform this validator. Bank drafts under `questions/` and `flashcards/` have their **own** distinct schemas/workflows. This standalone validator never replaces final Ready CI, protected required contexts or human editorial stages.
+The Ready FastGate step runs only when a changed Lesson root draft is detected; it builds the trusted Engine and invokes the safe Reader with the correct Stage 1/2 Zod schema. **The Reader recognizes a literal `satisfies` annotation but never invokes TypeScript's semantic checker**: neither this validator nor its manual `lesson_draft` mode establishes that the authored `draft.ts` typechecks.
+
+## Manual FastGate modes on an unfinished Draft Lesson PR
+
+Once this `workflow_dispatch.lesson_draft` input has been **merged into the repository default branch** and is available in GitHub Actions, select **Actions → FastGate → Run workflow**, choose the **actual Draft PR head branch/ref** (not `develop`), then choose one mode:
+
+| Manual `lesson_draft` input | What really executes | What it does **not** prove |
+| --- | --- | --- |
+| **Canonical Lesson root `draft.ts` path** | Installs pinned dependencies, builds trusted Engine, reads the exact selected branch HEAD's Git blob, checks inert AST syntax and correct **Stage 1 or Stage 2 Zod** (including nested nodes); also executes the existing stub-guard test | **No TypeScript semantic typecheck** runs. No authored Code/asset/Scene runtime check, editorial approval, source materialization, or release proof |
+| **Empty / omitted** | Runs the existing `run-fast-gate.mjs --all` **configured workspace TypeScript typechecks**, plus the existing stub-guard test | No selected `draft.ts` AST+Zod check; workspace typechecks do **not** guarantee an editorial `draft.ts` is included in a workspace `tsconfig` |
+
+To obtain both kinds of evidence, **invoke these two distinct manual modes separately** on the relevant same-branch revision and inspect their actual logs. A Zod-only green result is **never** TS+Zod proof, and workspace typechecking cannot replace full nested Zod validation (including dynamic-slug branches). No manual mode moves a production PR from Draft or authorizes materialization. Before deployment to the default branch, the new input is **not** available as a manual Actions control.
+
+An **ordinary Draft PR** check (without an explicit manual dispatch) installs no dependencies and runs **neither** the TypeScript typechecks nor this Reader+Zod validator. On final **Ready** PRs, the ordinary typechecking gate remains unchanged, and a changed canonical Lesson root draft gets the supplemental AST+Zod step. Bank drafts under `questions/` and `flashcards/` have separate schemas/workflows. Neither check replaces final Ready CI, protected required contexts or human editorial stages.
