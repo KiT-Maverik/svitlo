@@ -68,8 +68,19 @@ jobs:
         run: |
           set -euo pipefail
           if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
-            if [[ -n "$LESSON_DRAFT_INPUT" ]]; then echo 'run=true' >> "$GITHUB_OUTPUT"; else echo 'run=false' >> "$GITHUB_OUTPUT"; fi
-          elif git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA" | grep -Eq '^content/[a-z][a-z0-9-]*/data/lessons/[a-f0-9]/[a-f0-9-]{36}/draft\.ts        if: github.event_name == 'pull_request' && github.event.pull_request.draft
+            if [[ -n "$LESSON_DRAFT_INPUT" ]]; then
+              echo 'run=true' >> "$GITHUB_OUTPUT"
+            else
+              echo 'run=false' >> "$GITHUB_OUTPUT"
+            fi
+          elif git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA" | grep -Eq '^content/[a-z][a-z0-9-]*/data/lessons/[a-f0-9]/[a-f0-9-]{36}/draft\.ts$'; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Explain lightweight Draft validation
+        if: github.event_name == 'pull_request' && github.event.pull_request.draft
         run: echo 'Draft PR - typechecks are deferred until Ready for review or explicit workflow_dispatch.'
 
       - uses: actions/setup-node@v5
