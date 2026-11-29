@@ -21,7 +21,7 @@
 | Manual `workflow_dispatch`              | Explicit full diagnostics/builds on a selected branch, including a Draft branch                                                                                                                       |
 | Push to `main`                          | Avoid duplicating expensive pre-merge quality checks; run deployment-specific checks only when needed                                                                                                 |
 
-### Agent PR lifecycle: Draft during active work, Ready for owner review
+### Agent PR lifecycle: ordinary coding PRs versus multi-stage entity production
 
 1. **Open Draft:** all Coding Agent PRs start Draft. Cheap source/security/blocker checks provide early feedback while the agent is still committing. Missing Ready-only typecheck, build, test or full-quality checks are **intentionally deferred, not failed** and must never be reported as a blocking CI failure or as a passing suite.
 2. **Resume editing:** if an existing PR is Ready and the agent needs to make active commits, convert it to Draft _before_ starting the edit/commit cycle. This avoids repeated expensive Ready CI runs for intermediate commits. Do not convert Ready PRs merely for a read-only status/review task.
