@@ -5,7 +5,7 @@ import { renderTemporaryMediaSpecification } from '../renderTemporaryMediaSpecif
 /** Stage-5 source handoff. This is not a Props/JSON publisher or a Scene renderer. */
 export type SceneSourceFile = { path: string; content: string; kind: 'typescript' };
 export type SceneDiagnostic = { path: string; code: string; message: string; severity: 'warning' };
-export type SceneProduction = { specification?: string; pending?: boolean };
+export type SceneProduction = { purpose?: string; specification?: string; pending?: boolean };
 /** Draft Scene may be awaiting source copy; strict final defineScene schema is unchanged. */
 export type SceneSource = Omit<ContentBlock_Scene_Config, 'params' | 'locale'> & {
   params?: ContentBlock_Scene_Config['params'];
@@ -157,7 +157,10 @@ export function materializeScene(config: SceneSource, context: SceneSourceContex
   }
   const inlineSpecification =
     typeof specification === 'string' && specification.trim()
-      ? renderTemporaryMediaSpecification({ specification }, 'Scene')
+      ? renderTemporaryMediaSpecification(
+          { ...(context.production?.purpose ? { purpose: context.production.purpose } : {}), specification },
+          'Scene',
+        )
       : '';
   if (inlineSpecification)
     diagnostics.push({
@@ -202,6 +205,7 @@ export type ExecutableSceneDraft = {
   slug: string;
   documentLanguage: string;
   specification?: string;
+  purpose?: string;
 };
 
 export function sceneFileNames(scene: { slug: string }): string[] {
@@ -220,7 +224,7 @@ export function sceneFileNames(scene: { slug: string }): string[] {
  * Prefix every reviewed specification line with // to preserve it without
  * enabling injected code or allowing block-comment delimiters to escape. */
 export function renderSceneFiles(scene: ExecutableSceneDraft): Map<string, string> {
-  const { id, slug: authoredSlug, documentLanguage, specification } = scene;
+  const { id, slug: authoredSlug, documentLanguage, specification, purpose } = scene;
   if (!uuid.test(id) || id !== id.toLowerCase()) throw new Error('Scene scaffold requires a canonical lowercase UUID');
   if (!locale.test(documentLanguage)) throw new Error('Invalid reviewed Scene document language');
   if (typeof specification !== 'string' || !specification.trim())
@@ -251,7 +255,7 @@ export function renderSceneFiles(scene: ExecutableSceneDraft): Map<string, strin
         'Implement and accessibly test the reviewed Scene ' +
           id +
           ' before release; remove this temporary brief only after implementation is verified.',
-        specification,
+        purpose ? 'Purpose: ' + purpose + '\n\nSpecification: ' + specification : specification,
       ),
       'export function ' + name + '({ locales }: ' + name + 'Props) {',
       '  void locales;',

@@ -11,6 +11,9 @@ on:
       - 'scripts/ci/courseMaterialization/**'
       - 'scripts/ci/bankMaterialization/**'
       - 'scripts/ci/lessonMaterialization/**'
+      - 'scripts/ci/lessonDraftValidation/**'
+      - 'shared/engine/types/workflow/lessonWorkflow.types.ts'
+      - 'shared/engine/generators/materializers/directMaterialization/**'
       - 'scripts/ci/directMaterialization/**'
       - 'scripts/ci/requiredCheckReuse/**'
       - 'scripts/ci/packageBuildReuse/**'
@@ -110,6 +113,7 @@ jobs:
           node --check scripts/runFastGate/run-fast-gate.mjs
           node --check scripts/ci/buildTelemetry/record-build-command.mjs
           node --check scripts/ci/buildTelemetry/summarize-builds.mjs
+          node --check scripts/ci/lessonDraftValidation/check-lesson-draft.mjs
       - name: Verify historical backfill labels with repository-scoped mocks
         run: node --test .github/scripts/backfill-labels.test.cjs
 
@@ -133,6 +137,8 @@ jobs:
       - run: node scripts/ci/quietRun/quiet-run.mjs -- npm ci --no-audit --no-fund
       - name: Build Engine
         run: node scripts/ci/quietRun/quiet-run.mjs -- npm run package:build --workspace @svitlo/engine
+      - name: Test safe Stage 1/2 Lesson draft selection and static Reader dispatch
+        run: node scripts/ci/quietRun/quiet-run.mjs -- node --test scripts/ci/lessonDraftValidation/check-lesson-draft.spec.mjs
       - name: Verify pinned Prettier import ordering without rewriting sources
         run: node scripts/ci/quietRun/quiet-run.mjs -- npm run test:import-format
       - name: Typecheck Engine and compile generator tests

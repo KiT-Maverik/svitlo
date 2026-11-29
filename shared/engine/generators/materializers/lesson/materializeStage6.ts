@@ -129,7 +129,7 @@ function node(value: unknown, at: string): Node {
  */
 function createStage2Normalizer(initialIds: readonly string[]) {
   const metadata = new Map<string, Record<string, unknown>>();
-  const scenes: { id: string; slug: string; specification?: string }[] = [];
+  const scenes: { id: string; slug: string; purpose?: string; specification?: string }[] = [];
   const seen = new Set<string>(initialIds);
   const ordered = (value: unknown, location: string, wrapped: boolean) => {
     if (
@@ -174,6 +174,7 @@ function createStage2Normalizer(initialIds: readonly string[]) {
       scenes.push({
         id,
         slug: config.slug as string,
+        purpose: typeof current.production?.purpose === 'string' ? current.production.purpose : undefined,
         specification:
           typeof current.production?.specification === 'string' ? current.production.specification : undefined,
       });
@@ -277,6 +278,7 @@ function createSectionSourceRenderer(metadata: Map<string, Record<string, unknow
           ...opts,
           registered: false,
           production: {
+            purpose: typeof production?.purpose === 'string' ? production.purpose : undefined,
             specification: typeof production?.specification === 'string' ? production.specification : undefined,
             pending: true,
           },
@@ -384,7 +386,7 @@ function createSectionSourceRenderer(metadata: Map<string, Record<string, unknow
  * This never registers a Scene or marks its implementation complete.
  */
 function materializeSceneScaffolds(
-  scenes: readonly { id: string; slug: string; specification?: string }[],
+  scenes: readonly { id: string; slug: string; purpose?: string; specification?: string }[],
   sceneOutputRoot: string,
   documentLanguage: string,
 ): Result['files'] {
