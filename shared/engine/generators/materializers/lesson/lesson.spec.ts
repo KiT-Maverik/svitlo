@@ -92,7 +92,10 @@ test('Lesson source retains immutable ID, order and source-only active languages
 });
 test('multiple Sections use one named barrel, preserving authored order and literal keys', () => {
   const source = lesson();
-  const reflection = { ...section(), id: id('04'), slug: 'reflection' };
+  const reflection = section();
+  reflection.id = id('04');
+  reflection.slug = 'reflection';
+  reflection.prompt.id = id('05');
   const planned = {
     ...source,
     children: ['introduction', 'reflection'],
