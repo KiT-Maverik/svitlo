@@ -1,6 +1,6 @@
 # Lesson Workflow
 
-**Canonical authority:** [Create Lesson Flow](./create-lesson-flow.skill.md), root [AGENTS.md](../../../AGENTS.md), [Lesson](../../docs/entities/lesson.md) and the actual Engine [Lesson workflow types](../../../shared/engine/types/workflow/lessonWorkflow.types.ts). Use one existing Lesson-owned **Draft PR and branch** per UUID. The PR description holds the stage checklist, source SHA and independent review evidence; it is never duplicated in TypeScript, YAML, an Issue or another tracker.
+**Canonical authority:** [Create Lesson Flow](./create-lesson-flow.skill.md), root [AGENTS.md](../../../AGENTS.md), [Lesson](../../docs/entities/lesson.md) and the actual Engine [Lesson workflow types](../../../shared/engine/types/workflow/lessonWorkflow.types.ts). Use one existing Lesson-owned **Draft PR and branch** per UUID. **Keep it Draft across all ten stages, including after Stages 2/3 and Stage 6.1 materialization**, until the full applicable entity workflow, real assets/Scenes/banks, translation, independent reviews and any required human QA are complete/N/A; only then mark Ready for final owner review. Ordinary coding PRs retain normal Ready handoff. A green ordinary Draft FastGate is not TypeScript or Zod proof; use the separate targeted nonmaterializing Lesson draft check if early validation is needed. The PR description holds the stage checklist, source SHA and independent review evidence; it is never duplicated in TypeScript, YAML, an Issue or another tracker.
 
 ## One progressive TypeScript source, ten stages
 
