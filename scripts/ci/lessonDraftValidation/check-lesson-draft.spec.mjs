@@ -69,12 +69,14 @@ test('correct stage-specific Reader dispatch and no materialization or runtime i
   const engine = {
     readLessonStage1Draft: text => calls.push('stage1:' + text.length),
     readDeclarativeDraft: (text, kind) => calls.push('stage2:' + kind + ':' + text.length),
+    readLessonSeedSyntax: text => calls.push('seed:' + text.length),
   };
   assert.equal(validateLessonEditorialSource(stage1, path, engine).skipped, false);
   assert.equal(validateLessonEditorialSource(stage2, path, engine).skipped, false);
   assert.deepEqual(calls, ['stage1:' + stage1.length, 'stage2:lesson:' + stage2.length]);
-  assert.equal(validateLessonEditorialSource('export default {} satisfies CourseWorkflowLessonSeed;', path, engine).skipped, true);
-  assert.equal(calls.length, 2);
+  const seed = 'export default {} satisfies CourseWorkflowLessonSeed;';
+  assert.equal(validateLessonEditorialSource(seed, path, engine).skipped, true);
+  assert.deepEqual(calls, ['stage1:' + stage1.length, 'stage2:lesson:' + stage2.length, 'seed:' + seed.length]);
   assert.throws(() => validateLessonEditorialSource(stage2, path, { readDeclarativeDraft: () => { throw Error('config.intro.production.prompt missing'); } }), /config.intro.production.prompt/);
 });
 
@@ -95,7 +97,7 @@ test('two changed source stages validate against distinct readers without preten
   let parsed = 0;
   const result = run(['--changed', base, head], {
     exec: execute,
-    engine: { readDeclarativeDraft: () => parsed++, readLessonStage1Draft: () => parsed++ },
+    engine: { readDeclarativeDraft: () => parsed++, readLessonStage1Draft: () => parsed++, readLessonSeedSyntax: () => {} },
   });
   assert.deepEqual(result, { checked: 1, seeds: 1 });
   assert.equal(parsed, 1);
