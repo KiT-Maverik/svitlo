@@ -51,3 +51,38 @@ jobs:
           else
             node scripts/ci/checkBlockerTodos/check-blocker-todos.mjs changed "$BASE_SHA" "$HEAD_SHA"
           fi
+
+      # Symbol-aware Course stub safety is separate from TypeScript correctness.
+      # It lived in FastGate; keep it under the existing source-safety gate.
+      - name: Select Ready source changes for Course stub-reference guard
+        id: stub_scope
+        if: github.event_name == 'pull_request' && !github.event.pull_request.draft
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          changed_files=$(git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA")
+          if grep -Eq '\.(ts|tsx|js|jsx|mts|cts|mjs|cjs)$' <<< "$changed_files"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v5
+        if: steps.stub_scope.outputs.run == 'true'
+        with:
+          node-version: '26'
+          cache: npm
+      - name: Install pinned dependencies for Course stub-reference guard
+        if: steps.stub_scope.outputs.run == 'true'
+        run: node scripts/ci/quietRun/quiet-run.mjs -- npm ci --no-audit --no-fund
+      - name: Test Course stub-reference guard
+        if: steps.stub_scope.outputs.run == 'true'
+        run: node --test --test-reporter=dot scripts/ci/checkStubImports/check-stub-imports.spec.mjs
+      - name: Reject new Course stub imports and uses
+        if: steps.stub_scope.outputs.run == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: node scripts/ci/checkStubImports/check-stub-imports.mjs "$BASE_SHA" "$HEAD_SHA"

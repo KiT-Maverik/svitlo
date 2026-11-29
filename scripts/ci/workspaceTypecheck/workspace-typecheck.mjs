@@ -4,12 +4,12 @@ import { spawn, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { changedFiles } from '../ci/prDiff/changed-files.mjs';
-import { partitionBuildMutatingHosts, runParallelTypechecks } from '../runWorkspaceScript/typecheck-scheduler.mjs';
+import { changedFiles } from '../prDiff/changed-files.mjs';
+import { partitionBuildMutatingHosts, runParallelTypechecks } from '../../runWorkspaceScript/typecheck-scheduler.mjs';
 
 export { partitionBuildMutatingHosts };
 
-const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 function assert(ok, message) {
   if (!ok) throw new Error(message);
 }
@@ -25,7 +25,11 @@ function exec(command, args, cwd = repoRoot) {
   });
   assert(
     !result.error && result.status === 0,
-    'FastGate command failed: ' + command + ' ' + args.join(' ') + (result.error ? ': ' + result.error.message : ''),
+    'Workspace TypeScript command failed: ' +
+      command +
+      ' ' +
+      args.join(' ') +
+      (result.error ? ': ' + result.error.message : ''),
   );
 }
 function execAsync(command, args, environment = process.env) {
@@ -40,7 +44,11 @@ function execAsync(command, args, environment = process.env) {
     child.once('close', code =>
       code === 0
         ? resolve()
-        : reject(new Error('FastGate command failed: ' + command + ' ' + args.join(' ') + ' (exit ' + code + ')')),
+        : reject(
+            new Error(
+              'Workspace TypeScript command failed: ' + command + ' ' + args.join(' ') + ' (exit ' + code + ')',
+            ),
+          ),
     );
   });
 }
@@ -210,7 +218,7 @@ async function runGate(changed, base, head, { changedOnly = false } = {}) {
   const targets = [...plan.affected]
     .filter(name => all.get(name)?.scripts?.['code:check:types'])
     .sort((a, b) => rank(a) - rank(b) || a.localeCompare(b));
-  console.log('FastGate typecheck targets: ' + (targets.join(', ') || '(none)'));
+  console.log('Workspace TypeScript typecheck targets: ' + (targets.join(', ') || '(none)'));
 
   // Dependency artifacts are required by TypeScript package resolution.
   // Build them before starting parallel checks; this is not package validation.
@@ -228,7 +236,7 @@ async function runGate(changed, base, head, { changedOnly = false } = {}) {
   }
   await runParallelTypechecks(parallel, checkWorkspace, {
     parallelism: Number(process.env.SVITLO_FASTGATE_PARALLELISM || 2),
-    context: 'FastGate',
+    context: 'Workspace TypeScript',
   });
   for (const name of sequential) await checkWorkspace(name);
 }
@@ -236,14 +244,12 @@ async function runGate(changed, base, head, { changedOnly = false } = {}) {
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
     const args = process.argv.slice(2);
-    if (args.length === 1 && args[0] === '--all') {
-      await runGate(['package.json']);
-    } else if (args.length === 2 || (args.length === 3 && args[2] === '--changed-only')) {
+    if (args.length === 2 || (args.length === 3 && args[2] === '--changed-only')) {
       await runGate(changedFiles(args[0], args[1]), args[0], args[1], {
         changedOnly: args.length === 3,
       });
     } else {
-      throw new Error('Usage: run-fast-gate.mjs <base-sha> <head-sha> [--changed-only] | --all');
+      throw new Error('Usage: workspace-typecheck.mjs <base-sha> <head-sha> [--changed-only]');
     }
   } catch (error) {
     console.error(error.stack || error.message);

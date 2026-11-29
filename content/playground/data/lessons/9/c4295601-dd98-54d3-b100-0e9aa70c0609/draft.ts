@@ -177,7 +177,8 @@ export default {
           "production": {
             "purpose": "One paced visual worked observation: notice direct rays before and after the card is inserted, make a prediction, and check it against the resulting shadow.",
             "specification": "Create the approved silent 720p local MP4 and WebP poster: three clearly separated learner-observable stages, lamp rays reaching a screen, insertion of an opaque vertical card, and a resulting shaded screen region with unchanged clear rays. Match the 0–3/3–6/6–9-second storyboard; no fast motion, baked-in text, false object-outline shadow equivalence or network asset. There is currently NO synchronized video-caption track in UI Kit: a separate standalone WebVTT link and the explicit English narrative in video fallback must communicate the same sequence for screen-reader, offline, low-device and playback-failure cases. The narrated Audio description is an additional visible text equivalent; do not claim the media exists before resource production. Show the card approaching the middle ray on a neutral WebP poster and during the opening segment without highlighting the eventual shadow. The visible title asks for a prediction: watch the first three seconds, use the player's pause control near 00:03 while the card has not yet blocked the ray, predict which screen band will lose direct light, then resume to check. Keep a clearly identifiable pre-obstruction frame around 00:03; there is no claimed automatic pause. A learner unable to pause precisely can still make the prediction from the poster and compare it with the result after viewing. This is a guided observation, not a Quiz, and must not force watching multiple equivalents.",
-            "storyboard": "0–3 seconds: lamp rays reach the screen while the opaque card approaches, aligned with the middle ray but not yet blocking it; retain a clear pre-obstruction frame near 00:03 for a voluntary learner pause. 3–6 seconds: card crosses and intercepts the middle ray. 6–9 seconds: reveal the shaded middle screen band and still-clear upper/lower rays."
+            "storyboard": "0–3 seconds: lamp rays reach the screen while the opaque card approaches, aligned with the middle ray but not yet blocking it; retain a clear pre-obstruction frame near 00:03 for a voluntary learner pause. 3–6 seconds: card crosses and intercepts the middle ray. 6–9 seconds: reveal the shaded middle screen band and still-clear upper/lower rays.",
+            "hasSpeech": false
           }
         },
         "rayCaptions": {
@@ -252,7 +253,8 @@ export default {
           "production": {
             "purpose": "Spoken alternative for the model.",
             "specification": "Record a locally bundled, clean English narration with no music; the complete text appears visibly in the Audio description.",
-            "script": "A lamp sends direct light through the air. The rays travel in straight lines. An opaque card blocks those that meet it, and part of the screen becomes shaded. A circular outline has a constant distance from its centre; an oval does not."
+            "script": "A lamp sends direct light through the air. The rays travel in straight lines. An opaque card blocks those that meet it, and part of the screen becomes shaded. A circular outline has a constant distance from its centre; an oval does not.",
+            "hasSpeech": true
           }
         },
         "shapeGallery": {
@@ -702,7 +704,8 @@ export default {
                     "production": {
                       "purpose": "Observe unobstructed and obstructed direct light.",
                       "specification": "Create a silent 720p local MP4 plus WebP poster, with three stages: source to screen, insert opaque card, show where intercepted straight rays stop. Avoid text baked into video, fast movement and shadows that inaccurately copy the card outline. Retain a complete text equivalent for keyboard, screen reader, weak-device and offline access.",
-                      "storyboard": "0–3 seconds: straight direct rays; 3–6 seconds: opaque obstruction; 6–9 seconds: show screen shadow and unblocked rays."
+                      "storyboard": "0–3 seconds: straight direct rays; 3–6 seconds: opaque obstruction; 6–9 seconds: show screen shadow and unblocked rays.",
+                      "hasSpeech": false
                     }
                   },
                   "small": {
@@ -734,7 +737,8 @@ export default {
                     "production": {
                       "purpose": "Observe unobstructed and obstructed direct light.",
                       "specification": "Create a silent 480p local MP4 plus WebP poster, with three stages: source to screen, insert opaque card, show where intercepted straight rays stop. Avoid text baked into video, fast movement and shadows that inaccurately copy the card outline. Retain a complete text equivalent for keyboard, screen reader, weak-device and offline access.",
-                      "storyboard": "0–3 seconds: straight direct rays; 3–6 seconds: opaque obstruction; 6–9 seconds: show screen shadow and unblocked rays."
+                      "storyboard": "0–3 seconds: straight direct rays; 3–6 seconds: opaque obstruction; 6–9 seconds: show screen shadow and unblocked rays.",
+                      "hasSpeech": false
                     }
                   }
                 },
@@ -769,7 +773,8 @@ export default {
                     "production": {
                       "purpose": "Spoken alternative for the model.",
                       "specification": "Record a locally bundled, clean English narration with no music; the complete text appears visibly in the Audio description.",
-                      "script": "First observe the lamp sending three illustrated straight rays toward a screen. Predict what will happen when an opaque card enters the light path. The card intercepts only the rays meeting it: those rays stop at the card, so their screen region becomes shaded, while other rays still reach the screen. If the card moves, trace the newly blocked path to predict where the shaded region changes. The illustrated three rays simplify real shadow geometry."
+                      "script": "First observe the lamp sending three illustrated straight rays toward a screen. Predict what will happen when an opaque card enters the light path. The card intercepts only the rays meeting it: those rays stop at the card, so their screen region becomes shaded, while other rays still reach the screen. If the card moves, trace the newly blocked path to predict where the shaded region changes. The illustrated three rays simplify real shadow geometry.",
+                      "hasSpeech": true
                     }
                   },
                   "background": null

@@ -13,7 +13,15 @@ const commandWorkflow = readFileSync(
 );
 
 const labelerWorkflow = readFileSync(new URL('../../../.github/workflows/pr-labeler.yml', import.meta.url), 'utf8');
-const fastGateWorkflow = readFileSync(new URL('../../../.github/workflows/fast-gate.yml', import.meta.url), 'utf8');
+const targetedWorkflow = readFileSync(
+  new URL('../../../.github/workflows/typescript-targeted.yml', import.meta.url),
+  'utf8',
+);
+const workspaceWorkflow = readFileSync(
+  new URL('../../../.github/workflows/typescript-workspace.yml', import.meta.url),
+  'utf8',
+);
+const fullWorkflow = readFileSync(new URL('../../../.github/workflows/typescript-full.yml', import.meta.url), 'utf8');
 const engineGeneratorsWorkflow = readFileSync(
   new URL('../../../.github/workflows/engine-generators.yml', import.meta.url),
   'utf8',
@@ -29,8 +37,10 @@ test('editorial-only PR edits do not relabel while required checks keep retarget
 
   // Do not skip a required job on an edited event: a new skipped conclusion
   // at the same SHA could mask an earlier failing required check.
-  assert.match(fastGateWorkflow, /types: \[opened, reopened, synchronize, ready_for_review, edited\]/);
-  assert.match(fastGateWorkflow, /name: FastGate \/ verify\s*\n\s*runs-on:/);
+  assert.match(targetedWorkflow, /ready_for_review/);
+  assert.match(targetedWorkflow, /name: TypeScript \/ targeted/);
+  assert.match(workspaceWorkflow, /ready_for_review/);
+  assert.match(workspaceWorkflow, /name: TypeScript \/ workspace/);
   assert.match(workflow, /types: \[opened, reopened, synchronize, edited, ready_for_review\]/);
   assert.match(workflow, /name: Production \/ source policy\s*\n\s*needs: reuse\s*\n\s*if:/);
   assert.match(workflow, /name: Production Quality \/ verify/);
@@ -214,8 +224,11 @@ test('PR comment command dispatches the unchanged full production workflow', () 
 });
 
 test('production typecheck retains exhaustive canonical root command', () => {
-  assert.match(workflow, /name: Typecheck all eligible workspaces/);
-  assert.match(workflow, /npm run code:check:types/);
+  assert.match(workflow, /uses: \.\/\.github\/workflows\/typescript-full\.yml/);
+  assert.match(fullWorkflow, /workflow_call:/);
+  assert.match(fullWorkflow, /name: TypeScript \/ full/);
+  assert.match(fullWorkflow, /name: Typecheck all eligible workspaces/);
+  assert.match(fullWorkflow, /npm run code:check:types/);
   const rootRunner = readFileSync(
     new URL('../../runWorkspaceScript/run-workspace-script.mjs', import.meta.url),
     'utf8',

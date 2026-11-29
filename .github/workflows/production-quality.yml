@@ -72,29 +72,7 @@ jobs:
   types:
     name: Production / TypeScript
     needs: policy
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 26
-          cache: npm
-      - name: Install pinned dependencies
-        run: node scripts/ci/quietRun/quiet-run.mjs -- npm ci --no-audit --no-fund
-      - name: Initialize job-local package build reuse
-        run: echo "SVITLO_CI_PACKAGE_BUILD_STATE=$RUNNER_TEMP/svitlo-production-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.json" >> "$GITHUB_ENV"
-      - name: Typecheck all eligible workspaces
-        env:
-          SVITLO_WEB_TEST_SELECTION: web-fixture-alpha
-          SVITLO_CI_BUILD_TELEMETRY: ${{ runner.temp }}/svitlo-production-types-builds.jsonl
-        run: node scripts/ci/quietRun/quiet-run.mjs -- npm run code:check:types
-      - name: Report package build reuse
-        if: always()
-        run: node scripts/ci/packageBuildReuse/package-build-reuse.mjs --summary
-      - name: Report per-workspace TypeScript build requests
-        if: always()
-        run: node scripts/ci/buildTelemetry/summarize-builds.mjs --file "${{ runner.temp }}/svitlo-production-types-builds.jsonl"
+    uses: ./.github/workflows/typescript-full.yml
 
   unit:
     name: Production / unit tests

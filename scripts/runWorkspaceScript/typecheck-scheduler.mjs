@@ -1,5 +1,5 @@
 /**
- * @fileoverview Shared bounded TypeScript-check scheduling for FastGate and
+ * @fileoverview Shared bounded TypeScript-check scheduling for scoped CI and
  * exhaustive root checks. Callers must finish all dependency builds before
  * starting concurrent checks; never run package-build-reuse state writes here.
  */
