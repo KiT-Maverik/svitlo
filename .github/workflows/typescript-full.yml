@@ -33,4 +33,3 @@ jobs:
       - name: Report per-workspace TypeScript build requests
         if: always()
         run: node scripts/ci/buildTelemetry/summarize-builds.mjs --file "${{ runner.temp }}/svitlo-production-types-builds.jsonl"
-

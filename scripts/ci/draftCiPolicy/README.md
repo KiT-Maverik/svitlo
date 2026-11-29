@@ -5,6 +5,7 @@ Draft PRs now run **TypeScript / targeted** on changed TypeScript files; Ready P
 This directory's `draft-ci-policy.spec.mjs` checks event routing, job responsibilities, required content/source guards, and the absence of the retired FastGate mixed modes. The policy tests execute under the existing Engine generators CI source-policy job without invoking compilation themselves. Content build impact is tested separately.
 
 Commands:
+
 ```bash
 node --test scripts/ci/draftCiPolicy/draft-ci-policy.spec.mjs scripts/ci/draftCiPolicy/entity-production-lifecycle.spec.mjs
 node --test scripts/ci/targetedTypecheck/targeted-typecheck.spec.mjs

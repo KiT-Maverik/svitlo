@@ -46,7 +46,10 @@ test('Full TypeScript remains exhaustive and reusable only from Production Quali
   assert.match(full, /workflow_dispatch:/);
   assert.match(full, /workflow_call:/);
   assert.match(full, /npm run code:check:types/);
-  assert.match(quality, /types:\n    name: Production \/ TypeScript\n    needs: policy\n    uses: \.\/\.github\/workflows\/typescript-full\.yml/);
+  assert.match(
+    quality,
+    /types:\n    name: Production \/ TypeScript\n    needs: policy\n    uses: \.\/\.github\/workflows\/typescript-full\.yml/,
+  );
   assert.doesNotMatch(full, /\n  pull_request:|\n  push:/);
 });
 

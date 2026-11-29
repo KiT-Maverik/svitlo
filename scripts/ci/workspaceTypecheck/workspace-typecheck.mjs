@@ -25,7 +25,11 @@ function exec(command, args, cwd = repoRoot) {
   });
   assert(
     !result.error && result.status === 0,
-    'Workspace TypeScript command failed: ' + command + ' ' + args.join(' ') + (result.error ? ': ' + result.error.message : ''),
+    'Workspace TypeScript command failed: ' +
+      command +
+      ' ' +
+      args.join(' ') +
+      (result.error ? ': ' + result.error.message : ''),
   );
 }
 function execAsync(command, args, environment = process.env) {
@@ -40,7 +44,11 @@ function execAsync(command, args, environment = process.env) {
     child.once('close', code =>
       code === 0
         ? resolve()
-        : reject(new Error('Workspace TypeScript command failed: ' + command + ' ' + args.join(' ') + ' (exit ' + code + ')')),
+        : reject(
+            new Error(
+              'Workspace TypeScript command failed: ' + command + ' ' + args.join(' ') + ' (exit ' + code + ')',
+            ),
+          ),
     );
   });
 }

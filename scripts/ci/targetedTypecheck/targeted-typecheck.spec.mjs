@@ -39,22 +39,27 @@ test('semantic check uses workspace tsconfig and ignores unrelated sibling error
   try {
     const workspace = join(root, 'content/playground');
     mkdirSync(workspace, { recursive: true });
-    writeFileSync(join(workspace, 'tsconfig.json'), JSON.stringify({
-      compilerOptions: { strict: true, noEmit: true, target: 'ES2022', module: 'ESNext' },
-      include: ['**/*.ts'],
-    }));
+    writeFileSync(
+      join(workspace, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: { strict: true, noEmit: true, target: 'ES2022', module: 'ESNext' },
+        include: ['**/*.ts'],
+      }),
+    );
     writeFileSync(join(workspace, 'types.ts'), 'export type Observation = { count: number };\n');
-    writeFileSync(join(workspace, 'draft.ts'), [
-      "import type { Observation } from './types';",
-      'export const answer: Observation = { count: 1 };',
-    ].join('\n'));
+    writeFileSync(
+      join(workspace, 'draft.ts'),
+      ["import type { Observation } from './types';", 'export const answer: Observation = { count: 1 };'].join('\n'),
+    );
     writeFileSync(join(workspace, 'other-lesson.ts'), "const bad: number = 'unrelated';\n");
     const pkg = { path: 'content/playground', name: '@svitlo/playground' };
     assert.doesNotThrow(() => typecheckChangedFiles(pkg, ['content/playground/draft.ts'], root));
-    writeFileSync(join(workspace, 'draft.ts'), [
-      "import type { Observation } from './types';",
-      "export const answer: Observation = { count: 'wrong' };",
-    ].join('\n'));
+    writeFileSync(
+      join(workspace, 'draft.ts'),
+      ["import type { Observation } from './types';", "export const answer: Observation = { count: 'wrong' };"].join(
+        '\n',
+      ),
+    );
     assert.throws(
       () => typecheckChangedFiles(pkg, ['content/playground/draft.ts'], root),
       /Type 'string' is not assignable to type 'number'/,

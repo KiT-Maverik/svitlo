@@ -13,8 +13,14 @@ const commandWorkflow = readFileSync(
 );
 
 const labelerWorkflow = readFileSync(new URL('../../../.github/workflows/pr-labeler.yml', import.meta.url), 'utf8');
-const targetedWorkflow = readFileSync(new URL('../../../.github/workflows/typescript-targeted.yml', import.meta.url), 'utf8');
-const workspaceWorkflow = readFileSync(new URL('../../../.github/workflows/typescript-workspace.yml', import.meta.url), 'utf8');
+const targetedWorkflow = readFileSync(
+  new URL('../../../.github/workflows/typescript-targeted.yml', import.meta.url),
+  'utf8',
+);
+const workspaceWorkflow = readFileSync(
+  new URL('../../../.github/workflows/typescript-workspace.yml', import.meta.url),
+  'utf8',
+);
 const fullWorkflow = readFileSync(new URL('../../../.github/workflows/typescript-full.yml', import.meta.url), 'utf8');
 const engineGeneratorsWorkflow = readFileSync(
   new URL('../../../.github/workflows/engine-generators.yml', import.meta.url),

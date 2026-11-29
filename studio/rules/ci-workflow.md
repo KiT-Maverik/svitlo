@@ -12,14 +12,14 @@
 
 ## Validation tiers
 
-| Event | TypeScript scope | Other gates |
-| --- | --- | --- |
-| Draft PR | `TypeScript / targeted`: check changed TypeScript files with workspace compiler settings and imported declarations | Cheap source/security/blocker guards; no distribution or browser suite |
-| Ready PR to `develop` | `TypeScript / workspace`: edited workspaces and consumers of changed public contracts | Selected content, generators, hosts and source guards |
-| Ready PR to an integration parent | `TypeScript / workspace`: directly edited workspaces, preparing compilation prerequisites | Relevant Ready checks; no full monorepo check |
-| Ready `develop → main` | Reusable `TypeScript / full` inside Production Quality | Full promotion gate |
-| Manual workflow dispatch | Each workflow retains its own scope, with exact branch and SHA inputs | No additional implicit scope |
-| Push after merge | No redundant automatic TypeScript check | Other deployment-specific workflows remain independent |
+| Event                             | TypeScript scope                                                                                                   | Other gates                                                            |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Draft PR                          | `TypeScript / targeted`: check changed TypeScript files with workspace compiler settings and imported declarations | Cheap source/security/blocker guards; no distribution or browser suite |
+| Ready PR to `develop`             | `TypeScript / workspace`: edited workspaces and consumers of changed public contracts                              | Selected content, generators, hosts and source guards                  |
+| Ready PR to an integration parent | `TypeScript / workspace`: directly edited workspaces, preparing compilation prerequisites                          | Relevant Ready checks; no full monorepo check                          |
+| Ready `develop → main`            | Reusable `TypeScript / full` inside Production Quality                                                             | Full promotion gate                                                    |
+| Manual workflow dispatch          | Each workflow retains its own scope, with exact branch and SHA inputs                                              | No additional implicit scope                                           |
+| Push after merge                  | No redundant automatic TypeScript check                                                                            | Other deployment-specific workflows remain independent                 |
 
 The three TypeScript workflows have distinct jobs and stable meanings. Neither targeted nor workspace checking invokes trusted authored-source AST parsing, Zod schemas or materialization. Such validation remains in the authorized materialization boundary. A TypeScript pass cannot certify pedagogical quality or publication readiness.
 

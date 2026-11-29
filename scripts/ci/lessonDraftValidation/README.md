@@ -3,6 +3,7 @@
 The read-only script `check-lesson-draft.mjs` and its tests are retained as a historical diagnostic, **not** as part of FastGate or any TypeScript CI job. The former `fast-gate.yml` input `lesson_draft` was removed during the three-level TypeScript workflow migration. Do not use this archived diagnostic as an approval or materialization gate.
 
 Current CI scopes:
+
 - Draft: `TypeScript / targeted` semantic check of changed source files.
 - Ready: `TypeScript / workspace` check of affected packages.
 - Production Quality: reusable `TypeScript / full`.
