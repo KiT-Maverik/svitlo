@@ -65,6 +65,9 @@ jobs:
       - name: Install pinned dependencies
         if: steps.scope.outputs.run == 'true'
         run: node scripts/ci/quietRun/quiet-run.mjs -- npm ci --no-audit --no-fund
+      - name: Test workspace scope and public contract selection
+        if: steps.scope.outputs.run == 'true'
+        run: node --test --test-reporter=dot scripts/ci/workspaceTypecheck/*.spec.mjs
       - name: Typecheck changed workspaces and affected public API consumers
         if: steps.scope.outputs.run == 'true'
         env:
