@@ -1249,6 +1249,7 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
     assert.equal(lessonWorkflowStage2_Schema.safeParse(invalid).success, false, location + ' is mandatory');
   }
   const plan = materializeLessonStage6(fixture, options);
+  assert.deepEqual(plan.sectionOwners, ['introduction', 'quest']);
   assert.deepEqual(plan, materializeLessonStage6(fixture, options));
   const generatedVideo =
     plan.files.find(file => file.path === folder + 'sections/introduction/video/index.ts')?.content ?? '';
