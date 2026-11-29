@@ -293,7 +293,7 @@ test('text: rejects unsupported nested Config properties instead of discarding t
         { ...draft, params: { ...draft.params, unexpected: 'not part of Config' } as never },
         { documentLanguage: 'uk' },
       ),
-    /unsupported authored fields/,
+    /\$\.config\.params\.unexpected:/,
   );
 });
 

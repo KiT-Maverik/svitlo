@@ -3,7 +3,7 @@
  * *plan*: parent #775 owns path joining, preflight, symlink checks and writes.
  * This is not a Props/JSON publisher, and never executes the YAML builder.
  */
-import { isDeepStrictEqual } from 'node:util';
+import { deepStrict_Schema } from '#schemas';
 
 import {
   youtube_Config_Schema,
@@ -11,6 +11,9 @@ import {
 } from '../../../configurators/contentBlocks/primitive/defineYoutube';
 import { UNRESOLVED_YOUTUBE_HREF } from '../../../schemas/media.schemas';
 import { renderBlockerSpecification, renderBlockerTodo } from '../renderBlockerTodo.mjs';
+
+/** Reject unknown keys at every Config object boundary without comparing prototypes. */
+const strictYoutubeConfigSchema = deepStrict_Schema(youtube_Config_Schema);
 
 export type YoutubeDraftConfig = Pick<ContentBlock_Youtube_Config, 'id' | 'slug' | 'type'> & {
   params?: Partial<ContentBlock_Youtube_Config['params']>;
@@ -260,16 +263,18 @@ export function materializeYoutube(config: YoutubeDraftConfig, options: YoutubeM
         incomplete.map(item => item.path + ': ' + item.message).join('; '),
     );
   }
-  const checked = youtube_Config_Schema.safeParse(fields);
+  const checked = strictYoutubeConfigSchema.safeParse(fields);
   if (!checked.success) {
-    throw new Error('Cannot materialize type-valid Youtube Config (TODO (BLOCKER)): ' + checked.error.message);
+    const issues = checked.error.issues.flatMap(issue => {
+      const location =
+        '$.config' +
+        issue.path.map(part => (typeof part === 'number' ? '[' + part + ']' : '.' + String(part))).join('');
+      return issue.code === 'unrecognized_keys'
+        ? issue.keys.map(key => location + '.' + key + ': ' + issue.message)
+        : [location + ': ' + issue.message];
+    });
+    throw new Error('Cannot materialize type-valid Youtube Config (TODO (BLOCKER)): ' + issues.join('; '));
   }
-  // Non-strict Zod objects may strip unknown keys. Never emit those extra
-  // fields (invalid at TS call sites) or silently discard reviewed input.
-  if (!isDeepStrictEqual(checked.data, fields)) {
-    throw new Error('Cannot materialize type-valid Youtube Config: unsupported authored fields');
-  }
-
   // Even a syntactically valid link needs human media review; the authoring
   // URL/label are not proof of availability, rights or accessible alternatives.
   const verificationInstruction =
@@ -325,7 +330,7 @@ export function materializeYoutube(config: YoutubeDraftConfig, options: YoutubeM
     ' = defineYoutube<' +
     JSON.stringify(config.slug) +
     ', typeof languages>(' +
-    printValue(fields, expressions) +
+    printValue(checked.data, expressions) +
     ');\n';
   files.unshift({ path: 'index.ts', content: source, kind: 'typescript' });
   return {
