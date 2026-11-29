@@ -108,28 +108,87 @@ export function workflowChildren_Schema<Metadata extends z.ZodObject, Child exte
     }) as unknown as z.ZodType<z.output<Metadata> & { children: string[] } & Record<string, unknown>>;
 }
 
-/** Retained only for named semantic Quest groups that are explicitly unordered. */
-/** Production notes do not become Config or runtime Props fields. */
-const nodeProduction_Schema = z.strictObject({
-  purpose: z.string().optional(),
-  pedagogicalIntent: z.string().optional(),
-  specification: z.string().optional(),
-  prompt: z.string().optional(),
-  script: z.string().optional(),
-  storyboard: z.string().optional(),
+/** Production briefs are a Stage 2 agent-to-agent handoff, not runtime Config. *
+ * Keep requirements on each concrete kind rather than an optional-only universal
+ * production bag. A supplied brief must always be meaningful (not whitespace).
+ */
+const brief_Schema = z.string().trim().min(1);
+const optionalContentProduction_Schema = z.strictObject({
+  purpose: brief_Schema.optional(),
+  specification: brief_Schema.optional(),
 });
-export type LessonWorkflowNodeProduction = z.infer<typeof nodeProduction_Schema>;
+export type LessonWorkflowNodeProduction = z.infer<typeof optionalContentProduction_Schema>;
 
-const resourceProduction_Schema = nodeProduction_Schema.extend({
-  specification: z.string().trim().min(1),
+const sectionProduction_Schema = z.strictObject({
+  purpose: brief_Schema,
+  specification: brief_Schema.optional(),
 });
-export type LessonWorkflowResourceProduction = z.infer<typeof resourceProduction_Schema>;
+const assessmentSectionProduction_Schema = z.strictObject({
+  pedagogicalIntent: brief_Schema,
+  specification: brief_Schema.optional(),
+});
+const compositeProduction_Schema = z.strictObject({
+  purpose: brief_Schema,
+  specification: brief_Schema.optional(),
+});
+const imageProduction_Schema = z.strictObject({
+  purpose: brief_Schema,
+  prompt: z.string().trim().min(80, 'Image requires a concrete generation prompt with visual detail'),
+  specification: brief_Schema.optional(),
+});
+const videoProduction_Schema = z
+  .strictObject({
+    purpose: brief_Schema.optional(),
+    specification: brief_Schema,
+    storyboard: brief_Schema,
+    hasSpeech: z.boolean(),
+    script: brief_Schema.optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.hasSpeech && !value.script)
+      ctx.addIssue({ code: 'custom', path: ['script'], message: 'Spoken video requires an authored script' });
+  });
+const audioProduction_Schema = z
+  .strictObject({
+    purpose: brief_Schema.optional(),
+    specification: brief_Schema,
+    hasSpeech: z.boolean(),
+    script: brief_Schema.optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.hasSpeech && !value.script)
+      ctx.addIssue({ code: 'custom', path: ['script'], message: 'Speech audio requires an authored script' });
+  });
+const subtitlesProduction_Schema = z.strictObject({
+  specification: brief_Schema,
+  script: brief_Schema.optional(),
+});
+const youtubeProduction_Schema = z.strictObject({
+  specification: brief_Schema,
+});
+const sceneProduction_Schema = z.strictObject({
+  purpose: brief_Schema,
+  specification: brief_Schema,
+});
+const questProduction_Schema = z.strictObject({
+  purpose: brief_Schema,
+  specification: brief_Schema,
+  runtimeStatus: z.literal('unimplemented'),
+});
+const questChildProduction_Schema = z.strictObject({
+  purpose: brief_Schema.optional(),
+  specification: brief_Schema,
+});
 
+/** Full-node unions remain the structural discriminator, including nested nodes. */
 function node<Config extends z.ZodType>(config: Config) {
-  return z.strictObject({ config, production: nodeProduction_Schema.optional() });
+  return z.strictObject({ config, production: optionalContentProduction_Schema.optional() });
 }
-function resource<Config extends z.ZodType>(config: Config) {
-  return z.strictObject({ config, production: resourceProduction_Schema });
+function requiresProduction<Config extends z.ZodType, Production extends z.ZodType>(
+  config: Config,
+  production: Production,
+) {
+  return z.strictObject({ config, production });
 }
 
 /** Only unresolved asset references may be omitted; preserve other real Config fields. */
@@ -157,17 +216,11 @@ const subtitlesSource_Schema = subtitles_Config_Schema.extend({
 });
 
 const textNode_Schema = node(text_Config_Schema);
-/** An Image is not producible from a generic purpose; Stage 2 must author a generation prompt. */
-const imageNode_Schema = z.strictObject({
-  config: imageSource_Schema,
-  production: nodeProduction_Schema.extend({
-    prompt: z.string().trim().min(80, 'Image requires a concrete generation prompt with visual detail'),
-  }),
-});
-const videoNode_Schema = resource(videoSource_Schema);
-const audioNode_Schema = resource(audioSource_Schema);
-const subtitlesNode_Schema = resource(subtitlesSource_Schema);
-const sceneNode_Schema = resource(scene_Config_Schema);
+const imageNode_Schema = requiresProduction(imageSource_Schema, imageProduction_Schema);
+const videoNode_Schema = requiresProduction(videoSource_Schema, videoProduction_Schema);
+const audioNode_Schema = requiresProduction(audioSource_Schema, audioProduction_Schema);
+const subtitlesNode_Schema = requiresProduction(subtitlesSource_Schema, subtitlesProduction_Schema);
+const sceneNode_Schema = requiresProduction(scene_Config_Schema, sceneProduction_Schema);
 
 const lessonPrimitiveSources = {
   text: textNode_Schema,
@@ -175,7 +228,7 @@ const lessonPrimitiveSources = {
   code: node(code_Config_Schema),
   image: imageNode_Schema,
   video: videoNode_Schema,
-  youtube: resource(youtubeSource_Schema),
+  youtube: requiresProduction(youtubeSource_Schema, youtubeProduction_Schema),
   audio: audioNode_Schema,
   subtitles: subtitlesNode_Schema,
   scene: sceneNode_Schema,
@@ -186,8 +239,9 @@ const simpleBlock_Schema = z.union(
 );
 export type LessonWorkflowStage2SimpleBlock = z.infer<typeof simpleBlock_Schema>;
 
-const carouselNode_Schema = node(
+const carouselNode_Schema = requiresProduction(
   workflowChildren_Schema(carousel_Metadata_Config_Schema, z.union([imageNode_Schema, sceneNode_Schema])),
+  compositeProduction_Schema,
 );
 export type LessonWorkflowStage2Carousel = z.infer<typeof carouselNode_Schema>;
 
@@ -205,8 +259,9 @@ const checkpointItemNode_Schema = node(
 );
 export type LessonWorkflowStage2CheckpointItem = z.infer<typeof checkpointItemNode_Schema>;
 
-const checkpointNode_Schema = node(
+const checkpointNode_Schema = requiresProduction(
   workflowChildren_Schema(checkpoint_Metadata_Config_Schema, checkpointItemNode_Schema),
+  compositeProduction_Schema,
 );
 export type LessonWorkflowStage2Checkpoint = z.infer<typeof checkpointNode_Schema>;
 
@@ -214,41 +269,42 @@ const block_Schema = z.union([simpleBlock_Schema, carouselNode_Schema, checkpoin
 export type LessonWorkflowStage2Block = z.infer<typeof block_Schema>;
 
 /** Ordinary Section children remain in one ordered direct placement collection. */
-export const lessonWorkflowContentSection_Schema = node(
+export const lessonWorkflowContentSection_Schema = requiresProduction(
   workflowChildren_Schema(contentSection_Metadata_Config_Schema, block_Schema),
+  sectionProduction_Schema,
 );
 export const lessonWorkflowOrdinarySection_Schema = z.union([
   lessonWorkflowContentSection_Schema,
-  node(workflowChildren_Schema(practiceSection_Metadata_Config_Schema, block_Schema)),
-  node(workflowChildren_Schema(codingTaskSection_Metadata_Config_Schema, block_Schema)),
-  node(workflowChildren_Schema(learningFlowSection_Metadata_Config_Schema, block_Schema)),
+  requiresProduction(workflowChildren_Schema(practiceSection_Metadata_Config_Schema, block_Schema), sectionProduction_Schema),
+  requiresProduction(workflowChildren_Schema(codingTaskSection_Metadata_Config_Schema, block_Schema), sectionProduction_Schema),
+  requiresProduction(workflowChildren_Schema(learningFlowSection_Metadata_Config_Schema, block_Schema), sectionProduction_Schema),
 ]);
 
 /** Quiz/Flashcards keep named selection/scoring params while ordering real child blocks. */
-export const lessonWorkflowQuizSection_Schema = z.strictObject({
-  config: workflowChildren_Schema(
+export const lessonWorkflowQuizSection_Schema = requiresProduction(
+  workflowChildren_Schema(
     quizSection_Metadata_Config_Schema.extend({
       params: quizSection_Metadata_Config_Schema.shape.params.partial(),
     }),
     block_Schema,
   ),
-  production: nodeProduction_Schema,
-});
+  assessmentSectionProduction_Schema,
+);
 export type LessonWorkflowStage2QuizSection = z.infer<typeof lessonWorkflowQuizSection_Schema>;
 
-const flashcardsSectionNode_Schema = z.strictObject({
-  config: workflowChildren_Schema(
+const flashcardsSectionNode_Schema = requiresProduction(
+  workflowChildren_Schema(
     flashcardsSection_Metadata_Config_Schema.extend({
       params: flashcardsSection_Metadata_Config_Schema.shape.params.partial(),
     }),
     block_Schema,
   ),
-  production: nodeProduction_Schema,
-});
+  assessmentSectionProduction_Schema,
+);
 export type LessonWorkflowStage2FlashcardsSection = z.infer<typeof flashcardsSectionNode_Schema>;
 
 /** Quest remains Build-only; its complete source plan is not release approval. */
-const questStageNode_Schema = node(
+const questStageNode_Schema = requiresProduction(
   stage_Config_Schema.extend({
     content: z.strictObject({
       video: z.strictObject({ medium: videoNode_Schema, small: videoNode_Schema }),
@@ -261,10 +317,14 @@ const questStageNode_Schema = node(
       subtitles: subtitlesNode_Schema,
     }),
   }),
+  questChildProduction_Schema,
 );
 export type LessonWorkflowStage2QuestStage = z.infer<typeof questStageNode_Schema>;
 
-const questTaskNode_Schema = node(task_Config_Schema.extend({ scene: sceneNode_Schema }));
+const questTaskNode_Schema = requiresProduction(
+  task_Config_Schema.extend({ scene: sceneNode_Schema }),
+  questChildProduction_Schema,
+);
 export type LessonWorkflowStage2QuestTask = z.infer<typeof questTaskNode_Schema>;
 
 const questSectionNode_Schema = z.strictObject({
@@ -272,7 +332,7 @@ const questSectionNode_Schema = z.strictObject({
     stages: z.record(z.string(), questStageNode_Schema),
     tasks: z.record(z.string(), questTaskNode_Schema),
   }),
-  production: nodeProduction_Schema.extend({ runtimeStatus: z.literal('unimplemented') }),
+  production: questProduction_Schema,
 });
 export type LessonWorkflowStage2QuestSection = z.infer<typeof questSectionNode_Schema>;
 
