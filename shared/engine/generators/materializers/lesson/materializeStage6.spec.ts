@@ -123,7 +123,7 @@ test('Image authoring requires a substantive generation prompt and rejects polic
       params: { width: 640, height: 360 },
       locale: { alt: { en: 'Lamp, opaque cube and cast shadow' } },
     },
-    production: { specification: 'A lamp and cube' },
+    production: { purpose: 'Explain how the shadow forms', specification: 'A lamp and cube' },
   };
   section.children.push('diagram');
   assert.equal(
@@ -140,6 +140,99 @@ test('Image authoring requires a substantive generation prompt and rejects polic
     false,
     'generic per-resource policy fields are not part of typed authoring',
   );
+});
+
+test('all ordinary Section kinds require a real Section-purpose handoff', () => {
+  for (const kind of ['content', 'practice', 'codingTask', 'learningFlow'] as const) {
+    const input = structuredClone(valid()) as any;
+    input.config.introduction.config.type = kind;
+    assert.equal(lessonWorkflowStage2_Schema.safeParse(input).success, true, kind + ' accepts full source');
+    for (const invalid of [undefined, {}, { purpose: '  ' }, { purpose: 42 }]) {
+      const candidate = structuredClone(input);
+      if (invalid === undefined) delete candidate.config.introduction.production;
+      else candidate.config.introduction.production = invalid;
+      assert.equal(lessonWorkflowStage2_Schema.safeParse(candidate).success, false, kind + ' rejects absent/blank/wrong purpose');
+    }
+  }
+});
+
+test('Text, Markdown and Code may omit redundant notes, but supplied notes cannot be blank', () => {
+  const input = structuredClone(valid()) as any;
+  delete input.config.introduction.config.prompt.production;
+  assert.equal(lessonWorkflowStage2_Schema.safeParse(input).success, true);
+  input.config.introduction.config.prompt.production = { specification: '  ' };
+  assert.equal(lessonWorkflowStage2_Schema.safeParse(input).success, false);
+  input.config.introduction.config.prompt.production = { readiness: 'ready' };
+  assert.equal(lessonWorkflowStage2_Schema.safeParse(input).success, false);
+});
+
+test('Stage 2 media and Scene briefs enforce per-kind requirements before assets exist', () => {
+  const base = structuredClone(valid()) as any;
+  const container = base.config.introduction.config;
+  const image = {
+    config: {
+      id: id('40'), slug: 'image', type: 'image', params: { width: 640, height: 360 },
+      locale: { alt: { en: 'Shadow geometry' } },
+    },
+    production: {
+      purpose: 'Explain the direction of light',
+      prompt: 'Create an educational view of a desk lamp on the left and an opaque block at center casting a shadow to the right, with straight light rays and a white background.',
+    },
+  };
+  const video = {
+    config: {
+      id: id('41'), slug: 'video', type: 'video', params: {},
+      locale: { label: { en: 'A demonstration' } },
+    },
+    production: {
+      specification: 'Record a correct demonstration with a visible shadow and an accessible alternative.',
+      storyboard: 'Show the lamp, move the block, then compare where the shadow appears.',
+      hasSpeech: false,
+    },
+  };
+  const audio = {
+    config: { id: id('42'), slug: 'audio', type: 'audio', params: {}, locale: { title: { en: 'Sound demonstration' } } },
+    production: { specification: 'Play two distinct sounds with a text equivalent.', hasSpeech: false },
+  };
+  const subtitles = {
+    config: { id: id('43'), slug: 'subtitles', type: 'subtitles', params: {}, locale: {} },
+    production: { specification: 'Provide exact source-language captions and cue timing as WebVTT.' },
+  };
+  const youtube = {
+    config: { id: id('44'), slug: 'youtube', type: 'youtube', params: { mode: 'link' }, locale: { label: 'Reference video' } },
+    production: { specification: 'Identify the intended accessible resource, permissions and offline-equivalent explanation.' },
+  };
+  const scene = {
+    config: { id: id('45'), slug: 'scene', type: 'scene', params: {}, locale: { value: { en: 'Try it' } } },
+    production: { purpose: 'Explore shadow changes', specification: 'Provide keyboard actions, state changes, feedback, reset and a nonvisual equivalent.' },
+  };
+  Object.assign(container, { image, video, audio, subtitles, youtube, scene });
+  container.children.push('image', 'video', 'audio', 'subtitles', 'youtube', 'scene');
+  assert.equal(lessonWorkflowStage2_Schema.safeParse(base).success, true, 'all media can be planned without delivered assets');
+
+  for (const key of ['image', 'video', 'audio', 'subtitles', 'youtube', 'scene']) {
+    const candidate = structuredClone(base);
+    delete candidate.config.introduction.config[key].production;
+    assert.equal(lessonWorkflowStage2_Schema.safeParse(candidate).success, false, key + ' needs production');
+  }
+  for (const [key, field] of [
+    ['image', 'purpose'], ['image', 'prompt'], ['video', 'specification'], ['video', 'storyboard'],
+    ['audio', 'specification'], ['subtitles', 'specification'], ['youtube', 'specification'],
+    ['scene', 'purpose'], ['scene', 'specification'],
+  ]) {
+    const candidate = structuredClone(base);
+    candidate.config.introduction.config[key].production[field] = '   ';
+    assert.equal(lessonWorkflowStage2_Schema.safeParse(candidate).success, false, key + '.' + field + ' is required');
+  }
+  for (const key of ['video', 'audio']) {
+    const candidate = structuredClone(base);
+    candidate.config.introduction.config[key].production.hasSpeech = true;
+    assert.equal(lessonWorkflowStage2_Schema.safeParse(candidate).success, false, key + ' spoken content needs script');
+    candidate.config.introduction.config[key].production.script = '   ';
+    assert.equal(lessonWorkflowStage2_Schema.safeParse(candidate).success, false, key + ' rejects blank script');
+    candidate.config.introduction.config[key].production.script = 'Read this exact source-language script aloud.';
+    assert.equal(lessonWorkflowStage2_Schema.safeParse(candidate).success, true, key + ' accepts a reviewed speech script');
+  }
 });
 
 test('reviewed source yields deterministic ordinary Lesson and nested Section/ContentBlock manifests', () => {
@@ -428,7 +521,7 @@ test('authored enabled Quiz and Flashcards Sections pass separate source materia
       locale: { title: 'Quiz', navigationLabel: 'Q' },
       children: [],
     },
-    production: { purpose: 'Reviewed assessment' },
+    production: { pedagogicalIntent: 'Gather evidence of the intended cognitive operation' },
   } as LessonWorkflowStage2Section;
   input.config.reviewCards = {
     config: {
@@ -439,7 +532,7 @@ test('authored enabled Quiz and Flashcards Sections pass separate source materia
       locale: { title: 'Cards', navigationLabel: 'C' },
       children: [],
     },
-    production: { purpose: 'Reviewed recall practice' },
+    production: { pedagogicalIntent: 'Reinforce retrieval of the reviewed fact' },
   } as LessonWorkflowStage2Section;
   input.config.children.push('reviewQuiz', 'reviewCards');
   input.config.params = {
@@ -712,11 +805,11 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
       params: {},
       locale: { label: { en: 'Watch the explanation' }, ...(fileName ? { fileName } : {}) },
     },
-    production: resource('Show the process'),
+    production: { ...resource('Show the process'), storyboard: 'First show the starting state, then the change, then the result', hasSpeech: false },
   });
   const audio = (slug: string, number: string) => ({
     config: { id: id(number), slug, type: 'audio' as const, params: {}, locale: { title: { en: 'Narration' } } },
-    production: resource('Narrate the process'),
+    production: { ...resource('Narrate the process'), hasSpeech: true, script: 'Listen as we describe how the process works.' },
   });
   const subtitles = (slug: string, number: string) => ({
     config: { id: id(number), slug, type: 'subtitles' as const, params: {}, locale: {} },
@@ -778,6 +871,7 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
               children: ['slide'],
               slide: image('slide', '16', id('29') + '.png'),
             },
+            production: { purpose: 'Compare explanatory images as a sequence' },
           },
           checkpoint: {
             config: {
@@ -815,6 +909,7 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
                 },
               },
             },
+            production: { purpose: 'Check the learner can explain what happened' },
           },
         },
       },
@@ -838,9 +933,10 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
                   subtitles: subtitles('questSubtitles', '31'),
                 },
               },
+              production: { specification: 'Start in a guided state; play each media alternative and allow a supported transition to the Task.' },
             },
           },
-          tasks: { start: { config: { id: id('32'), slug: 'start', type: 'questTask', scene } } },
+          tasks: { start: { config: { id: id('32'), slug: 'start', type: 'questTask', scene }, production: { specification: 'Let the learner complete the Scene and transition back with retry feedback.' } } },
         },
         production: { ...resource('Guide practice'), runtimeStatus: 'unimplemented' },
       },
