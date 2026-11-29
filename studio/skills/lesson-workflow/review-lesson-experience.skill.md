@@ -8,18 +8,18 @@
 
 Read the Stage 1 methodology and Skills, the entire latest authored `draft.ts` in **learner consumption order**, its actual teaching copy and media/Scene/Quest instructional specifications, Stage 3 findings/source SHA, and the [Learning Experience Philosophy](../../docs/architecture/learning-experience-philosophy.md). Imagine planned images, video, audio, simulations and Scenes produced exactly as specified; assess **what they teach**, not whether their binaries exist.
 
-**Do not inspect UI Kit/Engine implementation, TypeScript/Zod/UUID/nesting contracts, materializers/generators, CI or physical media/license readiness** as part of Stage 4. Those are other owners' gates, not a substitute for educational judgment. A missing video file is *not* a Stage 4 defect; a video specification lacking the necessary learning explanation or learner action *is*. Evaluate equitable learning opportunities, but leave ARIA/DOM/device testing to technical QA. Use the Persona's abstract 2D/3D, sandbox, Scene, Quest, media and simulation design palette without promising unimplemented runtime features.
+**Do not inspect UI Kit/Engine implementation, TypeScript/Zod/UUID/nesting contracts, materializers/generators, CI or physical media/license readiness** as part of Stage 4. Those are other owners' gates, not a substitute for educational judgment. A missing video file is _not_ a Stage 4 defect; a video specification lacking the necessary learning explanation or learner action _is_. Evaluate equitable learning opportunities, but leave ARIA/DOM/device testing to technical QA. Use the Persona's abstract 2D/3D, sandbox, Scene, Quest, media and simulation design palette without promising unimplemented runtime features.
 
 ## Six equal pedagogical criteria (0–10)
 
-| Criterion | Core question |
-| --- | --- |
-| **Learning completeness** | Does each approved Skill have **enough actual teaching**—text, model, interaction or combination—to be learned? |
-| **Learning progression** | Is the route from prerequisites through explanation and guided activity to increasing learner independence logical and complete? |
-| **Conceptual clarity** | Are concepts accurate and understandable, with effective examples, contrasts and correction of misconceptions? |
-| **Practice & transfer** | Can the learner apply, make and repair mistakes, receive explanatory feedback, and try unfamiliar cases where warranted? |
+| Criterion                     | Core question                                                                                                                                                  |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Learning completeness**     | Does each approved Skill have **enough actual teaching**—text, model, interaction or combination—to be learned?                                                |
+| **Learning progression**      | Is the route from prerequisites through explanation and guided activity to increasing learner independence logical and complete?                               |
+| **Conceptual clarity**        | Are concepts accurate and understandable, with effective examples, contrasts and correction of misconceptions?                                                 |
+| **Practice & transfer**       | Can the learner apply, make and repair mistakes, receive explanatory feedback, and try unfamiliar cases where warranted?                                       |
 | **Interaction effectiveness** | Does each Scene, simulation, video, image, Quest, text or sandbox **earn its place**? Are there pointless duplicates or activity replacing necessary teaching? |
-| **Experience coherence** | Is the whole Lesson purposeful, well-paced, cognitively manageable and inclusive, without contradictions or abrupt jumps? |
+| **Experience coherence**      | Is the whole Lesson purposeful, well-paced, cognitively manageable and inclusive, without contradictions or abrupt jumps?                                      |
 
 For **every approved learning outcome**, identify where the learner actually encounters/explores the concept, practices or reflects, receives useful feedback and can apply it. A capable interactive Scene may provide all of these; **do not require a minimum word, Section, block, Scene or media count**. Conversely, a `production.purpose` or component title alone is not learning content.
 
@@ -31,7 +31,7 @@ For **every approved learning outcome**, identify where the learner actually enc
 
 An explicit request to execute Stage 4 **already authorizes bounded editorial repairs**. Do not stop at a scorecard and ask the owner to authorize the same stage again.
 
-1. **Baseline.** Verify Lesson PR/branch, Stage 1 methodology, accepted Stage 3 history, current `draft.ts` and commit/**source blob SHA**. Read the *whole* intended journey from the learner's perspective; score all six criteria. Identify **at most three highest-impact real defects** with specific source paths and learner consequences. Record concise baseline findings and SHA in the **existing Lesson PR before editing**.
+1. **Baseline.** Verify Lesson PR/branch, Stage 1 methodology, accepted Stage 3 history, current `draft.ts` and commit/**source blob SHA**. Read the _whole_ intended journey from the learner's perspective; score all six criteria. Identify **at most three highest-impact real defects** with specific source paths and learner consequences. Record concise baseline findings and SHA in the **existing Lesson PR before editing**.
 2. **Improve.** Directly repair the consequential pedagogical problems in the same Lesson source: revise learning progression, explanation, practice, transitions and feedback; consolidate or differentiate repetitive Scenes/media; simplify needless interaction. For substantive learner copy, explicitly assume the [Educational Screenwriter](../../personas/educational-screenwriter.persona.md) role **in the same chat**, with attribution. Commit coherent in-scope changes. **No extra permission prompt**, new Review PR, or Stage 2/3 handback.
 3. **Re-evaluate the entire updated Lesson**, not only touched nodes, against all six criteria and every target Skill. Record the actual correction commit/source blob SHA and changed findings. Check for new confusion or gaps introduced by edits.
 4. **Stop or repeat intelligently.** If the PASS gate is met, **stop immediately**. Otherwise, if a substantive in-scope correction can help, repeat steps 2–3, **at most three correction cycles total per Stage 4 invocation**. Stop early if another cycle has no credible learning benefit, or a genuine authority decision prevents progress. Do not chase 90–100%, add filler or spawn a self-review loop.

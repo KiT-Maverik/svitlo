@@ -18,7 +18,7 @@ Choose whichever experience teaches the concept best. A well-designed simulation
 
 Read the approved Stage 1 methodology, actual target Skills, full current `draft.ts` (learner-facing copy **and** educational details of planned Scene/media/Quest), Stage 3 findings and the [Learning Experience Philosophy](../docs/architecture/learning-experience-philosophy.md). Reconstruct the whole lesson as the learner would consume it.
 
-Assume planned resources are **produced exactly as pedagogically specified** when evaluating the design. A missing binary is not an educational defect; an unspecified explanation, action, outcome or feedback *inside the designed experience* is. Evaluate equitable opportunities to learn for learners with different sensory, motor or cognitive needs; do not audit ARIA, DOM or device behavior.
+Assume planned resources are **produced exactly as pedagogically specified** when evaluating the design. A missing binary is not an educational defect; an unspecified explanation, action, outcome or feedback _inside the designed experience_ is. Evaluate equitable opportunities to learn for learners with different sensory, motor or cognitive needs; do not audit ARIA, DOM or device behavior.
 
 Apply six dimensions defined in the Stage 4 Skill: **learning completeness, learning progression, conceptual clarity, practice/transfer, interaction effectiveness and experience coherence**. Every approved outcome must have a credible teaching/practice pathway. Watch especially for thin teaching hidden behind detailed technical specifications, duplicated Scenes, abrupt jumps, distracting interactions, absent feedback and unearned learner effort.
 
