@@ -3,7 +3,7 @@
  * *plan*: parent #775 owns path joining, preflight, symlink checks and writes.
  * This is not a Props/JSON publisher, and never executes the YAML builder.
  */
-import { isDeepStrictEqual } from 'node:util';
+import { deepStrict_Schema } from '#schemas';
 
 import {
   text_Config_Schema,
@@ -11,6 +11,9 @@ import {
 } from '../../../configurators/contentBlocks/primitive/defineText';
 import { validateTextVariables } from '../../../configurators/contentBlocks/primitive/defineText/defineText.utils';
 import { renderBlockerTodo } from '../renderBlockerTodo.mjs';
+
+/** Reject unknown keys at every Config object boundary without comparing prototypes. */
+const strictTextConfigSchema = deepStrict_Schema(text_Config_Schema);
 
 export type TextDraftConfig = Pick<ContentBlock_Text_Config, 'id' | 'slug' | 'type'> & {
   params?: Partial<ContentBlock_Text_Config['params']>;
@@ -260,16 +263,18 @@ export function materializeText(config: TextDraftConfig, options: TextMaterializ
         incomplete.map(item => item.path + ': ' + item.message).join('; '),
     );
   }
-  const checked = text_Config_Schema.safeParse(fields);
+  const checked = strictTextConfigSchema.safeParse(fields);
   if (!checked.success) {
-    throw new Error('Cannot materialize type-valid Text Config (TODO (BLOCKER)): ' + checked.error.message);
+    const issues = checked.error.issues.flatMap(issue => {
+      const location =
+        '$.config' +
+        issue.path.map(part => (typeof part === 'number' ? '[' + part + ']' : '.' + String(part))).join('');
+      return issue.code === 'unrecognized_keys'
+        ? issue.keys.map(key => location + '.' + key + ': ' + issue.message)
+        : [location + ': ' + issue.message];
+    });
+    throw new Error('Cannot materialize type-valid Text Config (TODO (BLOCKER)): ' + issues.join('; '));
   }
-  // Non-strict Zod objects may strip unknown keys. Never emit those extra
-  // fields (invalid at TS call sites) or silently discard reviewed input.
-  if (!isDeepStrictEqual(checked.data, fields)) {
-    throw new Error('Cannot materialize type-valid Text Config: unsupported authored fields');
-  }
-
   // Authored Text is already complete in Config/locale or the source payload.
   // Production/editorial notes are not a second specification artifact.
   if (options.production !== undefined && !isRecord(options.production))
@@ -289,7 +294,7 @@ export function materializeText(config: TextDraftConfig, options: TextMaterializ
     ' = defineText<' +
     JSON.stringify(config.slug) +
     ', typeof languages>(' +
-    printValue(fields, expressions) +
+    printValue(checked.data, expressions) +
     ');\n';
   files.unshift({ path: 'index.ts', content: source, kind: 'typescript' });
   return {
