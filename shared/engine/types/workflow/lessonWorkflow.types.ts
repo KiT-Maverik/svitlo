@@ -74,7 +74,31 @@ export type LessonWorkflowStage1 = z.infer<typeof lessonWorkflowStage1_Schema>;
  */
 export type LessonWorkflowOrdered<Child> = { children: string[] } & Record<string, Child | string[]>;
 
-export function workflowChildren_Schema<Metadata extends z.ZodObject, Child extends z.ZodType>(
+export /** Zod 4 union branches are relative to the nested child. Preserve the
+ * closest matching discriminator branch before remapping to its owning slug:
+ * otherwise nested failures collapse to the unhelpful "Invalid input".
+ */
+function nestedChildIssue(issue: z.ZodIssue): { path: PropertyKey[]; message: string } {
+  if (issue.code !== 'invalid_union') return { path: issue.path, message: issue.message };
+  const candidates = issue.errors
+    .filter(branch => branch.length > 0)
+    .map(branch => ({
+      leaves: branch.map(nestedChildIssue),
+      discriminatorMismatch: branch.filter(child =>
+        child.code === 'invalid_value' && child.path.at(-1) === 'type',
+      ).length,
+      count: branch.length,
+    }))
+    .sort((a, b) => a.discriminatorMismatch - b.discriminatorMismatch || a.count - b.count);
+  if (!candidates.length) return { path: issue.path, message: issue.message };
+  const closest = candidates[0].leaves.sort((a, b) => b.path.length - a.path.length)[0];
+  return {
+    path: [...issue.path, ...closest.path],
+    message: closest.message,
+  };
+}
+
+function workflowChildren_Schema<Metadata extends z.ZodObject, Child extends z.ZodType>(
   metadata: Metadata,
   child: Child,
 ) {
@@ -102,8 +126,10 @@ export function workflowChildren_Schema<Metadata extends z.ZodObject, Child exte
         }
         const parsed = child.safeParse(source[key]);
         if (!parsed.success)
-          for (const issue of parsed.error.issues)
-            ctx.addIssue({ code: 'custom', path: [key, ...issue.path], message: issue.message });
+          for (const issue of parsed.error.issues) {
+            const detail = nestedChildIssue(issue);
+            ctx.addIssue({ code: 'custom', path: [key, ...detail.path], message: detail.message });
+          }
       }
     }) as unknown as z.ZodType<z.output<Metadata> & { children: string[] } & Record<string, unknown>>;
 }
