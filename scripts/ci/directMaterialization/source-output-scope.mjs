@@ -32,9 +32,11 @@ export function safeOwnedSourceFile(relative, kind, maxDepth = 24) {
   if (parts.some(p => !segment.test(p) || p.length > 64) || !leaf.test(name)) return false;
   if (kind === 'typescript') return /\.tsx?$/.test(name);
   if (kind === 'markdown' || kind === 'specification') return /\.md$/.test(name);
-  // Code resource files are emitted by the concrete Code renderer. Scenes
-  // have their own separate cross-root six-file grant, not this predicate.
-  return /^code\.[A-Za-z0-9]{1,16}$/.test(name);
+  // 'code' means an inert file emitted by a trusted child renderer, not a
+  // particular stem or Code language. Its canonical basename/extension and
+  // owner path are bounded above; the manifest seals the actual kind/bytes.
+  // Cross-root Scene CSS still requires its independent six-file grant.
+  return /^[A-Za-z][A-Za-z0-9]*\.[A-Za-z0-9]{1,16}$/.test(name);
 }
 
 /** Prevent portable filesystem name collisions and file/ancestor collisions. */
