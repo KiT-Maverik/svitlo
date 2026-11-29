@@ -199,6 +199,36 @@ const stage2 = {
   },
 } satisfies LessonWorkflowStage2;
 
+
+// Static TypeScript proof of the *root* dynamic-slug limitation.
+// workflowChildren_Schema provides Record<string, unknown> for arbitrary
+// direct placement keys, so this malformed nested Image still satisfies the
+// Lesson root type. The trusted Stage 2 Zod preflight must reject it.
+const malformedNestedUnderRoot = {
+  ...stage2,
+  config: {
+    ...stage2.config,
+    introduction: {
+      ...intro,
+      config: {
+        ...intro.config,
+        children: ['observe', 'lightExperiment', 'invalidImage'],
+        invalidImage: {
+          config: {
+            id: '663572e7-bd85-4516-86e2-3de07d209e88',
+            type: 'image',
+            slug: 'invalidImage',
+            params: { width: 640, height: 360 },
+            locale: { alt: { uk: 'Світло і тінь' } },
+          },
+          production: { purpose: 'Observe shadows' }, // Deliberately missing required prompt.
+        },
+      },
+    },
+  },
+} satisfies LessonWorkflowStage2;
+void malformedNestedUnderRoot;
+
 const reviewedStage5: LessonWorkflowStage2 = stage2;
 
 // No Quiz Section does not imply that a separately authored Question Bank is unnecessary.
