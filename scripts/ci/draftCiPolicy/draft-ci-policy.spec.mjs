@@ -75,7 +75,7 @@ test('actual FastGate step guards separate manual Lesson AST+Zod, manual workspa
 
   const names = {
     detect: 'Detect Stage 1/2 Lesson drafts requiring static schema validation',
-    install: 'Install pinned dependencies for typechecking',
+    install: 'Install pinned dependencies for Ready and manual diagnostics',
     build: 'Build trusted Engine for Lesson Stage 1/2 source validation',
     zod: 'Validate pinned Lesson draft through inert Reader and stage-correct Zod',
     manualTs: 'Manually requested typechecks',
