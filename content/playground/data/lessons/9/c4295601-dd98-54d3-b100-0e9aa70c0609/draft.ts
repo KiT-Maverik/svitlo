@@ -65,7 +65,7 @@ export default {
             "params": {},
             "locale": {
               "value": {
-                "en": "Begin with a small lamp and a screen. Before adding an obstacle, imagine three straight paths from the lamp to the upper, middle and lower parts of the screen. Now place an opaque card across the middle path. Worked example: the middle ray ends at the card, so the corresponding screen region loses direct light. The upper and lower rays still reach their regions; the card does not turn off the lamp or shade the whole screen. A ray blocked by the card does not bend around it. Predict what changes if the card is moved upward across the upper path: in this deliberately simplified three-ray model the upper region becomes shaded and the middle path becomes clear. A real shadow involves many paths, so its position, size and outline depend on the source, obstacle and screen positions; the shadow need not copy the obstacle's outline."
+                "en": "Before reading on, recall: how does light travel through uniform air, and what makes a circular outline different from an oval? Say or think of your answers, then compare them with the explanations below. Begin with a small lamp and a screen. Before adding an obstacle, imagine three straight paths from the lamp to the upper, middle and lower parts of the screen. Now place an opaque card across the middle path. Worked example: the middle ray ends at the card, so the corresponding screen region loses direct light. The upper and lower rays still reach their regions; the card does not turn off the lamp or shade the whole screen. A ray blocked by the card does not bend around it. Predict what changes if the card is moved upward across the upper path: in this deliberately simplified three-ray model the upper region becomes shaded and the middle path becomes clear. A real shadow involves many paths, so its position, size and outline depend on the source, obstacle and screen positions; the shadow need not copy the obstacle's outline."
               }
             }
           },
@@ -605,12 +605,12 @@ export default {
                     "params": {},
                     "locale": {
                       "value": {
-                        "en": "Without replaying the guided video, explain this changed case: if the card moves from blocking the middle ray to blocking the upper ray, which part of the screen becomes shaded, and which becomes lit again? Then judge whether rotating a slightly elongated oval could turn it into a circle. Give a reason based on centre-to-boundary distances. Make both predictions before opening the explanation; afterwards use Check to mark the reflection reviewed, not scored."
+                        "en": "Without replaying the guided model, recall and explain this earlier case: if the card moves from blocking the middle ray to blocking the upper ray, which part of the screen becomes shaded, and which becomes lit again? Then judge whether rotating a slightly elongated oval could turn it into a circle. Give a reason based on centre-to-boundary distances. Make both predictions before opening the explanation; afterwards use Check to mark the reflection reviewed, not scored."
                       }
                     }
                   },
                   "production": {
-                    "purpose": "Elicit two explanations without reproducing the guided example: transfer from middle to upper blocked ray and independently reason about rotated oval versus circle."
+                    "purpose": "Consolidate two earlier examples through unaided retrieval and explanation: the middle-to-upper blocked-ray change and the rotated oval versus circle distinction."
                   }
                 },
                 "answer": {
@@ -748,7 +748,7 @@ export default {
                       "params": {},
                       "locale": {
                         "title": {
-                          "en": "Spoken light and shape explanation"
+                          "en": "Spoken light-path explanation"
                         },
                         "description": {
                           "en": "First observe the lamp sending three illustrated straight rays toward a screen. Predict what will happen when an opaque card enters the light path. The card intercepts only the rays meeting it: those rays stop at the card, so their screen region becomes shaded, while other rays still reach the screen. If the card moves, trace the newly blocked path to predict where the shaded region changes. The illustrated three rays simplify real shadow geometry."
