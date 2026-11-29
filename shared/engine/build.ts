@@ -108,6 +108,7 @@ export type {
 export {
   readDeclarativeDraft,
   readLessonStage1Draft,
+  readLessonSeedSyntax,
   DeclarativeDraftError,
 } from './generators/materializers/directMaterialization/readDeclarativeDraft';
 export type {
