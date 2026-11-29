@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { selectChangedTypeScript, typecheckChangedFiles } from './targeted-typecheck.mjs';
+import { selectChangedTypeScript, typecheckChangedFiles, workspaceTypeScriptProjects } from './targeted-typecheck.mjs';
 
 const workspaces = [
   { path: 'content/playground', name: '@svitlo/playground', scripts: { 'code:check:types': 'tsc -p tsconfig.json' } },
@@ -63,6 +63,40 @@ test('semantic check uses workspace tsconfig and ignores unrelated sibling error
     assert.throws(
       () => typecheckChangedFiles(pkg, ['content/playground/draft.ts'], root),
       /Type 'string' is not assignable to type 'number'/,
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('multi-project workspaces typecheck changed sources under all owning configs', () => {
+  const root = mkdtempSync(join(tmpdir(), 'svitlo-targeted-multi-'));
+  try {
+    const workspace = join(root, 'shared/ui-kit');
+    mkdirSync(workspace, { recursive: true });
+    writeFileSync(join(workspace, 'tsconfig.json'), JSON.stringify({
+      compilerOptions: { strict: true, noEmit: true, target: 'ES2022' },
+      include: ['main.ts'],
+    }));
+    writeFileSync(join(workspace, 'tsconfig.data.json'), JSON.stringify({
+      compilerOptions: { strict: true, noEmit: true, target: 'ES2022' },
+      include: ['data.ts'],
+    }));
+    writeFileSync(join(workspace, 'main.ts'), "const invalid: number = 'unrelated';\n");
+    writeFileSync(join(workspace, 'data.ts'), 'export const value: number = 42;\n');
+    writeFileSync(join(workspace, 'excluded.ts'), 'export const ignored = 1;\n');
+    const pkg = {
+      path: 'shared/ui-kit',
+      name: '@svitlo/ui-kit',
+      scripts: { 'code:check:types': 'tsc -p tsconfig.json --noEmit && tsc -p tsconfig.data.json --noEmit' },
+    };
+    assert.deepEqual(workspaceTypeScriptProjects(pkg), ['tsconfig.json', 'tsconfig.data.json']);
+    assert.doesNotThrow(() => typecheckChangedFiles(pkg, ['shared/ui-kit/data.ts'], root));
+    writeFileSync(join(workspace, 'data.ts'), "export const value: number = 'wrong';\n");
+    assert.throws(() => typecheckChangedFiles(pkg, ['shared/ui-kit/data.ts'], root), /not assignable/);
+    assert.throws(
+      () => typecheckChangedFiles(pkg, ['shared/ui-kit/excluded.ts'], root),
+      /excluded from all configured TypeScript projects/,
     );
   } finally {
     rmSync(root, { recursive: true, force: true });
