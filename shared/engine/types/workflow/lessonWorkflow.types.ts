@@ -84,9 +84,8 @@ function nestedChildIssue(issue: z.ZodIssue): { path: PropertyKey[]; message: st
     .filter(branch => branch.length > 0)
     .map(branch => ({
       leaves: branch.map(nestedChildIssue),
-      discriminatorMismatch: branch.filter(child =>
-        child.code === 'invalid_value' && child.path.at(-1) === 'type',
-      ).length,
+      discriminatorMismatch: branch.filter(child => child.code === 'invalid_value' && child.path.at(-1) === 'type')
+        .length,
       count: branch.length,
     }))
     .sort((a, b) => a.discriminatorMismatch - b.discriminatorMismatch || a.count - b.count);
