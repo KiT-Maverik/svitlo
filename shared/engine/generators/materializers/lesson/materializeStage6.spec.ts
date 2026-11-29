@@ -965,12 +965,12 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
   const plan = materializeLessonStage6(fixture, options);
   assert.deepEqual(plan, materializeLessonStage6(fixture, options));
   const generatedVideo = plan.files.find(file => file.path === folder + 'sections/introduction/video/index.ts')?.content ?? '';
-  assert.match(generatedVideo, /# hasSpeech[\\s\\S]*false/);
-  assert.match(generatedVideo, /# storyboard[\\s\\S]*First show/);
+  assert.match(generatedVideo, /# hasSpeech[\s\S]*false/);
+  assert.match(generatedVideo, /# storyboard[\s\S]*First show/);
   const generatedAudio = plan.files.find(file => file.path === folder + 'sections/introduction/audio/index.ts')?.content ?? '';
-  assert.match(generatedAudio, /# script[\\s\\S]*Listen as we describe/);
+  assert.match(generatedAudio, /# script[\s\S]*Listen as we describe/);
   const generatedImage = plan.files.find(file => file.path === folder + 'sections/introduction/image/index.ts')?.content ?? '';
-  assert.match(generatedImage, /# purpose[\\s\\S]*Explain the diagram/);
+  assert.match(generatedImage, /# purpose[\s\S]*Explain the diagram/);
   const generatedQuestScene = plan.files.find(file => file.path.includes('/scenes/') && file.path.endsWith('.tsx') && file.content.includes('Practice the concept'))?.content ?? '';
   assert.match(generatedQuestScene, /Purpose: Practice the concept/);
   const lessonRoot = plan.files.find(file => file.path === folder + 'index.ts')?.content ?? '';
