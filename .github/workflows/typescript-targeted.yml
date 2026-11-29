@@ -43,11 +43,15 @@ jobs:
         run: |
           set -euo pipefail
           changed_files=$(git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA")
-          if grep -Eq '\.(ts|tsx|mts|cts)$|^scripts/ci/targetedTypecheck/[^/]+\.mjs$|^\.github/workflows/typescript-targeted\.yml$' <<< "$changed_files"; then
+          live_files=$(git diff --no-renames --diff-filter=ACMTUXB --name-only "$BASE_SHA...$HEAD_SHA")
+          # Deleted source paths need no compiler root or npm install.
+          # A checker or workflow edit still exercises the regression suite.
+          if grep -Eq '\.(ts|tsx|mts|cts)$' <<< "$live_files" ||
+             grep -Eq '^scripts/ci/targetedTypecheck/[^/]+\.mjs$|^scripts/ci/prDiff/changed-files(\.spec)?\.mjs$|^\.github/workflows/typescript-targeted\.yml$' <<< "$changed_files"; then
             echo 'run=true' >> "$GITHUB_OUTPUT"
           else
             echo 'run=false' >> "$GITHUB_OUTPUT"
-            echo 'No changed TypeScript sources or checker implementation; targeted check has no work.'
+            echo 'No live changed TypeScript sources or checker implementation; targeted check has no work.'
           fi
       - uses: actions/setup-node@v5
         if: steps.scope.outputs.run == 'true'
@@ -59,7 +63,7 @@ jobs:
         run: node scripts/ci/quietRun/quiet-run.mjs -- npm ci --no-audit --no-fund
       - name: Test targeted selection and semantic diagnostics
         if: steps.scope.outputs.run == 'true'
-        run: node --test --test-reporter=dot scripts/ci/targetedTypecheck/targeted-typecheck.spec.mjs
+        run: node --test --test-reporter=dot scripts/ci/targetedTypecheck/*.spec.mjs scripts/ci/prDiff/changed-files.spec.mjs
       - name: Check selected source files and imported types
         if: steps.scope.outputs.run == 'true'
         env:
