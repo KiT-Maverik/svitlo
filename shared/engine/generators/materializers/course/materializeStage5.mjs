@@ -224,6 +224,14 @@ export function materializeCourseStage5(input, options = {}) {
     inspect(input, '');
   }
 
+  // Display labels are metadata only; technical identity remains UUID + placement.
+  const handoffTitle = value => {
+    const text = typeof value === 'string' ? value : record(value) ? value[sourceLanguage] : undefined;
+    if (typeof text !== 'string' || !text.trim()) throw Error('Missing source-language Course child title');
+    return text.trim();
+  };
+  const slugTitle = value => value.replace(/([a-z0-9])([A-Z])/g, '$1 $2').replace(/^./, char => char.toUpperCase());
+
   const renderedPlacements = new Map();
   const sceneScaffolds = [];
   const recordPlacement = (directory, row) => {
@@ -243,6 +251,7 @@ export function materializeCourseStage5(input, options = {}) {
       recordPlacement(context.directory, {
         type: 'lesson',
         id: lessonId,
+        displayTitle: handoffTitle(node.config.locale?.title),
         slug: node.config.slug,
         kind: 'new',
         status: 'pending-lesson-stage1',
@@ -480,6 +489,7 @@ export function materializeCourseStage5(input, options = {}) {
     recordPlacement(context.directory, {
       type: 'lesson',
       id: existing.id,
+      displayTitle: handoffTitle(stubTitle),
       slug: placementSlug,
       kind: hasPatch ? 'overridden' : 'reused',
       status: hasPatch ? 'pending-lesson-override' : 'verified-reference',
@@ -532,6 +542,7 @@ export function materializeCourseStage5(input, options = {}) {
       recordPlacement(directory, {
         type: 'episode',
         id: result.id,
+        displayTitle: handoffTitle(node.config.locale?.title ?? slugTitle(node.config.slug)),
         slug: node.config.slug,
         kind: 'new',
         status: pending ? 'pending-episode-scenario' : 'materialized-source',
@@ -555,6 +566,7 @@ export function materializeCourseStage5(input, options = {}) {
       recordPlacement(directory, {
         type: 'assessment',
         id: result.id,
+        displayTitle: handoffTitle(node.config.locale?.title),
         slug: directory.split('/').at(-1),
         kind: 'new',
         status: 'pending-assessment-design',
