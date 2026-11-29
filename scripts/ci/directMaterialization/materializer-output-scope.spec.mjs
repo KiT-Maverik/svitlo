@@ -209,7 +209,11 @@ test('same-textbook Scene exception is all-or-nothing; lexical checks never gran
     assert.throws(() => typedManifest(cross, meta, original, tracked, root), /out-of-scope/);
     assert.equal(safeOwnedSourceFile('index.ts', 'typescript'), true);
     assert.equal(safeOwnedSourceFile('stages.ts', 'typescript'), true);
-    assert.equal(safeOwnedSourceFile('private.ts', 'code'), false);
+    assert.equal(safeOwnedSourceFile('private.ts', 'code'), true, 'Code file stem belongs to child');
+    assert.equal(safeOwnedSourceFile('source.rkt', 'code'), true, 'new Code extension need not update root');
+    assert.equal(safeOwnedSourceFile('source.rkt', 'typescript'), false, 'kind and extension must agree');
+    assert.equal(safeOwnedSourceFile('source.ts', 'markdown'), false);
+    assert.equal(safeOwnedSourceFile('source.rkt.exe', 'code'), false, 'double extensions are not generic Code files');
     assert.equal(safeOwnedSourceFile('nested/%2e%2e/index.ts', 'typescript'), false);
     assert.throws(() => assertOutputPathInventory(['a/index.ts', 'A/index.ts']), /case-colliding/);
     assert.throws(() => assertOutputPathInventory(['a/index.ts', 'a/index.ts/b.ts']), /collision/);
