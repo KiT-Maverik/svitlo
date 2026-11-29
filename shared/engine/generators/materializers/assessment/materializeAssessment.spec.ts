@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import test from 'node:test';
 
-import type { AssessmentWorkflowStage2 } from '../../../types/workflow/assessmentWorkflow.types';
+import {
+  assessmentWorkflowStage2_Schema,
+  type AssessmentWorkflowStage2,
+} from '../../../types/workflow/assessmentWorkflow.types';
+import { readDeclarativeDraft } from '../directMaterialization/readDeclarativeDraft';
 import { materializeAssessment } from './materializeAssessment';
 
 const courseId = '663572e7-bd85-4516-86e2-3de07d209e03';
@@ -124,4 +128,56 @@ test('Assessment Stage 4 keeps authored locale maps and marks English-only title
   assert.doesNotMatch(source, /"uk":"Knowledge check"/);
   assert.equal(result.publishable, false);
   assert.match(source, /Complete and independently review all planned Assessment localizations/);
+});
+
+test('trusted Assessment Reader to Stage 4 preserves a real Markdown Section without worker JSON transport', () => {
+  const reviewed = fixture();
+  const markdownSource = '**Тінь** виникає, коли світло перекрите.\n';
+  const input = assessmentWorkflowStage2_Schema.parse({
+    ...reviewed,
+    config: {
+      ...reviewed.config,
+      before: {
+        children: ['exhibitionNotes'],
+        exhibitionNotes: {
+          config: {
+            id: '663572e7-bd85-4516-86e2-3de07d209e34',
+            type: 'content',
+            slug: 'exhibitionNotes',
+            params: {},
+            locale: { title: { uk: 'Нотатки' }, navigationLabel: 'Нотатки' },
+            children: ['shadowMarkdown'],
+            shadowMarkdown: {
+              config: {
+                id: '663572e7-bd85-4516-86e2-3de07d209e35',
+                type: 'markdown',
+                slug: 'shadowMarkdown',
+                params: {},
+                locale: { value: { uk: markdownSource } },
+              },
+              production: { purpose: 'Review the observed shadow behavior' },
+            },
+          },
+          production: { purpose: 'Present supporting reviewed text', specification: 'Keep exact source text' },
+        },
+      },
+    },
+  });
+  const sourceText = [
+    "import type { AssessmentWorkflowStage2 } from '@svitlo/engine/build';",
+    'export default ' + JSON.stringify(input, null, 2) + ' satisfies AssessmentWorkflowStage2;',
+    '',
+  ].join('\n');
+  const parsed = readDeclarativeDraft(sourceText, 'assessment');
+  const section = (parsed.config as Record<string, unknown>).before as {
+    exhibitionNotes: { config: { shadowMarkdown: { config: { params: object } } } };
+  };
+  assert.equal(Object.getPrototypeOf(section.exhibitionNotes.config.shadowMarkdown.config.params), null);
+  const result = materializeAssessment(parsed, options(sourceText));
+  const rendered = result.files.find(file => file.path.endsWith('/shadowMarkdown/uk.md'));
+  assert.ok(rendered);
+  assert.equal(rendered.content, markdownSource);
+  assert.match(result.files.find(file => file.path.endsWith('/shadowMarkdown/index.ts'))?.content ?? '', /defineMarkdown/);
+  assert.equal(result.publishable, false);
+  assert.deepEqual(result, materializeAssessment(parsed, options(sourceText)));
 });
