@@ -65,7 +65,7 @@ export default {
             "params": {},
             "locale": {
               "value": {
-                "en": "In uniform air, direct light paths are straight. An opaque card stops rays that strike it, so part of a screen behind the card can become shaded. Unblocked rays still reach other parts of the screen. The exact shadow depends on the source, card and screen positions."
+                "en": "Begin with a small lamp and a screen. Before adding an obstacle, imagine three straight paths from the lamp to the upper, middle and lower parts of the screen. Now place an opaque card across the middle path. Worked example: the middle ray ends at the card, so the corresponding screen region loses direct light. The upper and lower rays still reach their regions; the card does not turn off the lamp or shade the whole screen. A ray blocked by the card does not bend around it. Predict what changes if the card is moved upward across the upper path: in this deliberately simplified three-ray model the upper region becomes shaded and the middle path becomes clear. A real shadow involves many paths, so its position, size and outline depend on the source, obstacle and screen positions; the shadow need not copy the obstacle's outline."
               }
             }
           },
@@ -81,7 +81,7 @@ export default {
             "params": {},
             "locale": {
               "value": {
-                "en": "**Circle:** every point of its curved boundary is equally distant from a single centre. A circle stays a circle when rotated or resized. **Counterexamples:** an elongated oval is round-looking but its radius varies; a square has straight sides. Explain the boundary, not the color or orientation."
+                "en": "**Circle test:** choose its centre and compare the distance to different points around the curved boundary. For a circle, those distances are equal in *every* direction. **Worked contrast:** resizing or rotating a circle leaves that rule intact. An elongated oval can look almost circular, but a centre-to-side distance and a centre-to-top distance differ; turning the oval does not fix that. A rounded square also fails the circle test even if its corners are smooth. **Try before the next model:** would a tiny rotated circle still be a circle? Would a slightly stretched oval become a circle when turned sideways? Explain each using distances, not colour, orientation or the word 'round'."
               }
             }
           },
@@ -124,7 +124,7 @@ export default {
         }
       },
       "production": {
-        "purpose": "Explain direct rays in a uniform medium, predict where an opaque card blocks them, and contrast a circle's equal-distance boundary with a stretched oval before transfer practice."
+        "purpose": "Teach the direct-ray blocked-versus-clear mechanism with a worked and shifted-card prediction, explicitly reject bent rays and full-screen darkness, then teach a robust equal-distance rule for recognizing circles despite orientation and misleading rounded shapes."
       }
     },
     "mediaFlow": {
@@ -159,7 +159,7 @@ export default {
                 "en": "Straight-ray shadow illustration"
               },
               "label": {
-                "en": "Silent light-ray demonstration"
+                "en": "Watch the card enter, then predict which screen region darkens"
               },
               "fallback": {
                 "offline": {
@@ -175,8 +175,8 @@ export default {
             }
           },
           "production": {
-            "purpose": "Observe unobstructed and obstructed direct light.",
-            "specification": "Create the approved silent 720p local MP4 and WebP poster: three clearly separated learner-observable stages, lamp rays reaching a screen, insertion of an opaque vertical card, and a resulting shaded screen region with unchanged clear rays. Match the 0–3/3–6/6–9-second storyboard; no fast motion, baked-in text, false object-outline shadow equivalence or network asset. There is currently NO synchronized video-caption track in UI Kit: a separate standalone WebVTT link and the explicit English narrative in video fallback must communicate the same sequence for screen-reader, offline, low-device and playback-failure cases. The narrated Audio description is an additional visible text equivalent; do not claim the media exists before resource production.",
+            "purpose": "One paced visual worked observation: notice direct rays before and after the card is inserted, make a prediction, and check it against the resulting shadow.",
+            "specification": "Create the approved silent 720p local MP4 and WebP poster: three clearly separated learner-observable stages, lamp rays reaching a screen, insertion of an opaque vertical card, and a resulting shaded screen region with unchanged clear rays. Match the 0–3/3–6/6–9-second storyboard; no fast motion, baked-in text, false object-outline shadow equivalence or network asset. There is currently NO synchronized video-caption track in UI Kit: a separate standalone WebVTT link and the explicit English narrative in video fallback must communicate the same sequence for screen-reader, offline, low-device and playback-failure cases. The narrated Audio description is an additional visible text equivalent; do not claim the media exists before resource production. Design a brief learner pause at the instant before the card arrives: ask which straight path will be interrupted, then reveal the shaded screen band. This is a guided observation, not a Quiz, and must not force watching multiple equivalents.",
             "storyboard": "0–3 seconds: straight direct rays; 3–6 seconds: opaque obstruction; 6–9 seconds: show screen shadow and unblocked rays."
           }
         },
@@ -318,10 +318,10 @@ export default {
                 "locale": {
                   "value": {
                     "heading": {
-                      "en": "Explore an opaque card and circular outlines"
+                      "en": "Guided model: follow the blocked ray"
                     },
                     "predict": {
-                      "en": "Predict the shaded area"
+                      "en": "Guided prediction: where will light be blocked?"
                     },
                     "move": {
                       "en": "Move card"
@@ -359,6 +359,9 @@ export default {
                       },
                       "oval": {
                         "en": "Oval: centre-to-boundary distances vary; a round-looking outline is not necessarily a circle."
+                      },
+                      "bentRay": {
+                        "en": "A blocked ray ends at the card; it does not curve around the obstacle to reach another screen region."
                       }
                     },
                     "choices": {
@@ -384,18 +387,18 @@ export default {
                 }
               },
               "production": {
-                "purpose": "Show how moving an obstacle changes direct-light obstruction, then compare independent circle/oval outlines through an accessible interactive model.",
-                "specification": "Carousel concept demonstration. Use a deterministic illustrative three-ray model from a point lamp through the vicinity of an opaque card toward a screen, without claiming quantitative geometric optics. State is { cardPosition: 'middle' | 'upper', prediction: 'middle' | 'upper' | null, revealed: boolean, selectedOutline: 'circle' | 'oval' | null }. Initial state has cardPosition='middle', prediction=null, revealed=false, selectedOutline=null. The middle position intercepts the model's middle direct ray, shading the middle screen band; the upper position intercepts its upper direct ray, shading the upper band; the other illustrated rays remain clear. Provide two labelled prediction choices ('Middle region' and 'Upper region'). 'Move card' toggles middle/upper and clears stale prediction/reveal; announce the new card position and changed light path. 'Show explanation' first requests a choice if none is selected; after a choice it explains the physically causal relation, differentiating blocked and unblocked rays and comparing the learner's prediction, without scoring. 'Reset' restores all initial state, controls and announcements. Separately allow selection of Circle/Oval: a circle's boundary has equal centre-to-edge distances, whereas an elongated oval's vary, with explicit text feedback on both. Expose full localized controls, static-equivalent explanation, screen-region description, focus and live-region updates; native keyboard/touch controls, no drag-only operation, reduced motion, deterministic offline assets, no network. Exact screen-band mappings are *illustrative* simplified cases; no statement that real projected shadows always copy an object's shape. The learner may reveal the relation directly after selecting a predicted screen region; this slide models direct ray obstruction and then independently contrasts circle and oval outlines. No completion or score is recorded. Implement a local, unregistered Scene only after Stage 6.3 authorization; this editorial specification is not a playable runtime Scene."
+                "purpose": "Guided manipulation of a transparent three-ray example, with just-in-time explanation of blocked versus clear paths, followed by the fixed circle/oval radial-distance comparison; this is the supported example, not the independent practice challenge.",
+                "specification": "Carousel concept demonstration. Use a deterministic illustrative three-ray model from a point lamp through the vicinity of an opaque card toward a screen, without claiming quantitative geometric optics. State is { cardPosition: 'middle' | 'upper', prediction: 'middle' | 'upper' | null, revealed: boolean, selectedOutline: 'circle' | 'oval' | null }. Initial state has cardPosition='middle', prediction=null, revealed=false, selectedOutline=null. The middle position intercepts the model's middle direct ray, shading the middle screen band; the upper position intercepts its upper direct ray, shading the upper band; the other illustrated rays remain clear. Provide two labelled prediction choices ('Middle region' and 'Upper region'). 'Move card' toggles middle/upper and clears stale prediction/reveal; announce the new card position and changed light path. 'Show explanation' first requests a choice if none is selected; after a choice it explains the physically causal relation, differentiating blocked and unblocked rays and comparing the learner's prediction, without scoring. 'Reset' restores all initial state, controls and announcements. Separately allow selection of Circle/Oval: a circle's boundary has equal centre-to-edge distances, whereas an elongated oval's vary, with explicit text feedback on both. Expose full localized controls, static-equivalent explanation, screen-region description, focus and live-region updates; native keyboard/touch controls, no drag-only operation, reduced motion, deterministic offline assets, no network. Exact screen-band mappings are *illustrative* simplified cases; no statement that real projected shadows always copy an object's shape. The learner may reveal the relation directly after selecting a predicted screen region; this slide models direct ray obstruction and then independently contrasts circle and oval outlines. No completion or score is recorded. Implement a local, unregistered Scene only after Stage 6.3 authorization; this editorial specification is not a playable runtime Scene. Instructional progression: first invite a low-stakes prediction while the rays and obstacle are visible; on Reveal trace the intercepted ray and the still-clear paths, explicitly correct a bent-ray or whole-screen-dark misconception using the localized bentRay feedback, and model how equal centre-to-boundary distances distinguish the labelled circle from the oval. The later Practice Scene must instead use a changed card configuration and previously unseen unlabelled outlines."
               }
             }
           },
           "production": {
-            "purpose": "Contrast a fixed diagram of circle/oval radial distances with a keyboard-operable exploratory model, using equivalent text for nonvisual access."
+            "purpose": "Use the diagram and a guided, resettable Scene as complementary teaching modes: first show clearly how a ray is intercepted, then demonstrate the circle-versus-oval centre-distance comparison; leave independent unlabelled cases to Practice."
           }
         }
       },
       "production": {
-        "purpose": "Explore the same observations through a silent demonstration, timed description, spoken explanation and a circle-versus-oval gallery, with accessible local alternatives and a strictly optional external reference."
+        "purpose": "Pace one short direct-ray video and a guided shape gallery; narration, descriptive VTT and local text are equivalent representation routes, not additional compulsory repetitions. The external demonstration is optional and never required for an offline learner."
       }
     },
     "codeModel": {
@@ -422,7 +425,7 @@ export default {
             "type": "code",
             "params": {
               "language": "typescript",
-              "codeAsText": "// Read this example; you do not need to write or run TypeScript.\n// First predict which ray reaches the screen, then compare both cases.\n// This qualitative model follows ONE direct light path in uniform air.\ntype Ray = { meetsOpaqueCard: boolean };\n\nconst reachesScreen = (ray: Ray): boolean => !ray.meetsOpaqueCard;\n\nconst clearRay: Ray = { meetsOpaqueCard: false };\nconst blockedRay: Ray = { meetsOpaqueCard: true };\n\nconst clearResult = reachesScreen(clearRay);   // true: the ray reaches the screen\nconst blockedResult = reachesScreen(blockedRay); // false: the card intercepts it\n\n// This is not a complete simulation of the projected shadow.\n// The shaded screen area also depends on the lamp, card and screen positions."
+              "codeAsText": "// Read this example; you do not need to write or run TypeScript.\n// Read meetsOpaqueCard as a yes/no question: does the card intercept this path?\n// Pause before the two results and decide which ray can still reach the screen.\n// This qualitative model follows ONE direct light path in uniform air.\ntype Ray = { meetsOpaqueCard: boolean };\n\nconst reachesScreen = (ray: Ray): boolean => !ray.meetsOpaqueCard;\n\nconst clearRay: Ray = { meetsOpaqueCard: false };\nconst blockedRay: Ray = { meetsOpaqueCard: true };\n\nconst clearResult = reachesScreen(clearRay);   // true: the ray reaches the screen\nconst blockedResult = reachesScreen(blockedRay); // false: the card intercepts it\n\n// This is not a complete simulation of the projected shadow.\n// The shaded screen area also depends on the lamp, card and screen positions."
             },
             "locale": {
               "title": {
@@ -436,7 +439,7 @@ export default {
         }
       },
       "production": {
-        "purpose": "Show an optional read-only TypeScript representation alongside the already explained non-code ray model; reading the comments and comparing clear/blocked outcomes never requires writing code, scoring or a programming Skill."
+        "purpose": "A brief optional way of representing the same blocked/clear rule as a readable yes/no decision table; learners can follow the comments and outcomes without coding knowledge, edits or grading. This is a representation choice, not another mastery objective."
       }
     },
     "practice": {
@@ -466,16 +469,16 @@ export default {
             "locale": {
               "value": {
                 "heading": {
-                  "en": "Explore an opaque card and circular outlines"
+                  "en": "Independent challenge: new light path and unfamiliar outlines"
                 },
                 "predict": {
-                  "en": "Predict the shaded area"
+                  "en": "Predict a changed shadow"
                 },
                 "move": {
-                  "en": "Move card"
+                  "en": "Change the card position"
                 },
                 "reveal": {
-                  "en": "Show explanation"
+                  "en": "Check my reasoning"
                 },
                 "reset": {
                   "en": "Reset"
@@ -497,16 +500,19 @@ export default {
                     "en": "Choose a screen region before showing the explanation."
                   },
                   "matches": {
-                    "en": "The chosen region receives less direct light because the card blocks that straight path."
+                    "en": "Correct: the card stops the ray aimed at that screen region, while the other paths stay clear. Which path changed when the card moved?"
                   },
                   "reconsider": {
-                    "en": "Compare the chosen region with the interrupted straight ray; an unblocked ray still illuminates its screen region."
+                    "en": "Find the card first, then trace the straight ray that meets it. The blocked ray stops; rays that miss the card still illuminate their screen regions. Try again before revealing."
                   },
                   "circle": {
                     "en": "Circle: every boundary point is the same distance from its centre."
                   },
                   "oval": {
                     "en": "Oval: centre-to-boundary distances vary; a round-looking outline is not necessarily a circle."
+                  },
+                  "bentRay": {
+                    "en": "The intercepted ray cannot bend around the card. Trace the direct path from lamp to screen and find where it stops."
                   }
                 },
                 "choices": {
@@ -526,14 +532,43 @@ export default {
                   }
                 },
                 "staticEquivalent": {
-                  "en": "In this simplified illustration, a card intercepting the middle ray shades the middle screen region; moving it upward intercepts the upper ray and shifts the shadowed region upward. The other direct rays reach the screen. A circle has equal centre-to-boundary distances in every direction, unlike an elongated oval."
+                  "en": "Try the new light-path case before opening its explanation: with the card intercepting the upper direct ray, predict whether the upper or middle screen region is shaded. The upper ray stops at the card and other rays remain clear; moving the card to the middle path moves the shaded band to the middle. For the separate new outline case, compare an elongated rotated shape A with unequal centre-to-edge distances against a resized/rotated shape B with equal distances throughout. B is the circle. Use the explanation after making each prediction, not in place of an attempt."
+                },
+                "transfer": {
+                  "heading": {
+                    "en": "New case: recognize the circle without labels"
+                  },
+                  "prompt": {
+                    "en": "Outline A is slightly elongated and tilted. Outline B is smaller and rotated. Which one keeps the same distance from its centre to every boundary point? Choose before revealing the explanation."
+                  },
+                  "choiceA": {
+                    "en": "Outline A"
+                  },
+                  "choiceB": {
+                    "en": "Outline B"
+                  },
+                  "descriptionA": {
+                    "en": "Smooth closed outline A: a line from the marked centre to one end is longer than a line from that centre in a perpendicular direction."
+                  },
+                  "descriptionB": {
+                    "en": "Smooth closed outline B: lines from the marked centre to the boundary are equal in every direction, including between top and side."
+                  },
+                  "correct": {
+                    "en": "B remains a circle even when smaller or rotated; its centre-to-boundary distance is constant. A is an oval because those distances differ."
+                  },
+                  "reconsider": {
+                    "en": "A may look round, but its long and short centre-to-boundary distances are unequal. Turning it cannot change that. Try B and explain why."
+                  },
+                  "reset": {
+                    "en": "Try both challenges again"
+                  }
                 }
               }
             }
           },
           "production": {
-            "purpose": "Elicit a learner's shadow-location prediction before revealing the modeled result, with an ungraded reset/retry path.",
-            "specification": "Ungraded prediction/retry practice. Use a deterministic illustrative three-ray model from a point lamp through the vicinity of an opaque card toward a screen, without claiming quantitative geometric optics. State is { cardPosition: 'middle' | 'upper', prediction: 'middle' | 'upper' | null, revealed: boolean, selectedOutline: 'circle' | 'oval' | null }. Initial state has cardPosition='middle', prediction=null, revealed=false, selectedOutline=null. The middle position intercepts the model's middle direct ray, shading the middle screen band; the upper position intercepts its upper direct ray, shading the upper band; the other illustrated rays remain clear. Provide two labelled prediction choices ('Middle region' and 'Upper region'). 'Move card' toggles middle/upper and clears stale prediction/reveal; announce the new card position and changed light path. 'Show explanation' first requests a choice if none is selected; after a choice it explains the physically causal relation, differentiating blocked and unblocked rays and comparing the learner's prediction, without scoring. 'Reset' restores all initial state, controls and announcements. Separately allow selection of Circle/Oval: a circle's boundary has equal centre-to-edge distances, whereas an elongated oval's vary, with explicit text feedback on both. Expose full localized controls, static-equivalent explanation, screen-region description, focus and live-region updates; native keyboard/touch controls, no drag-only operation, reduced motion, deterministic offline assets, no network. Exact screen-band mappings are *illustrative* simplified cases; no statement that real projected shadows always copy an object's shape. The learner makes a screen-region prediction before Reveal; on Reveal compare selection to the qualitative state, explain blocked versus clear rays, and allow revision. This is reflection only; it must never issue Question Bank evidence, mastery or Quiz completion. Implement a local, unregistered Scene only after Stage 6.3 authorization; this editorial specification is not a playable runtime Scene."
+            "purpose": "Independent, non-scored near-transfer practice after the guided gallery: predict a different card position without traced-ray hints, diagnose a mistaken bent-ray explanation, and distinguish fresh unlabelled outlines by centre-to-boundary distance.",
+            "specification": "Ungraded new application, visibly differentiated from the guided Gallery Scene. Present the deterministic three-ray lamp/card/screen model with the card initially interrupting the UPPER path (not the Gallery's middle-path worked case). Before the learner predicts, show the lamp, card and screen but hide the traced-ray answer. Learner chooses 'Upper screen region' or 'Middle screen region'; Reveal then traces blocked and clear rays, compares the choice, and provides the existing localized correct/reconsider/bentRay explanation, with retry and no score. 'Change card position' switches upper↔middle and clears the stale prediction and reveal so the learner must reason again. Distinguish the model explicitly from real projected shadows, which may have another scale/outline. Then require a SECOND, separate unscored attempt: present two previously unseen, unlabelled, high-contrast smooth closed outlines, A (a slightly elongated oval, rotated) and B (a smaller circle, rotated), each with a marked centre, and do not show their category names before the learner chooses. Offer A/B choices and an equivalent neutral text description of each outline from localized transfer.descriptionA/descriptionB. On reveal, use transfer.correct/reconsider to explain that B alone keeps equal centre-to-boundary distances in all directions; size, tilt and visual roundness cannot make an oval a circle. The pre-existing Circle/Oval controls, if retained for inspection, show labelled examples after this independent choice, never the answer-choice labels. Keep independent prediction, reveal, repeat/reset, no drag-only action, accessible feedback announcements, reduced motion, a fully text-based path in the same order, deterministic offline operation, and no mastery or Question Bank evidence. Reset clears both challenges, including outline choice and revealed answer. All controls, descriptions and feedback are sourced from English locale now and require genuine Ukrainian at translation stage. This is an editorial specification, not a claim that the Scene renderer exists."
           }
         },
         "reflect": {
@@ -570,12 +605,12 @@ export default {
                     "params": {},
                     "locale": {
                       "value": {
-                        "en": "Which region of the screen loses direct light when an opaque card intercepts straight rays? Form your prediction before opening the explanation. After comparing it with your prediction, use Check to mark the reflection as reviewed; it does not score your answer."
+                        "en": "Without replaying the guided video, explain this changed case: if the card moves from blocking the middle ray to blocking the upper ray, which part of the screen becomes shaded, and which becomes lit again? Then judge whether rotating a slightly elongated oval could turn it into a circle. Give a reason based on centre-to-boundary distances. Make both predictions before opening the explanation; afterwards use Check to mark the reflection reviewed, not scored."
                       }
                     }
                   },
                   "production": {
-                    "purpose": "Ask for a pre-reveal shadow-region prediction that can be answered in words without a visual-only interaction."
+                    "purpose": "Elicit two explanations without reproducing the guided example: transfer from middle to upper blocked ray and independently reason about rotated oval versus circle."
                   }
                 },
                 "answer": {
@@ -594,12 +629,12 @@ export default {
                         "params": {},
                         "locale": {
                           "value": {
-                            "en": "Where the opaque card intercepts straight rays, those rays cannot reach the screen. The corresponding region receives less direct light and appears shaded, while unobstructed regions stay illuminated. Compare this explanation with your prediction: which rays were blocked, and which still reached the screen? Changing the lamp, card or screen positions can change the projected shadow."
+                            "en": "Moving the card from the middle path to the upper one stops the upper ray, so the upper screen band loses direct light while the newly unblocked middle path can illuminate its band. The intercepted light does not curve around the card, and the entire screen does not go dark. Turning an elongated oval cannot make it a circle: the distances from the centre to its edge still vary by direction. A genuine circle has equal centre-to-boundary distances regardless of rotation or size. If you predicted that all rays stop, trace one ray that misses the card. If you judged the oval to be a circle, compare its shorter and longer centre distances. Revise your explanations before marking Check."
                           }
                         }
                       },
                       "production": {
-                        "purpose": "Explain how intercepted direct rays create a shadow without equating object outline with its projection."
+                        "purpose": "Give causal, error-directed feedback for the two Skills, including blocked versus unblocked rays and rotation versus equal radius."
                       }
                     }
                   }
@@ -608,12 +643,12 @@ export default {
             }
           },
           "production": {
-            "purpose": "Invite a verbal prediction and explanation reveal in the actual accordion Checkpoint; its manual Check button marks reflection reviewed but does not score or gate the independent Quiz."
+            "purpose": "Ungraded two-Skill transfer Checkpoint: a new card position and a rotated oval misconception; reveal explanatory feedback after an attempt, then optionally use manual Check for reflection only."
           }
         }
       },
       "production": {
-        "purpose": "Invite learners to predict the shadow region, manipulate a concept model, compare circle/oval boundaries and explain the observation in an unscored reveal-and-reflect checkpoint."
+        "purpose": "After guided instruction, require a new upper-path shadow prediction and a fresh unlabelled rotated circle/oval comparison, with first-attempt-before-reveal, explanatory correction, retrial and a two-concept transfer reflection."
       }
     },
     "questPrototype": {
@@ -874,8 +909,8 @@ export default {
                   }
                 },
                 "production": {
-                  "purpose": "Test accessible interactive Scene source and localization.",
-                  "specification": "Build-only Quest Task start. Use a deterministic illustrative three-ray model from a point lamp through the vicinity of an opaque card toward a screen, without claiming quantitative geometric optics. State is { cardPosition: 'middle' | 'upper', prediction: 'middle' | 'upper' | null, revealed: boolean, selectedOutline: 'circle' | 'oval' | null }. Initial state has cardPosition='middle', prediction=null, revealed=false, selectedOutline=null. The middle position intercepts the model's middle direct ray, shading the middle screen band; the upper position intercepts its upper direct ray, shading the upper band; the other illustrated rays remain clear. Provide two labelled prediction choices ('Middle region' and 'Upper region'). 'Move card' toggles middle/upper and clears stale prediction/reveal; announce the new card position and changed light path. 'Show explanation' first requests a choice if none is selected; after a choice it explains the physically causal relation, differentiating blocked and unblocked rays and comparing the learner's prediction, without scoring. 'Reset' restores all initial state, controls and announcements. Separately allow selection of Circle/Oval: a circle's boundary has equal centre-to-edge distances, whereas an elongated oval's vary, with explicit text feedback on both. Expose full localized controls, static-equivalent explanation, screen-region description, focus and live-region updates; native keyboard/touch controls, no drag-only operation, reduced motion, deterministic offline assets, no network. Exact screen-band mappings are *illustrative* simplified cases; no statement that real projected shadows always copy an object's shape. The same ungraded model is proposed as the single Task Scene, with Reset and learner-controlled retry. No Task completion, branching or Lesson runtime navigation is claimed: Quest controller/renderer and Scene registration remain separately blocked. Implement a local, unregistered Scene only after Stage 6.3 authorization; this editorial specification is not a playable runtime Scene."
+                  "purpose": "A build-only Quest Task prototype of error diagnosis: compare two light arrangements and explain why a ray cannot bend around an opaque card; separately revisit the rotated-oval test. It does not duplicate the required Lesson practice or confer mastery.",
+                  "specification": "Build-only Quest Task start. Use a deterministic illustrative three-ray model from a point lamp through the vicinity of an opaque card toward a screen, without claiming quantitative geometric optics. State is { cardPosition: 'middle' | 'upper', prediction: 'middle' | 'upper' | null, revealed: boolean, selectedOutline: 'circle' | 'oval' | null }. Initial state has cardPosition='middle', prediction=null, revealed=false, selectedOutline=null. The middle position intercepts the model's middle direct ray, shading the middle screen band; the upper position intercepts its upper direct ray, shading the upper band; the other illustrated rays remain clear. Provide two labelled prediction choices ('Middle region' and 'Upper region'). 'Move card' toggles middle/upper and clears stale prediction/reveal; announce the new card position and changed light path. 'Show explanation' first requests a choice if none is selected; after a choice it explains the physically causal relation, differentiating blocked and unblocked rays and comparing the learner's prediction, without scoring. 'Reset' restores all initial state, controls and announcements. Separately allow selection of Circle/Oval: a circle's boundary has equal centre-to-edge distances, whereas an elongated oval's vary, with explicit text feedback on both. Expose full localized controls, static-equivalent explanation, screen-region description, focus and live-region updates; native keyboard/touch controls, no drag-only operation, reduced motion, deterministic offline assets, no network. Exact screen-band mappings are *illustrative* simplified cases; no statement that real projected shadows always copy an object's shape. The same ungraded model is proposed as the single Task Scene, with Reset and learner-controlled retry. No Task completion, branching or Lesson runtime navigation is claimed: Quest controller/renderer and Scene registration remain separately blocked. Implement a local, unregistered Scene only after Stage 6.3 authorization; this editorial specification is not a playable runtime Scene. Distinct future-learning intent: unlike the guided Gallery and unscored Practice, this nonpublishable experimental Quest task would ask a learner to diagnose an erroneous claim ('the blocked ray bends around the card') when comparing two model positions, using an explanatory correction and a chance to revise before any reveal. It would also invite an explanation of why rotating an oval cannot change unequal centre-to-boundary distances. The Stage/Task flow is only a design proposal; do not gate present Lesson progression on it."
                 }
               }
             },
@@ -888,7 +923,7 @@ export default {
       },
       "production": {
         "runtimeStatus": "unimplemented",
-        "purpose": "Build-only Quest contract and generator exercise; deliberately excluded from active runtime Section map.",
+        "purpose": "Owner-required Build-only Quest coverage: an unimplemented, nonmandatory error-diagnosis prototype after the main taught experience, not a seventh playable learning step or substitute for Practice/Quiz.",
         "specification": "Build-only E2E blueprint: Stage 'start' presents two equivalent silent light-obstruction video encodings, optional narration, one static diagram and descriptive WebVTT resource; Task 'start' has one keyboard-operable Scene for predict, move card, reveal and reset. Continue only as a planned authoring structure. The Lesson/Episode runtime has no Quest renderer or navigation integration; exclude the Quest from active Lesson Section order at Stage 6.1 and retain a release blocker until runtime implementation and independent verification. Provide offline textual equivalents for all instructional information."
       }
     },
