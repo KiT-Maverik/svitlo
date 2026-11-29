@@ -225,6 +225,42 @@ const missingSections: LessonWorkflowStage2 = {
 // @ts-expect-error Checkpoint cannot omit its required nested children.
 const invalidCheckpoint: LessonWorkflowStage2Checkpoint = { config: text.config };
 
+// Compile-time speech contracts mirror Zod: a spoken resource cannot omit
+// its implementation script even before the trusted Stage 6 parser runs.
+type VideoBrief = Extract<LessonWorkflowStage2SimpleBlock, { config: { type: 'video' } }>['production'];
+type AudioBrief = Extract<LessonWorkflowStage2SimpleBlock, { config: { type: 'audio' } }>['production'];
+const silentVideoBrief: VideoBrief = {
+  specification: 'Demonstrate the shadow without sound.',
+  storyboard: 'First the lamp, then the card, finally the shadow.',
+  hasSpeech: false,
+};
+// @ts-expect-error Spoken video requires a full reviewed script.
+const missingSpokenVideoScript: VideoBrief = {
+  specification: 'Narrate a shadow demonstration.',
+  storyboard: 'Lamp, card, shaded screen.',
+  hasSpeech: true,
+};
+const spokenVideoBrief: VideoBrief = {
+  specification: 'Narrate the shadow demonstration.',
+  storyboard: 'Lamp, card, shaded screen.',
+  hasSpeech: true,
+  script: 'The card blocks light from reaching part of the screen.',
+};
+// @ts-expect-error Spoken audio requires an authored voice script.
+const missingSpokenAudioScript: AudioBrief = {
+  specification: 'Narrate an accessible concept explanation.',
+  hasSpeech: true,
+};
+const soundOnlyAudioBrief: AudioBrief = {
+  specification: 'Play a sound effect with its equivalent text description.',
+  hasSpeech: false,
+};
+void silentVideoBrief;
+void missingSpokenVideoScript;
+void spokenVideoBrief;
+void missingSpokenAudioScript;
+void soundOnlyAudioBrief;
+
 void scene;
 void prematureConfigurator;
 void missingSourceLanguage;
