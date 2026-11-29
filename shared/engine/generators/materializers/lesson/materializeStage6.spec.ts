@@ -115,7 +115,7 @@ function produce(value = valid(), config = options) {
 }
 test('Stage 6 delegates an actual Lesson-shaped Code child without dropping its params or title', () => {
   const base = valid();
-  const codeSource = 'type Ray = { blocked: boolean };\\nconst clear: Ray = { blocked: false };\\n';
+  const codeSource = 'type Ray = { blocked: boolean };\nconst clear: Ray = { blocked: false };\n';
   const input = {
     ...base,
     config: {
@@ -150,7 +150,7 @@ test('Stage 6 delegates an actual Lesson-shaped Code child without dropping its 
   assert.equal(codeFile.content, codeSource);
   assert.match(indexFile.content, /"language": "typescript"/);
   assert.match(indexFile.content, /"en": "Simplified direct-light model"/);
-  assert.match(indexFile.content, /readCodeSource\\(import\\.meta\\.url, "ts"\\)/);
+  assert.match(indexFile.content, /readCodeSource\(import\.meta\.url, "ts"\)/);
   assert.deepEqual(plan, produce(input), 'repeated Stage 6 plans are deterministic');
 });
 
