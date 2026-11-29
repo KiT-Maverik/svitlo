@@ -12,6 +12,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { inspectTyped, lessonSourceIdentity, typedPath, assertSceneScaffoldPaths } from './lesson-typed-gate.mjs';
+import { assertOutputPathInventory } from '../directMaterialization/source-output-scope.mjs';
 import { gitBlob, github, requireActor, report } from '../courseMaterialization/course-gate.mjs';
 
 const sha = /^[0-9a-f]{40}$/;
@@ -134,10 +135,34 @@ function sourceBytes(root, meta) {
   return bytes;
 }
 
-function asEntry(pathname, action, bytes) {
+/**
+ * Only the trusted Lesson dispatcher may grant a direct Section directory.
+ * Concrete Section/Block renderers own everything nested there. This bounded
+ * inventory is attested by the tokenless analyzer; the publisher accepts it
+ * only from the byte-hashed analysis artifact, not from PR-authored metadata.
+ */
+export function assertSectionOwners(owners, paths, identity) {
+  if (!Array.isArray(owners) || owners.length > 128)
+    throw Error('Missing or oversized trusted Lesson Section owner inventory');
+  const names = new Set();
+  for (const owner of owners) {
+    if (
+      typeof owner !== 'string' || owner.length > 64 ||
+      !/^[A-Za-z][A-Za-z0-9]*$/.test(owner) ||
+      ['constructor', 'prototype', '__proto__'].includes(owner.toLowerCase()) ||
+      names.has(owner.toLowerCase())
+    ) throw Error('Invalid, duplicate or ambiguous Lesson Section owner');
+    names.add(owner.toLowerCase());
+    if (!paths.has(identity.folder + '/sections/' + owner + '/index.ts'))
+      throw Error('Missing required trusted Lesson Section owner index: ' + owner);
+  }
+  return owners;
+}
+
+function asEntry(pathname, action, bytes, kind) {
   if (!bytes.length || bytes.length > MAX_SINGLE || !Buffer.from(bytes.toString('utf8'), 'utf8').equals(bytes))
     throw Error('Invalid Lesson Stage 6 output UTF-8 or size: ' + pathname);
-  return { path: pathname, action, sha256: digest(bytes), data: bytes.toString('base64') };
+  return { path: pathname, action, kind, sha256: digest(bytes), data: bytes.toString('base64') };
 }
 
 /** Creating index.ts and deleting the reviewed draft constitute one atomic transition. */
@@ -149,6 +174,7 @@ export function typedManifest(plan, meta, original, tracked, root) {
     plan.sourceBlobSha !== meta.sourceBlob ||
     plan.sourceCommitSha !== meta.head ||
     plan.publishable !== false ||
+    !Array.isArray(plan.sectionOwners) ||
     !Array.isArray(plan.files) ||
     plan.files.length < 1 ||
     plan.files.length > MAX_COUNT - 1 ||
@@ -157,10 +183,11 @@ export function typedManifest(plan, meta, original, tracked, root) {
     throw Error('Invalid Engine Lesson Stage 6 result');
   const entries = [];
   const seen = new Set();
+  const owners = plan.sectionOwners;
   for (const file of plan.files) {
     const filename = file?.path;
     if (
-      !typedPath(filename, meta.identity) ||
+      !typedPath(filename, meta.identity, owners, file.kind) ||
       seen.has(filename) ||
       filename === meta.identity.source ||
       !['typescript', 'markdown', 'specification', 'code'].includes(file.kind) ||
@@ -172,18 +199,21 @@ export function typedManifest(plan, meta, original, tracked, root) {
     if (tracked.has(filename) || fs.existsSync(path.join(root, filename)))
       throw Error('Existing Lesson source collision: ' + filename);
     const contents = Buffer.from(file.content, 'utf8');
-    entries.push(asEntry(filename, 'create', contents));
+    entries.push(asEntry(filename, 'create', contents, file.kind));
   }
+  assertOutputPathInventory(seen);
+  assertSectionOwners(owners, seen, meta.identity);
   assertSceneScaffoldPaths(seen, meta.identity);
   if (!seen.has(plan.materializedPath) || !tracked.has(meta.identity.source) || gitBlob(original) !== meta.sourceBlob)
     throw Error('Expected pinned Lesson draft deletion and canonical index.ts creation');
-  entries.push(asEntry(meta.identity.source, 'delete', original));
+  entries.push(asEntry(meta.identity.source, 'delete', original, 'typescript'));
   entries.sort((a, b) => a.path.localeCompare(b.path));
   const manifest = {
     version: 3,
     meta,
     sourceSha256: digest(original),
     publishable: false,
+    sectionOwners: [...owners],
     diagnostics: plan.diagnostics,
     entries,
   };
@@ -198,6 +228,7 @@ export function verifyTypedManifest(manifest, meta, root, tracked, original) {
     manifest.meta?.actor !== meta.actor ||
     manifest.meta?.operation !== 'lesson-stage6' ||
     manifest.publishable !== false ||
+    !Array.isArray(manifest.sectionOwners) ||
     manifest.sourceSha256 !== digest(original) ||
     !Array.isArray(manifest.diagnostics) ||
     manifest.diagnostics.length > MAX_COUNT ||
@@ -213,7 +244,7 @@ export function verifyTypedManifest(manifest, meta, root, tracked, original) {
   for (const entry of manifest.entries) {
     if (
       !entry ||
-      !typedPath(entry.path, meta.identity) ||
+      !typedPath(entry.path, meta.identity, manifest.sectionOwners, entry.kind) ||
       seen.has(entry.path) ||
       typeof entry.data !== 'string' ||
       entry.data.length > MAX_SINGLE * 1.4 + 16 ||
@@ -244,6 +275,8 @@ export function verifyTypedManifest(manifest, meta, root, tracked, original) {
       if (entry.path === meta.identity.folder + '/index.ts') index = true;
     }
   }
+  assertOutputPathInventory(seen);
+  assertSectionOwners(manifest.sectionOwners, seen, meta.identity);
   assertSceneScaffoldPaths(seen, meta.identity);
   if (!source || !index) throw Error('Incomplete typed Lesson draft deletion/index creation pair');
   return manifest.entries.length;
