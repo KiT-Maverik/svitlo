@@ -43,7 +43,48 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Identify affected workspace or root configuration changes
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA" | grep -Eq '^(apps|content|shared|backend)/|^package(-lock)?\\.json$|^tsconfig[^/]*\\.json
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install pinned dependencies
+        if: steps.scope.outputs.run == 'true'
+        run: node scripts/ci/quietRun/quiet-run.mjs -- npm ci --no-audit --no-fund
+      - name: Typecheck changed workspaces and affected public API consumers
+        if: steps.scope.outputs.run == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          TARGET_BRANCH: ${{ github.event.pull_request.base.ref || inputs.base_branch }}
+          SVITLO_WEB_TEST_SELECTION: web-fixture-alpha
+          SVITLO_CI_BUILD_TELEMETRY: ${{ runner.temp }}/svitlo-workspace-types-builds.jsonl
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$TARGET_BRANCH" == develop ]]; then
+            node scripts/ci/workspaceTypecheck/workspace-typecheck.mjs "$BASE_SHA" "$HEAD_SHA"
+          else
+            node scripts/ci/workspaceTypecheck/workspace-typecheck.mjs "$BASE_SHA" "$HEAD_SHA" --changed-only
+          fi
+      - name: Report prerequisite package builds
+        if: always() && steps.scope.outputs.run == 'true'
+        run: node scripts/ci/buildTelemetry/summarize-builds.mjs --file "${{ runner.temp }}/svitlo-workspace-types-builds.jsonl"
+; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+            echo 'No workspace or root dependency config change; workspace typecheck has no targets.'
+          fi
       - uses: actions/setup-node@v5
+        if: steps.scope.outputs.run == 'true'
         with:
           node-version: 26
           cache: npm

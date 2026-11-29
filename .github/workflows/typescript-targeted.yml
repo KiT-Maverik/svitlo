@@ -34,7 +34,38 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
+      - name: Identify changed TypeScript source files
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git diff --no-renames --name-only "$BASE_SHA...$HEAD_SHA" | grep -Eq '\\.(ts|tsx|mts|cts)
+        with:
+          node-version: 26
+          cache: npm
+      - name: Install pinned dependencies
+        if: steps.scope.outputs.run == 'true'
+        run: node scripts/ci/quietRun/quiet-run.mjs -- npm ci --no-audit --no-fund
+      - name: Test targeted selection and semantic diagnostics
+        if: steps.scope.outputs.run == 'true'
+        run: node --test --test-reporter=dot scripts/ci/targetedTypecheck/targeted-typecheck.spec.mjs
+      - name: Check selected source files and imported types
+        if: steps.scope.outputs.run == 'true'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: node scripts/ci/quietRun/quiet-run.mjs -- node scripts/ci/targetedTypecheck/targeted-typecheck.mjs "$BASE_SHA" "$HEAD_SHA"
+; then
+            echo 'run=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'run=false' >> "$GITHUB_OUTPUT"
+            echo 'No changed TypeScript sources; targeted check has no compiler inputs.'
+          fi
       - uses: actions/setup-node@v5
+        if: steps.scope.outputs.run == 'true'
         with:
           node-version: 26
           cache: npm
