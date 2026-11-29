@@ -1275,6 +1275,10 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
   assert.match(lessonRoot, /TODO \(BLOCKER\): Implement and verify Quest runtime support or remove the Quest/);
   assert.doesNotMatch(lessonRoot, /child_section_items_quest|\.\/sections\/quest/);
   assert.match(lessonRoot, /"children": \["introduction"\]/);
+  const runtimeBarrel = plan.files.find(file => file.path === folder + 'sections/index.ts')?.content ?? '';
+  assert.match(runtimeBarrel, /export \{ introduction \}/);
+  assert.doesNotMatch(runtimeBarrel, /quest/);
+  assert(plan.files.some(file => file.path.endsWith('/sections/quest/stages/start/video/medium.ts')));
   assert(plan.files.some(file => file.path === folder + 'sections/quest/index.ts'));
   assert(plan.files.some(file => file.path === folder + 'sections/quest/stages.ts'));
   assert(plan.files.some(file => file.path === folder + 'sections/quest/tasks.ts'));

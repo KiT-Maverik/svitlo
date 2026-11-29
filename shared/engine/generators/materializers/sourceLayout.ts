@@ -49,7 +49,7 @@ export function assertChildSourceOwnership(
       file.path.startsWith(directory + '/') &&
       file.path.split('/').every(part => part !== '.' && part !== '..' && part !== '')
     ) nested = true;
-    else throw new Error(owner + ': child output escaped ownership: ' + String(file.path));
+    else throw new Error(owner + ': child emitted a file outside its owned directory: ' + String(file.path));
   }
   if (flat && nested) throw new Error(owner + ': child emitted conflicting flat and directory layouts');
 }

@@ -90,6 +90,28 @@ test('Lesson source retains immutable ID, order and source-only active languages
   assert.match(constants, /export const languages = \["en"\] as const/);
   assert.doesNotMatch(first.files.map(f => f.path).join(' '), /languages\.ts|^specification\.md/);
 });
+test('multiple Sections use one named barrel, preserving authored order and literal keys', () => {
+  const source = lesson();
+  const reflection = { ...section(), id: id('04'), slug: 'reflection' };
+  const planned = {
+    ...source,
+    children: ['introduction', 'reflection'],
+    reflection,
+  };
+  const produced = materializeLesson(planned as Parameters<typeof materializeLesson>[0], {
+    documentLanguage: 'en',
+    renderSection: (child, options) =>
+      renderSection(child as ContentSource, options as Parameters<typeof materializeContentSection>[1]),
+  });
+  const barrel = produced.files.find(file => file.path === 'sections/index.ts')?.content ?? '';
+  assert.match(barrel, /export \{ introduction \} from "\.\/introduction\/index"/);
+  assert.match(barrel, /export \{ reflection \} from "\.\/reflection\/index"/);
+  assert(barrel.indexOf('introduction') < barrel.indexOf('reflection'));
+  const lessonRoot = produced.files.find(file => file.path === 'index.ts')?.content ?? '';
+  assert.match(lessonRoot, /import \{ introduction, reflection \} from "\.\/sections";/);
+  assert.match(lessonRoot, /"children": \["introduction", "reflection"\]/);
+});
+
 test('Section subtree has parent-owned Lesson and Episode language imports', () => {
   const episodeAlias = '#episodesData/1/exampleEpisode/constants';
   const lessonAlias = '#lessonsData/1/' + id('01') + '/constants';
