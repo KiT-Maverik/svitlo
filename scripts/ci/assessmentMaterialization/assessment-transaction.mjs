@@ -2,6 +2,7 @@
  * shared credential-free direct worker. The privileged job replays an exact
  * bounded create-only manifest. Course parent and stub are read-only pinned inputs.
  */
+import { safeOwnedSourceFile, assertOutputPathInventory } from '../directMaterialization/source-output-scope.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
@@ -247,27 +248,16 @@ export function checkAssessmentBanks(meta, seed, selectedQuestionIds, reader, tr
   return true;
 }
 
+/** The pinned Assessment placement owns nested renderer output, not its leaf names. */
 function safeOutput(file, meta) {
-  if (
-    typeof file !== 'string' ||
-    !file.startsWith(meta.courseRoot + '/' + meta.placement + '/') ||
-    file.length > 500 ||
-    file.includes('\\')
-  )
-    return false;
-  const parts = file.slice((meta.courseRoot + '/' + meta.placement + '/').length).split('/');
-  if (
-    parts
-      .slice(0, -1)
-      .some(value => !/^[A-Za-z][A-Za-z0-9]*$/.test(value) || ['constructor', 'prototype', '__proto__'].includes(value))
-  )
-    return false;
-  const leaf = parts.at(-1);
-  return (
-    ['index.ts', 'specification.md', 'markdown.md'].includes(leaf) ||
-    /^[a-z]{2}(?:-[A-Z]{2})?\.md$/.test(leaf) ||
-    /^code\.[a-z0-9]{1,10}$/.test(leaf)
-  );
+  const pathname = file?.path;
+  const kind = file?.kind;
+  const prefix = meta.courseRoot + '/' + meta.placement + '/';
+  if (typeof pathname !== 'string' || !pathname.startsWith(prefix) || pathname.length > 500) return false;
+  const relative = pathname.slice(prefix.length);
+  if (['index.ts', 'specification.md', 'markdown.md'].includes(relative))
+    return relative.endsWith('.md') ? ['markdown', 'specification'].includes(kind) : kind === 'typescript';
+  return relative.includes('/') && safeOwnedSourceFile(relative, kind);
 }
 export function checkAssessmentTargets(meta, files, tree) {
   if (
@@ -283,7 +273,7 @@ export function checkAssessmentTargets(meta, files, tree) {
   for (const file of files) {
     if (
       !file ||
-      !safeOutput(file.path, meta) ||
+      !safeOutput(file, meta) ||
       seen.has(file.path) ||
       file.path === meta.sourcePath ||
       !['typescript', 'markdown', 'specification', 'code'].includes(file.kind) ||
@@ -300,6 +290,7 @@ export function checkAssessmentTargets(meta, files, tree) {
     if ([...tree.keys()].some(other => other.startsWith(file.path + '/')))
       throw Error('Assessment output would replace a directory');
   }
+  assertOutputPathInventory(seen);
   if (!seen.has(meta.sourcePath.replace(/draft\.ts$/, 'index.ts')))
     throw Error('Assessment must create its exact owned nested index without changing the parent');
   return true;

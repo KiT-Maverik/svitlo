@@ -195,7 +195,8 @@ jobs:
         run: |
           node scripts/ci/quietRun/quiet-run.mjs -- node --test \
             scripts/ci/lessonMaterialization/lesson-typed-materialization.spec.mjs \
-            scripts/ci/lessonMaterialization/lesson-typed-publish.spec.mjs
+            scripts/ci/lessonMaterialization/lesson-typed-publish.spec.mjs \
+            scripts/ci/directMaterialization/materializer-output-scope.spec.mjs
 
       - name: Verify reserved Course parent ownership and AST handoff checks
         run: node scripts/ci/quietRun/quiet-run.mjs -- node --test scripts/ci/directMaterialization/reserved-parent-slot.spec.mjs
