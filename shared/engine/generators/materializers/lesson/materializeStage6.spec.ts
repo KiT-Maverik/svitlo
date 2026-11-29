@@ -12,6 +12,7 @@ import { defineLesson } from '../../../configurators/lessons/defineLesson/define
 import { defineContentSection } from '../../../configurators/sections/defineContentSection/defineContentSection';
 import { episodeWorkflowStage2_Schema } from '../../../types/workflow/episodeWorkflow.types';
 import {
+  lessonWorkflowSection_Schema,
   lessonWorkflowStage2_Schema,
   type LessonWorkflowStage2,
   type LessonWorkflowStage2Section,
