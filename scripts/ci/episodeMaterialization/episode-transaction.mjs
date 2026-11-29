@@ -2,6 +2,7 @@
  * Candidate code executes only in the isolated, credential-free worker. The trusted
  * transaction authenticates Course ownership read-only and writes only Episode-owned files.
  */
+import { safeOwnedSourceFile, assertOutputPathInventory } from '../directMaterialization/source-output-scope.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -77,24 +78,23 @@ function episodeSceneTarget(filename, meta) {
     return null;
   return { id: match[2], leaf };
 }
+/** The pinned entity placement owns the tree, never a table of child filenames. */
 function safeOutput(file, meta) {
-  if (typeof file === 'string' && file.startsWith(meta.textbookRoot + '/scenes/'))
-    return episodeSceneTarget(file, meta) !== null;
+  const pathname = file?.path;
+  const kind = file?.kind;
+  if (typeof pathname !== 'string') return false;
+  if (pathname.startsWith(meta.textbookRoot + '/scenes/')) {
+    const scene = episodeSceneTarget(pathname, meta);
+    return scene !== null && kind === (scene.leaf.endsWith('.css') ? 'code' : 'typescript');
+  }
   const prefix = meta.courseRoot + '/' + meta.placement + '/';
-  if (typeof file !== 'string' || !file.startsWith(prefix) || file.length > 500) return false;
-  const parts = file.slice(prefix.length).split('/');
-  if (
-    parts
-      .slice(0, -1)
-      .some(p => !/^[A-Za-z][A-Za-z0-9]*$/.test(p) || ['__proto__', 'prototype', 'constructor'].includes(p))
-  )
-    return false;
-  const leaf = parts.at(-1);
-  return (
-    ['index.ts', 'specification.md', 'methodology.md', 'markdown.md'].includes(leaf) ||
-    /^[a-z]{2}(?:-[A-Z]{2})?\.md$/.test(leaf) ||
-    /^code\.[a-z0-9]{1,10}$/.test(leaf)
-  );
+  if (!pathname.startsWith(prefix) || pathname.length > 500) return false;
+  const relative = pathname.slice(prefix.length);
+  if (["index.ts","specification.md","methodology.md","markdown.md"].includes(relative))
+    return relative.endsWith('.md') ? ['markdown', 'specification'].includes(kind) : kind === 'typescript';
+  // Children are scoped to the pinned placement and must be below a
+  // concrete child directory. Root-level arbitrary TS never becomes legal.
+  return relative.includes('/') && safeOwnedSourceFile(relative, kind);
 }
 export function checkEpisodeTargets(meta, files, tree) {
   const sceneGroups = new Map();
@@ -110,7 +110,7 @@ export function checkEpisodeTargets(meta, files, tree) {
   const seen = new Set();
   for (const file of files) {
     if (
-      !safeOutput(file.path, meta) ||
+      !safeOutput(file, meta) ||
       seen.has(file.path) ||
       file.path === meta.sourcePath ||
       !['typescript', 'markdown', 'specification', 'code'].includes(file.kind) ||
@@ -136,6 +136,7 @@ export function checkEpisodeTargets(meta, files, tree) {
   }
   if (!seen.has(meta.sourcePath.replace(/draft\.ts$/, 'index.ts')))
     throw Error('Episode transaction must create its exact owned final index');
+  assertOutputPathInventory(seen);
   for (const [id, entries] of sceneGroups) {
     const components = entries.map(entry => entry.leaf).filter(name => /^[A-Z][A-Za-z0-9]*\.tsx$/.test(name));
     if (components.length !== 1) throw Error('Episode Scene must have exactly one component: ' + id);
