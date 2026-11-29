@@ -62,6 +62,7 @@ async function exercise({
       sourceBlobSha: blob,
       sourceCommitSha: head,
       publishable: false,
+      sectionOwners: [],
       diagnostics: [{ code: 'pending-scene', severity: 'warning' }],
       files: [
         { path: folder + '/index.ts', kind: 'typescript', content: 'export const lesson = 1;\n' },
