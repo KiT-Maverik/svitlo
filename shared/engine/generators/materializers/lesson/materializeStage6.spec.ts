@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { dirname, join, posix, resolve, sep } from 'node:path';
 import test from 'node:test';
+import { isDeepStrictEqual } from 'node:util';
 import vm from 'node:vm';
 
 import ts from 'typescript';
@@ -10,6 +11,8 @@ import ts from 'typescript';
 import { defineText } from '../../../configurators/contentBlocks/primitive/defineText/defineText';
 import { defineLesson } from '../../../configurators/lessons/defineLesson/defineLesson';
 import { defineContentSection } from '../../../configurators/sections/defineContentSection/defineContentSection';
+import { code_Config_Schema } from '../../../configurators/contentBlocks/primitive/defineCode/defineCode.schemas';
+import { readDeclarativeDraft } from '../directMaterialization/readDeclarativeDraft';
 import { episodeWorkflowStage2_Schema } from '../../../types/workflow/episodeWorkflow.types';
 import {
   lessonWorkflowSection_Schema,
@@ -152,6 +155,96 @@ test('Stage 6 delegates an actual Lesson-shaped Code child without dropping its 
   assert.match(indexFile.content, /"en": "Simplified direct-light model"/);
   assert.match(indexFile.content, /readCodeSource\(import\.meta\.url, "ts"\)/);
   assert.deepEqual(plan, produce(input), 'repeated Stage 6 plans are deterministic');
+});
+
+/**
+ * Regression for #952 / #958. The trusted Reader parses inert TypeScript into
+ * null-prototype child dictionaries, and Stage 2's dynamic children retain
+ * those objects after the outer Zod parse. Previously the Code materializer
+ * rejected the valid nested params via isDeepStrictEqual after its own Zod parse.
+ */
+test('trusted declarative Lesson Reader to Stage 6 materializes a faithful rayCode node', () => {
+  const base = valid();
+  const { introduction, ...root } = base.config;
+  const { prompt, ...section } = introduction.config;
+  // Retain the original Lesson #952 nested shape and real Code identity/title.
+  // Keep the instructional code short so this regression tests the boundary,
+  // not the independently reviewed learner-facing text.
+  const codeSource = 'type Ray = { blocked: boolean };\\nconst clear: Ray = { blocked: false };\\n';
+  const input = {
+    config: {
+      ...root,
+      children: ['codeModel'],
+      codeModel: {
+        config: {
+          ...section,
+          type: 'codingTask' as const,
+          slug: 'codeModel',
+          children: ['rayCode'],
+          rayCode: {
+            config: {
+              id: 'e806c429-5601-4d33-a000-00000000000d',
+              slug: 'rayCode',
+              type: 'code' as const,
+              params: { language: 'typescript', codeAsText: codeSource },
+              locale: { title: { en: 'Simplified direct-light model' } },
+            },
+            production: { purpose: 'Read-only direct-light comparison' },
+          },
+        },
+        production: { purpose: 'Read the unobstructed and blocked ray model' },
+      },
+    },
+    production: base.production,
+  };
+  const sourceText = [
+    "import type { LessonWorkflowStage2 } from '@svitlo/engine/build';",
+    'export default ' + JSON.stringify(input, null, 2) + ' satisfies LessonWorkflowStage2;',
+    '',
+  ].join('\\n');
+  const parsed = readDeclarativeDraft(sourceText, 'lesson');
+  const codeModel = (parsed.config as Record<string, unknown>).codeModel as {
+    config: { rayCode: { config: { params: object; locale: object } } };
+  };
+  const parsedCode = codeModel.config.rayCode.config;
+  assert.equal(Object.getPrototypeOf(parsedCode.params), null, 'Reader preserves inert dynamic-child params');
+  const normalized = code_Config_Schema.safeParse(parsedCode);
+  assert.equal(normalized.success, true, 'source Code is schema-valid');
+  if (!normalized.success) throw new Error('Expected schema-valid Code');
+  assert.equal(
+    isDeepStrictEqual(normalized.data.params, parsedCode.params),
+    false,
+    'the old deep-equality guard rejected this real Reader-provided params object',
+  );
+
+  const source = {
+    sourcePath: folder + 'draft.ts',
+    sourceBlobSha: blobSha(sourceText),
+    sourceCommitSha: '1'.repeat(40),
+  };
+  const optionsFromReader = {
+    source,
+    sourceText,
+    verifySourceInput: (value: LessonWorkflowStage2) =>
+      JSON.stringify(value) === JSON.stringify(readDeclarativeDraft(sourceText, 'lesson')),
+    trustedSkillReferences: [{
+      approved: true as const,
+      id: verifiedMathSkillId,
+      path: '#skillsData/geometry/figures/identify2dShapes',
+      exported: 'identify2dShapes',
+      sourceSha: 'a'.repeat(40),
+    }],
+  };
+  const plan = materializeLessonStage6(parsed, optionsFromReader);
+  const codeFile = plan.files.find(file => file.path.endsWith('/rayCode/code.ts'));
+  const module = plan.files.find(file => file.path.endsWith('/rayCode/index.ts'));
+  assert.ok(codeFile);
+  assert.ok(module);
+  assert.equal(codeFile.content, codeSource);
+  assert.match(module.content, /"language": "typescript"/);
+  assert.match(module.content, /"en": "Simplified direct-light model"/);
+  assert.match(module.content, /readCodeSource\\(import\\.meta\\.url, "ts"\\)/);
+  assert.deepEqual(plan, materializeLessonStage6(parsed, optionsFromReader));
 });
 
 test('Image authoring requires a substantive generation prompt and rejects policy boilerplate', () => {
