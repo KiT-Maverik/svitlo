@@ -1,25 +1,14 @@
-# Draft / Ready CI guard
+# Draft / Ready CI policy checks
 
-AI Coding Agents push frequent incremental commits to Draft PRs. This policy
-keeps cheap repository/artifact/blocker checks active on those commits, while
-deferring costly npm installations, shared builds, host/native packages and
-browser tests until Ready for review or an explicit manual workflow dispatch.
+Draft PRs now run **TypeScript / targeted** on changed TypeScript files; Ready PRs run **TypeScript / workspace** on affected packages, and Production Quality calls the independent reusable **TypeScript / full** workflow. Each workflow has one stable compiler scope; AST Reader, Zod and trusted source materialization are not part of any TypeScript CI job.
 
-`draft-ci-policy.spec.mjs` guards the real GitHub Actions workflow triggers,
-manual-entry points, required status contexts and heavy-job Draft conditions.
-FastGate runs it **before installing npm packages**, including on Draft PRs.
-It uses only Node's built-in modules; it does not build packages, mutate Git,
-or call GitHub APIs. Content matrix selection is tested separately in
-`../buildChangedContent/plan-content-builds.spec.mjs`.
+This directory's `draft-ci-policy.spec.mjs` checks event routing, job responsibilities, required content/source guards, and the absence of the retired FastGate mixed modes. The policy tests execute under the existing Engine generators CI source-policy job without invoking compilation themselves. Content build impact is tested separately.
 
-Run from the repository root:
-
+Commands:
 ```bash
-node --test scripts/ci/draftCiPolicy/draft-ci-policy.spec.mjs
-node --test scripts/ci/buildChangedContent/plan-content-builds.spec.mjs
+node --test scripts/ci/draftCiPolicy/draft-ci-policy.spec.mjs scripts/ci/draftCiPolicy/entity-production-lifecycle.spec.mjs
+node --test scripts/ci/targetedTypecheck/targeted-typecheck.spec.mjs
+node --test scripts/ci/workspaceTypecheck/*.spec.mjs
 ```
 
-Manual full diagnostics: Actions → select a workflow → Run workflow → choose
-the PR source branch; or `gh workflow run <workflow>.yml --ref <branch>`.
-Normal GitHub rules apply: the workflow must be present on the default branch.
-Never disable required checks, TODO/security guards or review-ready coverage.
+GitHub Actions manual workflow dispatch requires that the workflow already exist on the default branch. To diagnose an unfinished Draft, use the matching TypeScript workflow on the exact PR branch with the right base commit SHA. The full workflow has no automatic post-merge develop trigger. Never bypass protected required contexts or substitute a skipped result for a real check.
