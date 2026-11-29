@@ -49,17 +49,11 @@ Use the **nine canonical** `flashcardRelationshipTypes` keys in [Engine schema](
 
 **Author each relation once** in Stage 2/3 bank `config.relationships: { items, order }` collection. Each named edge is `{ relationshipId, type, source, target }`, with source/target referring to real card **slugs**. The separate map key identifies the edge for ordering; `relationshipId` is a stable authored relationship identity, not an implicitly generated value. Do not add unsupported `rationale` fields to the Engine-shaped edge. For directed links preserve the semantic orientation: prerequisite → dependent, part → whole, example → category, cause → effect, earlier → later. Symmetric endpoint ordering is equivalent.
 
-Author each relationship once in the reviewed bank object. The Coding Agent and bank materializer, not the Flashcard Architect, resolve source/target Card UUIDs and emit inverse endpoint entries.
-
 **Many-to-many is allowed.** A card may have multiple relations of distinct types, including multiple types to the same partner. A relation is not automatically created for every pair of related facts. Do not duplicate the same type and endpoints (including reversed ordering for symmetric types), create self-links, or reference missing cards. The real Flashcard Builder validates these invariants. `reverse` does not merge the two cards' progress; distinct recall prompts retain independent learner evidence. Neither the relation `type` nor `position` automatically controls scheduling or mastered status.
-
-The **source of truth remains one authored bank edge**. Do not duplicate mirrored links; endpoint mapping is a Stage 5 technical responsibility.
 
 ## SOURCE-OF-TRUTH QUESTION REFERENCES
 
-Record intended **Question source reuse** as a source-SHA-pinned mapping in the Stage 2 `production.questionReuse` and Flashcards child PR until a verified typed resolver exists. Real Engine ContentBlock Config values do **not** accept arbitrary `{ kind: questionField, fieldPath: ... }` objects inside localized values; do not insert pseudo-references into the staged typed source.
-
-Record exactly which verified Question fields should be reused, with their semantic role and pinned source SHA. Avoid obsolete pseudo-reference formats, speculative import paths and copied translations. Technical import shape, identity collisions and source compatibility are verified by the Coding Agent.
+Record intended **Question source reuse** and its learning purpose as a pinned semantic mapping in Stage 2 `production.questionReuse` and the existing Flashcards PR. Do not place pseudo-reference fields into typed ContentBlocks, duplicate translated answers or invent export paths. Coding Agent validates import shape, identity and actual source compatibility.
 
 If a Question is only partly relevant, reference only the suitable fields. If its content cannot provide a valid single-answer Flashcard, author an independent value with clear justification instead of importing an incorrect/distractor answer. Changed Question exports, incompatible references or incomplete locales are **technical materialization blockers**; the specialist records the dependency rather than debugging TypeScript.
 
@@ -73,7 +67,7 @@ using `FlashcardBankWorkflowStage1` → `Stage2` → `Stage3`, following [Create
 
 The **Methodologist** owns approved outcomes; the **Assessment Architect** owns Questions; the **Flashcard Learning Architect** owns concise recall materials and links, but must not change Question objects or Lesson pedagogy unilaterally; the **Coding Agent** owns strict TS/materializer validation, typed imports, generated modules and graph/index support; translation specialists own missing locales.
 
-Never mark a card/reference/acronym approved solely because its TypeScript compiles. Verify factual correctness, atomicity, list counts, acronym casing/mapping, reference resolution, scope, accessibility and actual editorial approval.
+Never mark a card/acronym editorially approved merely because TypeScript compiles. Evaluate factual correctness, atomicity, useful retrieval directions, list/mnemonic meaning, source-Question evidence, accessible participation and scope. Actual reference resolution is the Coding Agent's technical gate.
 
 ## LaTeX in Markdown ContentBlocks
 
