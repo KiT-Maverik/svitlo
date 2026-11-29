@@ -327,6 +327,7 @@ test('typed publisher is importable without node_modules or any Engine source', 
     const files = [
       'scripts/ci/lessonMaterialization/lesson-typed-materialization.mjs',
       'scripts/ci/lessonMaterialization/lesson-typed-gate.mjs',
+      'scripts/ci/directMaterialization/source-output-scope.mjs',
       'scripts/ci/courseMaterialization/course-gate.mjs',
     ];
     for (const filename of files) {
