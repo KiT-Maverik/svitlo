@@ -69,26 +69,62 @@ function format(diagnostics) {
   });
 }
 
+export function workspaceTypeScriptProjects(pkg) {
+  const script = pkg.scripts?.['code:check:types'] ?? '';
+  const explicit = [...script.matchAll(/\btsc\s+-p\s+([^\s&]+)/g)].map(match =>
+    match[1].replace(/^['"]|['"]$/g, ''),
+  );
+  return [...new Set(explicit.length ? explicit : ['tsconfig.json'])];
+}
+
 export function typecheckChangedFiles(pkg, files, workspaceRoot = root) {
-  const tsconfig = path.join(workspaceRoot, pkg.path, 'tsconfig.json');
-  if (!fs.existsSync(tsconfig)) throw Error(pkg.name + ' has no tsconfig.json: ' + tsconfig);
-  const raw = ts.readConfigFile(tsconfig, ts.sys.readFile);
-  if (raw.error) throw Error(format([raw.error]));
-  const parsed = ts.parseJsonConfigFileContent(raw.config, ts.sys, path.dirname(tsconfig), undefined, tsconfig);
-  if (parsed.errors.length) throw Error(format(parsed.errors));
   const inputs = files.map(file => path.resolve(workspaceRoot, file));
-  const supportDeclarations = parsed.fileNames.filter(file => /\.d\.(?:ts|mts|cts)$/.test(file));
-  const rootNames = [...new Set([...inputs, ...supportDeclarations])];
-  const options = { ...parsed.options, incremental: false, composite: false, tsBuildInfoFile: undefined, noEmit: true };
-  const program = ts.createProgram({ rootNames, options, projectReferences: parsed.projectReferences });
-  const diagnostics = [...program.getOptionsDiagnostics(), ...program.getGlobalDiagnostics()];
-  for (const file of inputs) {
-    const source = program.getSourceFile(file);
-    if (!source) throw Error('Cannot load selected TypeScript source: ' + file);
-    diagnostics.push(...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source));
+  const covered = new Set();
+  const projects = workspaceTypeScriptProjects(pkg);
+  const allDiagnostics = [];
+
+  for (const configName of projects) {
+    const tsconfig = path.join(workspaceRoot, pkg.path, configName);
+    if (!fs.existsSync(tsconfig)) throw Error(pkg.name + ' has no TypeScript project: ' + tsconfig);
+    const raw = ts.readConfigFile(tsconfig, ts.sys.readFile);
+    if (raw.error) throw Error(format([raw.error]));
+    const parsed = ts.parseJsonConfigFileContent(raw.config, ts.sys, path.dirname(tsconfig), undefined, tsconfig);
+    if (parsed.errors.length) throw Error(format(parsed.errors));
+
+    const included = new Set(parsed.fileNames.map(file => path.resolve(file)));
+    const roots = inputs.filter(file => included.has(file));
+    if (!roots.length) continue;
+
+    roots.forEach(file => covered.add(file));
+    const supportDeclarations = parsed.fileNames.filter(file => /\.d\.(?:ts|mts|cts)$/.test(file));
+    const rootNames = [...new Set([...roots, ...supportDeclarations])];
+    const options = { ...parsed.options, incremental: false, composite: false, tsBuildInfoFile: undefined, noEmit: true };
+    const program = ts.createProgram({ rootNames, options, projectReferences: parsed.projectReferences });
+    allDiagnostics.push(...program.getOptionsDiagnostics(), ...program.getGlobalDiagnostics());
+
+    for (const file of roots) {
+      const source = program.getSourceFile(file);
+      if (!source) throw Error('Cannot load selected TypeScript source: ' + file);
+      allDiagnostics.push(...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source));
+    }
+    console.log(pkg.name + ' (' + configName + '): ' + roots.length + ' changed source file(s) checked');
   }
-  if (diagnostics.length) throw Error(format(diagnostics));
-  console.log(pkg.name + ': checked ' + files.length + ' changed source file(s): ' + files.join(', '));
+
+  const excluded = inputs.filter(file => !covered.has(file));
+  if (excluded.length) throw Error(
+    'Changed source is excluded from all configured TypeScript projects in ' +
+    pkg.name + ': ' + excluded.join(', '),
+  );
+  if (allDiagnostics.length) throw Error(format(allDiagnostics));
+}
+
+function prepareWorkspaceTypecheck(pkg) {
+  if (pkg.scripts?.['precode:check:types']) {
+    requireSuccess('npm', ['run', 'precode:check:types', '--workspace', pkg.name]);
+  }
+  if (/\bnext typegen\b/.test(pkg.scripts?.['code:check:types'] ?? '')) {
+    requireSuccess('npm', ['exec', '--workspace', pkg.name, '--', 'next', 'typegen']);
+  }
 }
 
 export function run(base, head) {
@@ -110,6 +146,7 @@ export function run(base, head) {
   for (const { pkg, files } of selected.values()) {
     try {
       buildDependencies(pkg, workspaces, built);
+      prepareWorkspaceTypecheck(pkg);
       typecheckChangedFiles(pkg, files);
     } catch (error) {
       failures++;
