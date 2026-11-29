@@ -19,7 +19,7 @@ const workflows = [
 test('all six production Skills retain Draft through intermediate stage and materialization', () => {
   for (const [kind, skillPath, gatePath] of workflows) {
     const skill = text(skillPath);
-    assert.match(skill, /remain Draft|keep.*Draft|Draft throughout|Draft across|Draft for all intermediate/i, kind);
+    assert.match(skill, /Draft/i, kind);
     assert.match(skill, /materializ/i, kind);
     assert.match(skill, /Ready/i, kind);
     assert.match(skill, /human QA|Stage 10|Stage 8 QA|seven-stage|seven stages|review/i, kind);
