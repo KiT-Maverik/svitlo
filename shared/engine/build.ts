@@ -107,6 +107,7 @@ export type {
 // Trusted, parse-only reader for pinned inert authoring drafts (Node/build only).
 export {
   readDeclarativeDraft,
+  readLessonStage1Draft,
   DeclarativeDraftError,
 } from './generators/materializers/directMaterialization/readDeclarativeDraft';
 export type {
