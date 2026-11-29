@@ -1199,7 +1199,7 @@ test('typed Stage 2 media placeholders survive nested materialization and fail p
     assert.doesNotMatch(module, /\* # (?:accessibility|offline|weakDeviceAlternative|readiness)/);
     if (kind === 'Image') {
       assert(module.includes(' * # prompt'), path + ': missing reviewed Image generation prompt');
-      assert.doesNotMatch(module, /\* # specification/);
+      assert(module.includes(' * # purpose'), path + ': missing distinct Image teaching purpose');
     } else {
       assert(module.includes(' * # specification'), path + ': missing reviewed media production brief');
     }
