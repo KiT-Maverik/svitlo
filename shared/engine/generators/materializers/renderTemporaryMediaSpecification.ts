@@ -25,7 +25,7 @@ export function renderTemporaryMediaSpecification(
     Image: ['purpose', 'prompt', 'specification'],
     Video: ['purpose', 'specification', 'storyboard', 'hasSpeech', 'script'],
     Audio: ['purpose', 'specification', 'hasSpeech', 'script'],
-    Subtitles: ['specification', 'script'],
+    Subtitles: ['purpose', 'specification', 'script'],
     Scene: ['purpose', 'specification'],
   };
   const details = Object.entries(production).filter(([key]) => byKind[kind].includes(key));
