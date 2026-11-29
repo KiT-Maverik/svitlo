@@ -579,11 +579,20 @@ test('authored enabled Quiz and Flashcards Sections pass separate source materia
   for (const kind of ['reviewQuiz', 'reviewCards'] as const) {
     const entry = input.config[kind] as any;
     assert.equal(
-      lessonWorkflowSection_Schema.safeParse({ ...entry, production: { pedagogicalIntent: 'Specific learning function', purpose: 'Distinct Section role' } }).success,
+      lessonWorkflowSection_Schema.safeParse({
+        ...entry,
+        production: { pedagogicalIntent: 'Specific learning function', purpose: 'Distinct Section role' },
+      }).success,
       true,
       kind + ' accepts complementary optional purpose',
     );
-    for (const production of [undefined, {}, { purpose: 'General Section purpose' }, { pedagogicalIntent: ' ' }, { pedagogicalIntent: 12 }]) {
+    for (const production of [
+      undefined,
+      {},
+      { purpose: 'General Section purpose' },
+      { pedagogicalIntent: ' ' },
+      { pedagogicalIntent: 12 },
+    ]) {
       assert.equal(
         lessonWorkflowSection_Schema.safeParse({ ...entry, production }).success,
         false,
