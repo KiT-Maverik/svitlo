@@ -6,42 +6,51 @@ import { fileURLToPath } from 'node:url';
 const root = fileURLToPath(new URL('../../..', import.meta.url));
 const workflow = name => readFileSync(new URL('../../../.github/workflows/' + name, import.meta.url), 'utf8');
 
-test('required statuses remain present and are not skipped for Draft PRs', () => {
-  const fast = workflow('fast-gate.yml');
+test('separate TypeScript scopes retain event coverage and protected content gate', () => {
+  const targeted = workflow('typescript-targeted.yml');
+  const workspace = workflow('typescript-workspace.yml');
+  const full = workflow('typescript-full.yml');
+  const quality = workflow('production-quality.yml');
   const content = workflow('content-build.yml');
-  assert.match(fast, /name: FastGate \/ verify/);
+  assert.match(targeted, /name: TypeScript \/ targeted/);
+  assert.match(workspace, /name: TypeScript \/ workspace/);
+  assert.match(full, /name: TypeScript \/ full/);
+  assert.match(full, /workflow_call:/);
+  assert.match(quality, /uses: \.\/\.github\/workflows\/typescript-full\.yml/);
   assert.match(content, /name: Affected content \/ build, taxonomy and packaging/);
   assert.match(content, /verify:\n[\s\S]*?if: always\(\)/);
-  assert.match(fast, /types: \[opened, reopened, synchronize, ready_for_review, edited\]/);
-  assert.match(fast, /Typecheck changed workspaces and public API consumers/);
   assert.match(content, /types: \[opened, synchronize, reopened, ready_for_review\]/);
+  assert.match(targeted, /ready_for_review/);
+  assert.match(workspace, /ready_for_review/);
+  assert.doesNotMatch(targeted + workspace + full, /check-lesson-draft|lesson_draft|checkStubImports/);
 });
 
-test('FastGate limits Ready checks to TypeScript and defers installs for Drafts', () => {
-  const fast = workflow('fast-gate.yml');
-  const guard =
-    "if: steps.reuse.outputs.reuse != 'true' && steps.scope.outputs.run == 'true' && (github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft)";
-  // Dependency installation, the focused stub-guard test, and the manual
-  // typecheck share the Ready/manual gate; Drafts must not execute any of them.
-  assert.equal(fast.split(guard).length - 1, 3);
-  assert.match(fast, /name: Verify symbol-aware Course stub guard/);
+test('Draft targeted and Ready workspace modes have distinct unambiguous job semantics', () => {
+  const targeted = workflow('typescript-targeted.yml');
+  const workspace = workflow('typescript-workspace.yml');
+  const guard = workflow('blocker-todos.yml');
+  assert.match(targeted, /if: github\.event_name != 'pull_request' \|\| github\.event\.pull_request\.draft/);
+  assert.match(workspace, /!github\.event\.pull_request\.draft && github\.event\.pull_request\.base\.ref != 'main'/);
+  assert.match(targeted, /scripts\/ci\/targetedTypecheck\/targeted-typecheck\.mjs/);
+  assert.match(workspace, /scripts\/ci\/workspaceTypecheck\/workspace-typecheck\.mjs/);
+  assert.match(targeted, /BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \|\| inputs\.base_sha \}\}/);
+  assert.match(workspace, /BASE_SHA: \$\{\{ github\.event\.pull_request\.base\.sha \|\| inputs\.base_sha \}\}/);
+  assert.match(guard, /name: Reject new Course stub imports and uses/);
+  assert.match(guard, /checkStubImports\/check-stub-imports\.mjs/);
+  assert.doesNotMatch(targeted + workspace, /Zod|lesson_draft|Validate pinned Lesson draft|materialize/);
+});
+
+test('Full TypeScript remains exhaustive and reusable only from Production Quality', () => {
+  const full = workflow('typescript-full.yml');
+  const quality = workflow('production-quality.yml');
+  assert.match(full, /workflow_dispatch:/);
+  assert.match(full, /workflow_call:/);
+  assert.match(full, /npm run code:check:types/);
   assert.match(
-    fast,
-    /run: node --test --test-reporter=dot scripts\/ci\/checkStubImports\/check-stub-imports\.spec\.mjs/,
+    quality,
+    /types:\n    name: Production \/ TypeScript\n    needs: policy\n    uses: \.\/\.github\/workflows\/typescript-full\.yml/,
   );
-  assert.match(fast, /name: Reject newly introduced Course stub imports and uses/);
-  assert.match(fast, /run: node scripts\/ci\/checkStubImports\/check-stub-imports\.mjs "\$BASE_SHA" "\$HEAD_SHA"/);
-  const focusedTests = [...fast.matchAll(/node --test --test-reporter=dot [^\n]+/g)].map(match => match[0]);
-  assert.deepEqual(focusedTests, [
-    'node --test --test-reporter=dot scripts/ci/checkStubImports/check-stub-imports.spec.mjs',
-  ]);
-  assert.match(
-    fast,
-    /if: steps.reuse.outputs.reuse != 'true' && github.event_name == 'pull_request' && !github.event.pull_request.draft && steps.scope.outputs.run == 'true'/,
-  );
-  assert.match(fast, /if: github.event_name == 'workflow_dispatch' && steps.scope.outputs.run == 'true'/);
-  assert.match(fast, /Draft PR - typechecks are deferred/);
-  assert.doesNotMatch(fast, /test:coverage|test:components|app:build/);
+  assert.doesNotMatch(full, /\n  pull_request:|\n  push:/);
 });
 
 test('heavy PR suites remain Ready/manual, with production generator duplication excluded', () => {

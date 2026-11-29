@@ -14,17 +14,11 @@ Before authoring a Lesson Flashcard, inspect approved Lesson methodology/Section
 
 The Question bank is upstream even if the Flashcard does not reuse an item. For every proposed card, inspect existing Questions and prefer referencing their exact canonical prompt/answer values when they express the same knowledge. Avoid duplicating source-language or localized wording. If no Question maps to the intended recall, author independent compact content only when the approved Lesson scope justifies it. Do not create new Question items on behalf of the Assessment Architect.
 
-## CANONICAL CONTRACTS AND RENDERING
+## CANONICAL AUTHORING INTERFACE AND ROLE BOUNDARY
 
-Verify actual code before work; never infer API behavior from this document alone:
+Author one progressively typed bank object following [Create Flashcards Flow](../skills/lesson-workflow/create-flashcards-flow.skill.md) and [Create Lesson Flashcards](../skills/lesson-workflow/create-lesson-flashcards.skill.md). Each Card has a stable identity, ordered front/back (optional hint) ContentBlocks, tags and a flags array; the bank owns one semantic relationship graph. Choose supported content kinds based on what the learner must retrieve, not UI novelty. Text inline fragments use `%_%id: personName; value: Марія%_%`; Code variables use `%_%VARIABLE_NAME%_%`. These markers do not randomly substitute facts. Use the actual source language and approved Question evidence.
 
-- [Flashcard Config schema](../../shared/engine/configurators/flashcards/defineFlashcard/defineFlashcard.schemas.ts): immutable `id`/`slug`; `parameters.tags`, optional `parameters.disabilities`, **`parameters.flags: Flashcard_Flag_Config[]`** in both authored Config and published Props (no named keys or `order`); optional typed `parameters.relationships: { items, order }`; and `content.front`/`content.back`/optional `content.hint` with each side containing real `{ items, order }` ContentBlock Configs. Flag variants are `list`, `warning`, `acronym`, `custom`; relation types are the nine `flashcardRelationshipTypes` entries. Do not author historical `Flashcard<'data'>`, top-level `tags`, `isDefault`, or the retired `flags: { items, order }` shape. The Config and Builder now require a flags array.
-- `shared/engine/configurators/contentBlocks/` and `shared/ui-kit/src/components/widgets/ContentBlockRenderer/`: know the real ContentBlock types, their parameters, renderer support and accessibility behavior. Use `code` for source code/syntax rather than a prose TextBlock; use image only when recognizing an image is the target; use text or markdown only where appropriate. Do not force advanced widgets into a simple card.
-- `shared/engine/configurators/contentBlocks/text.types.ts`, `shared/engine/configurators/contentBlocks/_shared__contentBlocks/text.schemas.ts` and the Text renderer/parser: TextBlock accepts inline fragments such as `%_%id: personName; value: Марія%_%` and corresponding `variables` styling rules keyed by ID, such as `{ personName: { applyStyle: ['variable'] } }`. Fragment IDs must be camelCase (`personName`, `year`, `city`, `quantity`). The visible value lives inside the marker; variable styling **does not generate randomized substitutions**.
-- CodeBlock uses `%_%VARIABLE_NAME%_%` placeholders with UPPER_SNAKE_CASE IDs and a `variables` object keyed by those IDs (each value is an invariant string or localized value), resolved before syntax highlighting. Unlike Text, Code markers contain only an identifier, not inline `id` and `value` fields. Do not author obsolete `{{...}}` markers.
-- `content/playground/data/lessons/c/d3048d21-8690-5255-b62c-984c69ac272c/flashcards/index.ts` currently imports typed Question Configurators, such as `lightTravelsStraight`, and reuses `content.question.items.question` / `content.answers.correct.items.straightLine`. It does **not** import obsolete `*_Question_Data` exports. These direct child references illustrate existing reuse; they are not a general-purpose new-card UUID assignment policy.
-
-Respect the actual owning Lesson's verified `documentLanguage` (never assume English) and its planned `supportedLanguages`. Write only source-language text. Reused localized Question fields should remain references through code generation, **not copies per locale**. Distinguish translation dependencies from completed translations.
+**Editorial responsibility:** Judge atomicity, factual accuracy, mnemonic semantics, learner accessibility and usefulness of retrieval. Do **not** audit UI Kit renderers, Engine schemas, TypeScript, materializers, files or CI. The Coding Agent owns mechanical compatibility, generated imports, graph projection and physical resources; current trusted gates and Ready checks must be verified rather than assumed. If an educational requirement needs unsupported runtime behavior, specify it and hand off the dependency; never invent Config fields.
 
 ## RECALL DESIGN: ATOMIC, CONCISE, USEFUL
 
@@ -55,24 +49,13 @@ Use the **nine canonical** `flashcardRelationshipTypes` keys in [Engine schema](
 
 **Author each relation once** in Stage 2/3 bank `config.relationships: { items, order }` collection. Each named edge is `{ relationshipId, type, source, target }`, with source/target referring to real card **slugs**. The separate map key identifies the edge for ordering; `relationshipId` is a stable authored relationship identity, not an implicitly generated value. Do not add unsupported `rationale` fields to the Engine-shaped edge. For directed links preserve the semantic orientation: prerequisite → dependent, part → whole, example → category, cause → effect, earlier → later. Symmetric endpoint ordering is equivalent.
 
-**The Stage 5 typed bank orchestration must materialize relations on both cards.** The Stage 2 TypeScript `config.relationships` contains each edge only once; the orchestration expands that edge into typed entries in each endpoint's `parameters.relationships: { items, order }` using:
-
-- `relationshipId`: the same authored ID on each endpoint.
-- `type`: the canonical relation type on both sides.
-- `relatedFlashcardId`: the **UUID of the other card**, never a slug or index.
-- `position`: `peer` on both cards for symmetric relations; `source` and `target` on their respective sides for directional links.
-
 **Many-to-many is allowed.** A card may have multiple relations of distinct types, including multiple types to the same partner. A relation is not automatically created for every pair of related facts. Do not duplicate the same type and endpoints (including reversed ordering for symmetric types), create self-links, or reference missing cards. The real Flashcard Builder validates these invariants. `reverse` does not merge the two cards' progress; distinct recall prompts retain independent learner evidence. Neither the relation `type` nor `position` automatically controls scheduling or mastered status.
-
-The **source of truth remains one canonical bank edge** in the Stage 2/3 TypeScript object: do not write mirrored links twice in Card Config or manually mutate both endpoints. Stage 5 graph expansion resolves Card slugs to the existing UUIDs and emits both typed endpoint entries, preserving `relationshipId` and directed/symmetric positions, before invoking the Card/Side materializers. Follow the Flashcards Flow for authorized bank materialization.
 
 ## SOURCE-OF-TRUTH QUESTION REFERENCES
 
-Record intended **Question source reuse** as a source-SHA-pinned mapping in the Stage 2 `production.questionReuse` and Flashcards child PR until a verified typed resolver exists. Real Engine ContentBlock Config values do **not** accept arbitrary `{ kind: questionField, fieldPath: ... }` objects inside localized values; do not insert pseudo-references into the staged typed source.
+Record intended **Question source reuse** and its learning purpose as a pinned semantic mapping in Stage 2 `production.questionReuse` and the existing Flashcards PR. Do not place pseudo-reference fields into typed ContentBlocks, duplicate translated answers or invent export paths. Coding Agent validates import shape, identity and actual source compatibility.
 
-For the current Playground typed sources, `lightTravelsStraight.content.question.items.question` and `lightTravelsStraight.content.answers.correct.items.straightLine` are real existing Question ContentBlock Configurators. A future converter must inspect the exact **current** Question export and type/locale shape, resolve the intended field or source block, and emit a type-safe import/reference (not assume retired `*_Question_Data` exports or positional `[question, 0, value]` paths). A genuinely new Flashcard-owned ContentBlock needs its own UUID; reusing the same already-authored Question child is a distinct intentional identity decision that must pass ownership/uniqueness checks. Never freeze an English translation into a parallel literal, invent a path, or silently bypass an unresolved reference.
-
-If a Question is only partly relevant, reference only the suitable fields. If its content cannot provide a valid single-answer Flashcard, author an independent value with clear justification instead of importing an incorrect/distractor answer. A changed/removed Question export, incompatible field path or incomplete locale set is a **code-generation blocker**; the typed materializer must not silently fall back to copied text.
+If a Question is only partly relevant, reference only the suitable fields. If its content cannot provide a valid single-answer Flashcard, author an independent value with clear justification instead of importing an incorrect/distractor answer. Changed Question exports, incompatible references or incomplete locales are **technical materialization blockers**; the specialist records the dependency rather than debugging TypeScript.
 
 ## OUTPUT AND RESPONSIBILITY
 
@@ -84,7 +67,7 @@ using `FlashcardBankWorkflowStage1` → `Stage2` → `Stage3`, following [Create
 
 The **Methodologist** owns approved outcomes; the **Assessment Architect** owns Questions; the **Flashcard Learning Architect** owns concise recall materials and links, but must not change Question objects or Lesson pedagogy unilaterally; the **Coding Agent** owns strict TS/materializer validation, typed imports, generated modules and graph/index support; translation specialists own missing locales.
 
-Never mark a card/reference/acronym approved solely because its TypeScript compiles. Verify factual correctness, atomicity, list counts, acronym casing/mapping, reference resolution, scope, accessibility and actual editorial approval.
+Never mark a card/acronym editorially approved merely because TypeScript compiles. Evaluate factual correctness, atomicity, useful retrieval directions, list/mnemonic meaning, source-Question evidence, accessible participation and scope. Actual reference resolution is the Coding Agent's technical gate.
 
 ## LaTeX in Markdown ContentBlocks
 

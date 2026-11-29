@@ -844,7 +844,7 @@ test('new Course-owned Section and Text block materialize below an overridden Le
         },
         production: {
           purpose: 'Explain the Course-only evidence with a real example.',
-          pedagogicalIntent: 'Keep this Text rationale only with this placement.',
+          specification: 'Keep this Text rationale only with this placement.',
         },
       },
     },
@@ -887,7 +887,7 @@ test('new Course-owned Section and Text block materialize below an overridden Le
       locale: { title: 'Check' },
       children: ['first'],
       first: {
-        production: { pedagogicalIntent: 'Prompt a learner to explain the observation.' },
+        production: { purpose: 'Prompt a learner to explain the observation.' },
         config: {
           id: '663572e7-bd85-4516-86e2-3de07d209e36',
           type: 'checkpointItem',
@@ -917,7 +917,7 @@ test('new Course-owned Section and Text block materialize below an overridden Le
                   params: {},
                   locale: { value: { uk: 'Тінь стала іншою.' } },
                 },
-                production: { pedagogicalIntent: 'Explain the evidence without memorized phrases.' },
+                production: { purpose: 'Explain the evidence without memorized phrases.' },
               },
             },
           },
@@ -960,7 +960,7 @@ test('new Course-owned Section and Text block materialize below an overridden Le
   assert.match(wrapper ?? '', /Course-specific extra practice is required/);
   assert.match(wrapper ?? '', /Course-only exhibition practice/);
   assert.match(wrapper ?? '', /practice\.source \(content 663572e7-bd85-4516-86e2-3de07d209e31\) production\.purpose/);
-  assert.match(wrapper ?? '', /production\.pedagogicalIntent:\n \* Keep this Text rationale only with this placement/);
+  assert.match(wrapper ?? '', /production\.specification:\n \* Keep this Text rationale only with this placement/);
   assert.match(wrapper ?? '', /Explain the Course-only evidence with a real example/);
   assert.match(wrapper ?? '', /Verify a nested Carousel Scene/);
   assert.match(wrapper ?? '', /Use the nested Checkpoint to verify transfer/);

@@ -16,7 +16,12 @@ import {
   type EpisodeWorkflowStage2,
 } from '../../../types/workflow/episodeWorkflow.types';
 import type { FlashcardBankWorkflowStage3 } from '../../../types/workflow/flashcardBankWorkflow.types';
-import { lessonWorkflowStage2_Schema, type LessonWorkflowStage2 } from '../../../types/workflow/lessonWorkflow.types';
+import {
+  lessonWorkflowStage1_Schema,
+  lessonWorkflowStage2_Schema,
+  type LessonWorkflowStage1,
+  type LessonWorkflowStage2,
+} from '../../../types/workflow/lessonWorkflow.types';
 import type { QuestionBankWorkflowStage3 } from '../../../types/workflow/questionBankWorkflow.types';
 
 /**
@@ -44,6 +49,12 @@ export type DeclarativeDraftEntityKind = keyof FinalStageValues;
 export type DeclarativeDraftValue<K extends DeclarativeDraftEntityKind> = FinalStageValues[K];
 
 /** Explicit annotations keep emitted declarations finite even for large Stage schemas. */
+/** A diagnostic-only Stage 1 contract is not a materialization entity kind.
+ * Trusted /lesson materialize still dispatches exclusively to Stage 2.
+ */
+const lessonStage1 = { name: 'LessonWorkflowStage1', schema: lessonWorkflowStage1_Schema } as const;
+const lessonSeed = { name: 'CourseWorkflowLessonSeed' } as const;
+
 const finalStages: {
   [K in DeclarativeDraftEntityKind]: { name: StageNames[K]; schema: z.ZodType<FinalStageValues[K]> };
 } = {
@@ -191,15 +202,24 @@ function isTypeOnlyImport(statement: ts.ImportDeclaration): boolean {
  */
 function parseWithPositions(
   sourceText: string,
-  expectedEntityKind: DeclarativeDraftEntityKind,
+  expectedEntityKind: DeclarativeDraftEntityKind | 'lesson-stage1' | 'lesson-seed',
 ): { value: DraftValue; source: ts.SourceFile; positions: Map<string, number> } {
   if (typeof sourceText !== 'string' || sourceText.length > MAX_SOURCE_LENGTH) {
     throw new DeclarativeDraftError('limit', 1, 1, 'Source must be a string of at most 4 MiB');
   }
-  if (!Object.hasOwn(finalStages, expectedEntityKind)) {
+  if (
+    expectedEntityKind !== 'lesson-stage1' &&
+    expectedEntityKind !== 'lesson-seed' &&
+    !Object.hasOwn(finalStages, expectedEntityKind)
+  ) {
     throw new DeclarativeDraftError('structure', 1, 1, 'Unsupported draft entity kind');
   }
-  const contract = finalStages[expectedEntityKind];
+  const contract =
+    expectedEntityKind === 'lesson-stage1'
+      ? lessonStage1
+      : expectedEntityKind === 'lesson-seed'
+        ? lessonSeed
+        : finalStages[expectedEntityKind];
   let source: ts.SourceFile;
   try {
     source = ts.createSourceFile('draft.ts', sourceText, ts.ScriptTarget.Latest, true, ts.ScriptKind.TS);
@@ -301,18 +321,47 @@ function rejectStrippedFields(original: DraftValue, parsed: unknown, path: strin
   }
 }
 
-/**
- * Validate with the single canonical final-stage Zod schema chosen by the
- * trusted operation, never by a property in authored data.
+/** Preserve a concrete offending field even when Zod wraps it in nested unions.
+ * Pick the closest matching union alternative (fewest errors, prioritizing
+ * branches without a rejected literal `config.type` discriminator).
+ * This changes diagnostics only; the canonical Zod success/failure is unchanged.
  */
-export function readDeclarativeDraft<K extends DeclarativeDraftEntityKind>(
-  sourceText: string,
-  expectedEntityKind: K,
-): DeclarativeDraftValue<K> {
-  const { value: original, source, positions } = parseWithPositions(sourceText, expectedEntityKind);
-  const parsed = finalStages[expectedEntityKind].schema.safeParse(original);
+function actionableIssue(issue: z.ZodIssue, parentPath: PropertyKey[] = []): { path: PropertyKey[]; message: string } {
+  const path =
+    issue.path.length >= parentPath.length && parentPath.every((part, i) => issue.path[i] === part)
+      ? [...issue.path]
+      : [...parentPath, ...issue.path];
+  if (issue.code === 'invalid_union') {
+    const alternatives = issue.errors
+      .filter(branch => branch.length > 0)
+      .map(branch => {
+        const flattened = branch.map(child => actionableIssue(child, path));
+        const discriminatorErrors = branch.filter(
+          child => child.code === 'invalid_value' && child.path.at(-1) === 'type',
+        ).length;
+        return {
+          flattened,
+          discriminatorErrors,
+          issueCount: branch.length,
+          deepest: Math.max(...flattened.map(child => child.path.length)),
+        };
+      })
+      .sort(
+        (a, b) => a.discriminatorErrors - b.discriminatorErrors || a.issueCount - b.issueCount || b.deepest - a.deepest,
+      );
+    if (alternatives.length) {
+      return alternatives[0].flattened.sort((a, b) => b.path.length - a.path.length)[0];
+    }
+  }
+  return { path, message: issue.message };
+}
+
+/** Shared *read-only* schema diagnostics, including nested authored paths. */
+function validateParsedDraft<T>(parsedDraft: ReturnType<typeof parseWithPositions>, schema: z.ZodType<T>): T {
+  const { value: original, source, positions } = parsedDraft;
+  const parsed = schema.safeParse(original);
   if (!parsed.success) {
-    const issue = parsed.error.issues[0];
+    const issue = actionableIssue(parsed.error.issues[0]);
     const path = issue.path.map(part => String(part)).join('.');
     const keys = issue.path.map(part => (typeof part === 'symbol' ? String(part) : part));
     let offset = positions.get('[]') ?? 0;
@@ -331,5 +380,29 @@ export function readDeclarativeDraft<K extends DeclarativeDraftEntityKind>(
   } catch (error) {
     throw new DeclarativeDraftError('schema', 1, 1, (error as Error).message);
   }
-  return parsed.data as DeclarativeDraftValue<K>;
+  return parsed.data;
+}
+
+/** Parse-only Course handoff seed safety. There is no Lesson Stage 1/2 Zod proof yet. */
+export function readLessonSeedSyntax(sourceText: string): void {
+  parseWithPositions(sourceText, 'lesson-seed');
+}
+
+/** Stage 1 editorial diagnostics; **never** a materializer-accepted source. */
+export function readLessonStage1Draft(sourceText: string): LessonWorkflowStage1 {
+  return validateParsedDraft(parseWithPositions(sourceText, 'lesson-stage1'), lessonWorkflowStage1_Schema);
+}
+
+/**
+ * Validate with the single canonical final-stage Zod schema chosen by the
+ * trusted operation, never by a property in authored data.
+ */
+export function readDeclarativeDraft<K extends DeclarativeDraftEntityKind>(
+  sourceText: string,
+  expectedEntityKind: K,
+): DeclarativeDraftValue<K> {
+  return validateParsedDraft(
+    parseWithPositions(sourceText, expectedEntityKind),
+    finalStages[expectedEntityKind].schema,
+  ) as DeclarativeDraftValue<K>;
 }

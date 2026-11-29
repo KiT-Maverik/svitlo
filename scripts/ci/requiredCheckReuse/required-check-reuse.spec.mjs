@@ -7,7 +7,6 @@ const head = 'b'.repeat(40);
 const base = 'c'.repeat(40);
 const repository = 'owner/repo';
 for (const [name, path, target, source] of [
-  ['FastGate / verify', '.github/workflows/fast-gate.yml', 'develop', 'feature/test'],
   ['Production Quality / verify', '.github/workflows/production-quality.yml', 'main', 'develop'],
 ]) {
   const event = {

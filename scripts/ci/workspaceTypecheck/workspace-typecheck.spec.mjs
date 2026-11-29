@@ -7,7 +7,7 @@ import {
   partitionBuildMutatingHosts,
   shouldBuildDependency,
   workspaceDependents,
-} from './run-fast-gate.mjs';
+} from './workspace-typecheck.mjs';
 
 const packages = [
   { path: 'shared/engine', name: '@svitlo/engine' },
@@ -28,7 +28,7 @@ test('CSS-only changes do not trigger TypeScript consumers or application bundli
   assert.deepEqual([...chooseChecks([source], workspaces).affected], ['@svitlo/ui-kit']);
 });
 
-test('Math authored data gets ordinary workspace checks, not taxonomy checks in FastGate', () => {
+test('Math authored data gets ordinary workspace checks, not taxonomy checks in Workspace TypeScript', () => {
   const p = chooseChecks(['content/math/data/skills/algebra/algebra.data.ts'], packages);
   assert.deepEqual([...p.affected], ['@svitlo/math']);
   assert.equal('taxonomy' in p, false);
@@ -90,7 +90,7 @@ test('nested Ready PR root dependency and TypeScript configuration edits fail cl
 });
 
 test('nested Ready PR unrelated root or workflow changes do not broaden typechecks', () => {
-  const selection = chooseChecks(['README.md', '.github/workflows/fast-gate.yml'], packages, {
+  const selection = chooseChecks(['README.md', '.github/workflows/typescript-workspace.yml'], packages, {
     changedOnly: true,
   });
   assert.deepEqual([...selection.affected], []);
@@ -119,49 +119,28 @@ test('root package.json changes select all workspaces', () => {
 });
 
 test('unrelated workflow changes do not select subject workspaces', () => {
-  const p = chooseChecks(['.github/workflows/fast-gate.yml'], packages);
+  const p = chooseChecks(['.github/workflows/typescript-workspace.yml'], packages);
   assert.deepEqual([...p.affected], []);
 });
 
-test('FastGate is strictly typecheck-only and still always emits the required status', () => {
+test('workspace check runs affected-package TypeScript without Zod or materializers', () => {
   const workflow = readFileSync(
-    fileURLToPath(new URL('../../.github/workflows/fast-gate.yml', import.meta.url)),
+    fileURLToPath(new URL('../../../.github/workflows/typescript-workspace.yml', import.meta.url)),
     'utf8',
   );
-  const runner = readFileSync(fileURLToPath(new URL('./run-fast-gate.mjs', import.meta.url)), 'utf8');
-  const coverage = readFileSync(
-    fileURLToPath(new URL('../../.github/workflows/engine-coverage.yml', import.meta.url)),
-    'utf8',
-  );
-  assert.match(workflow, /name: FastGate \/ verify/);
-  assert.match(
-    workflow,
-    /on:\n  pull_request:\n    types: \[opened, reopened, synchronize, ready_for_review, edited\]/,
-  );
-  assert.doesNotMatch(workflow, /branches: \[develop\]/, 'FastGate runs for every PR target');
-  assert.match(workflow, /!github\.event\.pull_request\.draft/, 'Draft PRs must defer typechecking');
-  assert.match(workflow, /TARGET_BRANCH: \$\{\{ github\.event\.pull_request\.base\.ref \}\}/);
-  assert.match(workflow, /--changed-only/, 'non-develop PRs must use direct-workspace checks');
-  assert.match(runner, /changedOnly: args\.length === 3/, 'new CLI flag reaches the workspace selector');
-  assert.match(workflow, /git diff --no-renames --name-only/);
-  assert.doesNotMatch(workflow, /\n    paths:/, 'required check must run even for irrelevant changes');
-  assert.match(workflow, /Typecheck changed workspaces and public API consumers/);
-  assert.match(workflow, /No changed TypeScript workspace or dependency config/);
-  assert.match(workflow, /steps\.scope\.outputs\.run == 'true'/);
-  assert.match(
-    workflow,
-    /node --test --test-reporter=dot scripts\/ci\/checkStubImports\/check-stub-imports\.spec\.mjs/,
-    'The narrowly scoped Course stub safety regression is permitted in FastGate',
-  );
-  assert.doesNotMatch(workflow, /test:coverage|test:components|app:build|Scoped quality checks/);
+  const runner = readFileSync(fileURLToPath(new URL('./workspace-typecheck.mjs', import.meta.url)), 'utf8');
+  assert.match(workflow, /name: TypeScript \/ workspace/);
+  assert.match(workflow, /workflow_call:/);
+  assert.match(workflow, /!github\.event\.pull_request\.draft/);
+  assert.match(workflow, /--changed-only/);
+  assert.match(workflow, /scripts\/ci\/workspaceTypecheck\/workspace-typecheck\.mjs/);
+  assert.doesNotMatch(workflow, /lesson_draft|Zod|check-lesson-draft/);
   assert.match(runner, /code:check:types/);
-  assert.doesNotMatch(runner, /['"](?:test(?::[a-z-]+)?|app:build)['"]/);
-  assert.match(coverage, /github\.event\.comment\.body == '\/engine-coverage'/);
 });
 
 test('content build always reports required status and scopes package builds internally', () => {
   const workflow = readFileSync(
-    fileURLToPath(new URL('../../.github/workflows/content-build.yml', import.meta.url)),
+    fileURLToPath(new URL('../../../.github/workflows/content-build.yml', import.meta.url)),
     'utf8',
   );
   assert.match(workflow, /name: Content packages build/);
@@ -174,12 +153,12 @@ test('content build always reports required status and scopes package builds int
   assert.match(workflow, /name: Affected content \/ build, taxonomy and packaging/);
   assert.match(workflow, /needs: \[prepare, build\]/, 'required verify depends on all shards');
   const runner = readFileSync(
-    fileURLToPath(new URL('../ci/buildChangedContent/content-shards.mjs', import.meta.url)),
+    fileURLToPath(new URL('../buildChangedContent/content-shards.mjs', import.meta.url)),
     'utf8',
   );
   assert.match(runner, /build-changed-content\.mjs/, 'each shard runs the original per-package verifier');
   const planner = readFileSync(
-    fileURLToPath(new URL('../ci/buildChangedContent/plan-content-builds.mjs', import.meta.url)),
+    fileURLToPath(new URL('../buildChangedContent/plan-content-builds.mjs', import.meta.url)),
     'utf8',
   );
   assert.match(planner, /selectContentBuilds/, 'scope selection remains in the existing selector');
@@ -188,7 +167,7 @@ test('content build always reports required status and scopes package builds int
   assert.match(workflow, /!github\.event\.pull_request\.draft/, 'Drafts are allowed to be unfinished');
 });
 
-test('FastGate builds required content package exports for host typechecks only', () => {
+test('Workspace TypeScript builds required content package exports for host typechecks only', () => {
   const desktop = { path: 'apps/desktop', name: '@svitlo/desktop' };
   const playground = { path: 'content/playground', scripts: { 'package:build': 'tsc' } };
   const engine = { path: 'shared/engine', scripts: { 'package:build': 'tsc' } };

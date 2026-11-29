@@ -22,11 +22,11 @@ export function renderTemporaryMediaSpecification(
   // inventory. Global accessibility, offline and device requirements are
   // verified independently by the workflow and do not need repeating here.
   const byKind: Record<typeof kind, readonly string[]> = {
-    Image: ['prompt'],
-    Video: ['script', 'storyboard', 'prompt', 'specification'],
-    Audio: ['script', 'prompt', 'specification'],
-    Subtitles: ['script', 'specification'],
-    Scene: ['specification', 'pedagogicalIntent', 'script', 'storyboard'],
+    Image: ['purpose', 'prompt', 'specification'],
+    Video: ['purpose', 'specification', 'storyboard', 'hasSpeech', 'script'],
+    Audio: ['purpose', 'specification', 'hasSpeech', 'script'],
+    Subtitles: ['purpose', 'specification', 'script'],
+    Scene: ['purpose', 'specification'],
   };
   const details = Object.entries(production).filter(([key]) => byKind[kind].includes(key));
   if (kind === 'Image' && (typeof production.prompt !== 'string' || production.prompt.trim().length < 80))

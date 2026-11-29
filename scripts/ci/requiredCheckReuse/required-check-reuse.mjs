@@ -4,7 +4,6 @@ import fs from 'node:fs';
 
 const SHA = /^[a-f0-9]{40}$/;
 const names = {
-  'FastGate / verify': '.github/workflows/fast-gate.yml',
   'Production Quality / verify': '.github/workflows/production-quality.yml',
 };
 

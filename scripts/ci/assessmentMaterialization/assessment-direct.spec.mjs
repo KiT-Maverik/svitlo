@@ -67,7 +67,10 @@ const reviewed = () => ({
         locale: { title: { uk: 'Запитання' }, navigationLabel: 'Q' },
         children: [],
       },
-      production: { purpose: 'Verify the approved evidence' },
+      production: {
+        purpose: 'Verify the approved evidence',
+        pedagogicalIntent: 'Assess the target Skill with an independently reviewed bank Question',
+      },
     },
     after: { children: [] },
   },
