@@ -40,6 +40,8 @@ jobs:
           cache: npm
       - name: Install pinned dependencies
         run: node scripts/ci/quietRun/quiet-run.mjs -- npm ci --no-audit --no-fund
+      - name: Test targeted selection and semantic diagnostics
+        run: node --test --test-reporter=dot scripts/ci/targetedTypecheck/targeted-typecheck.spec.mjs
       - name: Check selected source files and imported types
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
