@@ -62,15 +62,21 @@ test('actual FastGate step guards separate manual Lesson AST+Zod, manual workspa
     const match = /^        if: (.+)$/m.exec(body);
     assert(match, 'Step must have an explicit condition: ' + name);
     assert.match(match[1], /^[\w\s.!=&|()']+$/, 'Step guard must be a simple GitHub boolean expression');
-    return runInNewContext(match[1], {
-      github: { event_name: event, event: { pull_request: { draft } } },
-      steps: {
-        reuse: { outputs: { reuse: 'false' } },
-        scope: { outputs: { run: 'true' } },
-        lesson_drafts: { outputs: { run: selectedDraft ? 'true' : 'false' } },
-      },
-      inputs: { lesson_draft: input },
-    }, { timeout: 100 }) === true;
+    return (
+      runInNewContext(
+        match[1],
+        {
+          github: { event_name: event, event: { pull_request: { draft } } },
+          steps: {
+            reuse: { outputs: { reuse: 'false' } },
+            scope: { outputs: { run: 'true' } },
+            lesson_drafts: { outputs: { run: selectedDraft ? 'true' : 'false' } },
+          },
+          inputs: { lesson_draft: input },
+        },
+        { timeout: 100 },
+      ) === true
+    );
   };
 
   const names = {
@@ -86,28 +92,77 @@ test('actual FastGate step guards separate manual Lesson AST+Zod, manual workspa
   const cases = [
     {
       label: 'manual with lesson_draft: AST+Zod only, NO workspace TS',
-      context: { event: 'workflow_dispatch', input: 'content/math/data/lessons/1/example/draft.ts', selectedDraft: true },
-      expected: { detect: true, install: true, build: true, zod: true, manualTs: false, readyTs: false, draftNotice: false, stub: true },
+      context: {
+        event: 'workflow_dispatch',
+        input: 'content/math/data/lessons/1/example/draft.ts',
+        selectedDraft: true,
+      },
+      expected: {
+        detect: true,
+        install: true,
+        build: true,
+        zod: true,
+        manualTs: false,
+        readyTs: false,
+        draftNotice: false,
+        stub: true,
+      },
     },
     {
       label: 'manual without input: --all workspace TS, NO Lesson AST+Zod',
       context: { event: 'workflow_dispatch', input: '', selectedDraft: false },
-      expected: { detect: true, install: true, build: false, zod: false, manualTs: true, readyTs: false, draftNotice: false, stub: true },
+      expected: {
+        detect: true,
+        install: true,
+        build: false,
+        zod: false,
+        manualTs: true,
+        readyTs: false,
+        draftNotice: false,
+        stub: true,
+      },
     },
     {
       label: 'ordinary Draft PR: neither workspace TS nor Lesson AST+Zod',
       context: { event: 'pull_request', draft: true, selectedDraft: false },
-      expected: { detect: false, install: false, build: false, zod: false, manualTs: false, readyTs: false, draftNotice: true, stub: false },
+      expected: {
+        detect: false,
+        install: false,
+        build: false,
+        zod: false,
+        manualTs: false,
+        readyTs: false,
+        draftNotice: true,
+        stub: false,
+      },
     },
     {
       label: 'Ready PR with changed Lesson draft: both supplemental Zod and Ready workspace TS',
       context: { event: 'pull_request', draft: false, selectedDraft: true },
-      expected: { detect: true, install: true, build: true, zod: true, manualTs: false, readyTs: true, draftNotice: false, stub: true },
+      expected: {
+        detect: true,
+        install: true,
+        build: true,
+        zod: true,
+        manualTs: false,
+        readyTs: true,
+        draftNotice: false,
+        stub: true,
+      },
     },
     {
       label: 'Ready PR without changed Lesson draft: existing typechecks only',
       context: { event: 'pull_request', draft: false, selectedDraft: false },
-      expected: { detect: true, install: true, build: false, zod: false, manualTs: false, readyTs: true, draftNotice: false, stub: true },
+      expected: {
+        detect: true,
+        install: true,
+        build: false,
+        zod: false,
+        manualTs: false,
+        readyTs: true,
+        draftNotice: false,
+        stub: true,
+      },
     },
   ];
   for (const { label, context, expected } of cases) {
