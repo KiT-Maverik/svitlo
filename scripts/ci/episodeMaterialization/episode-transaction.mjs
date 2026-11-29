@@ -90,7 +90,7 @@ function safeOutput(file, meta) {
   const prefix = meta.courseRoot + '/' + meta.placement + '/';
   if (!pathname.startsWith(prefix) || pathname.length > 500) return false;
   const relative = pathname.slice(prefix.length);
-  if (["index.ts","specification.md","methodology.md","markdown.md"].includes(relative))
+  if (['index.ts', 'specification.md', 'methodology.md', 'markdown.md'].includes(relative))
     return relative.endsWith('.md') ? ['markdown', 'specification'].includes(kind) : kind === 'typescript';
   // Children are scoped to the pinned placement and must be below a
   // concrete child directory. Root-level arbitrary TS never becomes legal.

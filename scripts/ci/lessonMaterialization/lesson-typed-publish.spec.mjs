@@ -73,8 +73,11 @@ async function exercise({
     if (withQuest) {
       plan.sectionOwners.push('questPrototype');
       for (const fragment of [
-        'index.ts', 'stages.ts', 'tasks.ts',
-        'stages/start/index.ts', 'tasks/start/index.ts',
+        'index.ts',
+        'stages.ts',
+        'tasks.ts',
+        'stages/start/index.ts',
+        'tasks/start/index.ts',
         'stages/start/video/medium/index.ts',
       ]) {
         plan.files.push({
@@ -242,7 +245,6 @@ test('trusted publisher includes six Scene scaffolds in the same single SHA-pinn
   assert.equal(calls.find(call => call.method === 'PATCH').data.force, false);
 });
 
-
 test('trusted publisher creates Quest-owned nested files in one SHA-attested non-force transaction', async () => {
   const { calls } = await exercise({ withQuest: true });
   const trees = calls.filter(call => call.route === 'git/trees' && call.method === 'POST');
@@ -260,6 +262,7 @@ test('trusted publisher creates Quest-owned nested files in one SHA-attested non
     'sections/questPrototype/stages/start/index.ts',
     'sections/questPrototype/tasks/start/index.ts',
     'sections/questPrototype/stages/start/video/medium/index.ts',
-  ]) assert(paths.includes(folder + '/' + file), file);
+  ])
+    assert(paths.includes(folder + '/' + file), file);
   assert(paths.includes(source), 'delete only pinned draft.ts');
 });

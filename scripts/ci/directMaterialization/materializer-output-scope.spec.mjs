@@ -8,7 +8,10 @@ import { createHash } from 'node:crypto';
 import { gitBlob } from '../courseMaterialization/course-gate.mjs';
 import { lessonSourceIdentity, typedPath } from '../lessonMaterialization/lesson-typed-gate.mjs';
 import {
-  indexed, typedManifest, verifyTypedManifest, readTypedReport,
+  indexed,
+  typedManifest,
+  verifyTypedManifest,
+  readTypedReport,
 } from '../lessonMaterialization/lesson-typed-materialization.mjs';
 import { safeOwnedSourceFile, assertOutputPathInventory } from './source-output-scope.mjs';
 import { checkEpisodeTargets } from '../episodeMaterialization/episode-transaction.mjs';
@@ -21,7 +24,9 @@ const source = folder + '/draft.ts';
 const original = Buffer.from('export default {} satisfies LessonWorkflowStage2;\n');
 const digest = value => createHash('sha256').update(value).digest('hex');
 const textFile = (relative, kind = 'typescript') => ({
-  path: folder + '/' + relative, kind, content: 'export const generated = true;\n',
+  path: folder + '/' + relative,
+  kind,
+  content: 'export const generated = true;\n',
 });
 
 function fixture(callback) {
@@ -35,19 +40,31 @@ function fixture(callback) {
     git('-c', 'user.name=Fixture', '-c', 'user.email=f@example.invalid', 'commit', '-qm', 'pinned source');
     const head = git('rev-parse', 'HEAD');
     const meta = {
-      number: 960, repo: 'KiT-Maverik/svitlo', head, branch: 'agent/lesson',
-      base: 'develop', baseHead: 'b'.repeat(40), actor: 'owner',
-      sourceBlob: gitBlob(original), identity: lessonSourceIdentity(source),
+      number: 960,
+      repo: 'KiT-Maverik/svitlo',
+      head,
+      branch: 'agent/lesson',
+      base: 'develop',
+      baseHead: 'b'.repeat(40),
+      actor: 'owner',
+      sourceBlob: gitBlob(original),
+      identity: lessonSourceIdentity(source),
       operation: 'lesson-stage6',
     };
     // Mirrors the concrete Quest renderer: it owns its own file names,
     // and delegates each Stage/Task directory to its actual child renderer.
     const plan = {
-      lessonId: id, sourcePath: source, materializedPath: folder + '/index.ts',
-      sourceBlobSha: meta.sourceBlob, sourceCommitSha: head, publishable: false,
-      sectionOwners: ['questPrototype'], diagnostics: [{ code: 'quest-build-only', severity: 'warning' }],
+      lessonId: id,
+      sourcePath: source,
+      materializedPath: folder + '/index.ts',
+      sourceBlobSha: meta.sourceBlob,
+      sourceCommitSha: head,
+      publishable: false,
+      sectionOwners: ['questPrototype'],
+      diagnostics: [{ code: 'quest-build-only', severity: 'warning' }],
       files: [
-        textFile('index.ts'), textFile('constants.ts'),
+        textFile('index.ts'),
+        textFile('constants.ts'),
         textFile('sections/questPrototype/index.ts'),
         textFile('sections/questPrototype/stages.ts'),
         textFile('sections/questPrototype/tasks.ts'),
@@ -152,8 +169,12 @@ test('publisher independently rejects forged entries and rehashed contents witho
       fs.writeFileSync(filename, JSON.stringify(forged));
       assert.throws(() => readTypedReport(), /SHA256 attestation/);
     } finally {
-      for (const [key, value] of [['LESSON_TYPED_REPORT', previous[0]], ['LESSON_TYPED_REPORT_SHA256', previous[1]]]) {
-        if (value === undefined) delete process.env[key]; else process.env[key] = value;
+      for (const [key, value] of [
+        ['LESSON_TYPED_REPORT', previous[0]],
+        ['LESSON_TYPED_REPORT_SHA256', previous[1]],
+      ]) {
+        if (value === undefined) delete process.env[key];
+        else process.env[key] = value;
       }
       fs.rmSync(dir, { recursive: true, force: true });
     }
@@ -163,13 +184,22 @@ test('same-textbook Scene exception is all-or-nothing; lexical checks never gran
   fixture(({ root, meta, plan, tracked }) => {
     const scene = '11111111-1111-4111-8111-11111111111a';
     const prefix = 'content/math/scenes/a/' + scene + '/';
-    const names = ['index.ts', 'ChooseColor.tsx', 'ChooseColor.module.css',
-      'ChooseColor.constants.ts', 'ChooseColor.stories.tsx', 'ChooseColor.unit.spec.tsx'];
+    const names = [
+      'index.ts',
+      'ChooseColor.tsx',
+      'ChooseColor.module.css',
+      'ChooseColor.constants.ts',
+      'ChooseColor.stories.tsx',
+      'ChooseColor.unit.spec.tsx',
+    ];
     const complete = structuredClone(plan);
-    complete.files.push(...names.map(name => ({
-      path: prefix + name, kind: name.endsWith('.css') ? 'code' : 'typescript',
-      content: '/* blocked draft */\n',
-    })));
+    complete.files.push(
+      ...names.map(name => ({
+        path: prefix + name,
+        kind: name.endsWith('.css') ? 'code' : 'typescript',
+        content: '/* blocked draft */\n',
+      })),
+    );
     assert.doesNotThrow(() => typedManifest(complete, meta, original, tracked, root));
     const partial = structuredClone(complete);
     partial.files.pop();
@@ -187,9 +217,12 @@ test('same-textbook Scene exception is all-or-nothing; lexical checks never gran
 
 test('Episode and Assessment pinned placements accept child-owned TS without cross-root scope escape', () => {
   const meta = {
-    textbookRoot: 'content/math', courseRoot: 'content/math/data/courses/1/' + id,
-    placement: 'questPlacement', sourceBlobSha: 'a'.repeat(40),
-    parentBlobSha: 'b'.repeat(40), stubBlobSha: 'c'.repeat(40),
+    textbookRoot: 'content/math',
+    courseRoot: 'content/math/data/courses/1/' + id,
+    placement: 'questPlacement',
+    sourceBlobSha: 'a'.repeat(40),
+    parentBlobSha: 'b'.repeat(40),
+    stubBlobSha: 'c'.repeat(40),
   };
   meta.sourcePath = meta.courseRoot + '/' + meta.placement + '/draft.ts';
   meta.parentPath = meta.courseRoot + '/index.ts';
@@ -219,8 +252,11 @@ test('Bank publisher keeps its own rooted bank and rejects arbitrary sibling out
     return { path: folder + '/questions/' + relative, base64: data.toString('base64'), sha256: digest(data) };
   };
   const report = {
-    version: 3, meta, deletedSource: { path: source, blobSha: meta.sourceBlob },
-    inputSha256: digest(original), files: [file('index.ts'), file('selectOneAnswer/index.ts'), file('selectOneAnswer/prompt.ts')],
+    version: 3,
+    meta,
+    deletedSource: { path: source, blobSha: meta.sourceBlob },
+    inputSha256: digest(original),
+    files: [file('index.ts'), file('selectOneAnswer/index.ts'), file('selectOneAnswer/prompt.ts')],
   };
   assert.equal(verifyBankManifest(report, meta).length, 3);
   const foreign = structuredClone(report);

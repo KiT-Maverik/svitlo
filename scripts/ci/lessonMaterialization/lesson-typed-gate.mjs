@@ -142,8 +142,7 @@ export function sceneScaffoldPath(filename, identity) {
  */
 export function typedPath(filename, identity, sectionOwners = [], kind) {
   const scene = sceneScaffoldPath(filename, identity);
-  if (scene)
-    return kind === undefined || kind === (scene.filename.endsWith('.css') ? 'code' : 'typescript');
+  if (scene) return kind === undefined || kind === (scene.filename.endsWith('.css') ? 'code' : 'typescript');
   if (
     typeof filename !== 'string' ||
     typeof identity?.folder !== 'string' ||
@@ -154,9 +153,12 @@ export function typedPath(filename, identity, sectionOwners = [], kind) {
     filename.includes(String.fromCharCode(92)) ||
     filename.includes(String.fromCharCode(0)) ||
     filename.includes('%')
-  ) return false;
+  )
+    return false;
   const relative = filename.slice(identity.folder.length + 1);
-  if (['index.ts', 'draft.ts', 'languages.ts', 'constants.ts', 'methodology.md', 'specification.md'].includes(relative)) {
+  if (
+    ['index.ts', 'draft.ts', 'languages.ts', 'constants.ts', 'methodology.md', 'specification.md'].includes(relative)
+  ) {
     const expected = relative.endsWith('.md') ? 'markdown' : 'typescript';
     return kind === undefined || kind === expected || (kind === 'specification' && expected === 'markdown');
   }
@@ -164,15 +166,19 @@ export function typedPath(filename, identity, sectionOwners = [], kind) {
   const parts = relative.split('/');
   const owner = parts[1];
   if (
-    parts.length < 3 || typeof owner !== 'string' || owner.length > 64 ||
+    parts.length < 3 ||
+    typeof owner !== 'string' ||
+    owner.length > 64 ||
     !/^[A-Za-z][A-Za-z0-9]*$/.test(owner) ||
     ['constructor', 'prototype', '__proto__'].includes(owner.toLowerCase()) ||
     !sectionOwners.includes(owner)
-  ) return false;
+  )
+    return false;
   const child = parts.slice(2).join('/');
   // With an explicit kind, enforce extension-kind agreement. When called from
   // a pure path test, infer only the lexical class, never an ownership grant.
-  const fileKind = kind ?? (child.endsWith('.md') ? 'markdown' : child.split('/').at(-1)?.startsWith('code.') ? 'code' : 'typescript');
+  const fileKind =
+    kind ?? (child.endsWith('.md') ? 'markdown' : child.split('/').at(-1)?.startsWith('code.') ? 'code' : 'typescript');
   return safeOwnedSourceFile(child, fileKind);
 }
 

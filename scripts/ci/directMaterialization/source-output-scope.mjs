@@ -12,12 +12,20 @@ const kinds = new Set(['typescript', 'markdown', 'specification', 'code']);
 /** True only for a canonical, bounded relative path inside a trusted owner. */
 export function safeOwnedSourceFile(relative, kind, maxDepth = 24) {
   if (
-    typeof relative !== 'string' || relative.length < 3 || relative.length > 420 ||
-    typeof kind !== 'string' || !kinds.has(kind) ||
-    relative.includes('\\') || relative.includes('//') || relative.includes('%') ||
-    relative.includes('\0') || relative.startsWith('/') ||
-    !Number.isSafeInteger(maxDepth) || maxDepth < 1
-  ) return false;
+    typeof relative !== 'string' ||
+    relative.length < 3 ||
+    relative.length > 420 ||
+    typeof kind !== 'string' ||
+    !kinds.has(kind) ||
+    relative.includes('\\') ||
+    relative.includes('//') ||
+    relative.includes('%') ||
+    relative.includes('\0') ||
+    relative.startsWith('/') ||
+    !Number.isSafeInteger(maxDepth) ||
+    maxDepth < 1
+  )
+    return false;
   const parts = relative.split('/');
   if (parts.length > maxDepth || parts.some(p => !p || p.length > 80 || forbidden.has(p.toLowerCase()))) return false;
   const name = parts.pop();
@@ -43,8 +51,7 @@ export function assertOutputPathInventory(paths) {
   for (const filename of all) {
     const parts = filename.split('/');
     for (let i = 1; i < parts.length; i++) {
-      if (names.has(parts.slice(0, i).join('/')))
-        throw Error('Generated source file/directory collision: ' + filename);
+      if (names.has(parts.slice(0, i).join('/'))) throw Error('Generated source file/directory collision: ' + filename);
     }
   }
 }

@@ -147,11 +147,13 @@ export function assertSectionOwners(owners, paths, identity) {
   const names = new Set();
   for (const owner of owners) {
     if (
-      typeof owner !== 'string' || owner.length > 64 ||
+      typeof owner !== 'string' ||
+      owner.length > 64 ||
       !/^[A-Za-z][A-Za-z0-9]*$/.test(owner) ||
       ['constructor', 'prototype', '__proto__'].includes(owner.toLowerCase()) ||
       names.has(owner.toLowerCase())
-    ) throw Error('Invalid, duplicate or ambiguous Lesson Section owner');
+    )
+      throw Error('Invalid, duplicate or ambiguous Lesson Section owner');
     names.add(owner.toLowerCase());
     if (!paths.has(identity.folder + '/sections/' + owner + '/index.ts'))
       throw Error('Missing required trusted Lesson Section owner index: ' + owner);

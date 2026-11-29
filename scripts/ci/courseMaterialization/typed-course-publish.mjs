@@ -43,7 +43,8 @@ function safePath(value) {
  * Course inventory independently pins every generated stub/draft handoff.
  */
 function allowedOutput(file, meta) {
-  const filename = file?.path, kind = file?.kind;
+  const filename = file?.path,
+    kind = file?.kind;
   if (!safePath(filename) || !UUID.test(meta.courseId)) return false;
   const course = meta.textbookRoot + '/data/courses/' + meta.courseId.at(-1) + '/' + meta.courseId + '/';
   if (filename.startsWith(course)) {
@@ -53,11 +54,9 @@ function allowedOutput(file, meta) {
       return ['markdown', 'specification'].includes(kind);
     if (!relative.includes('/')) return false;
     const parts = relative.split('/');
-    if (parts.length > 12 || parts.slice(0, -1).some(p => !/^[A-Za-z][A-Za-z0-9]*$/.test(p)))
-      return false;
+    if (parts.length > 12 || parts.slice(0, -1).some(p => !/^[A-Za-z][A-Za-z0-9]*$/.test(p))) return false;
     const last = parts.at(-1);
-    if (['draft.ts', 'stub.ts'].includes(last))
-      return kind === 'typescript' && parts.length > 1;
+    if (['draft.ts', 'stub.ts'].includes(last)) return kind === 'typescript' && parts.length > 1;
     // Never grant child constants or an authored workflow sidecar outside the
     // Course root; generated nested TypeScript is only allowed in child scopes.
     if (last === 'constants.ts' || last === 'workflow.stage3.ts') return false;
@@ -72,7 +71,9 @@ function allowedOutput(file, meta) {
       /^[0-9a-f]$/.test(bucket) &&
       UUID.test(id ?? '') &&
       bucket === id.at(-1) &&
-      /^(?:index\.ts|[A-Z][A-Za-z0-9]*(?:\.tsx|\.constants\.ts|\.module\.css|\.stories\.tsx|\.unit\.spec\.tsx))$/.test(name ?? '') &&
+      /^(?:index\.ts|[A-Z][A-Za-z0-9]*(?:\.tsx|\.constants\.ts|\.module\.css|\.stories\.tsx|\.unit\.spec\.tsx))$/.test(
+        name ?? '',
+      ) &&
       kind === (name.endsWith('.css') ? 'code' : 'typescript')
     );
   }
