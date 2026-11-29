@@ -24,6 +24,7 @@ async function exercise({
   rejectLease = false,
   corruptArtifact = false,
   withScene = false,
+  withQuest = false,
 } = {}) {
   const originalFetch = globalThis.fetch;
   const env = Object.fromEntries(
@@ -69,6 +70,20 @@ async function exercise({
         { path: folder + '/languages.ts', kind: 'typescript', content: 'export const languages = ["en"];\n' },
       ],
     };
+    if (withQuest) {
+      plan.sectionOwners.push('questPrototype');
+      for (const fragment of [
+        'index.ts', 'stages.ts', 'tasks.ts',
+        'stages/start/index.ts', 'tasks/start/index.ts',
+        'stages/start/video/medium/index.ts',
+      ]) {
+        plan.files.push({
+          path: folder + '/sections/questPrototype/' + fragment,
+          kind: 'typescript',
+          content: '// TODO (BLOCKER): Quest Build-only source.\\nexport {};\\n',
+        });
+      }
+    }
     if (withScene) {
       const scene = '11111111-1111-4111-8111-11111111111a';
       const prefix = 'content/math/scenes/a/' + scene + '/';
@@ -225,4 +240,26 @@ test('trusted publisher includes six Scene scaffolds in the same single SHA-pinn
   assert(paths.includes(folder + '/index.ts'));
   assert.equal(calls.filter(call => call.method === 'PATCH').length, 1);
   assert.equal(calls.find(call => call.method === 'PATCH').data.force, false);
+});
+
+
+test('trusted publisher creates Quest-owned nested files in one SHA-attested non-force transaction', async () => {
+  const { calls } = await exercise({ withQuest: true });
+  const trees = calls.filter(call => call.route === 'git/trees' && call.method === 'POST');
+  const commits = calls.filter(call => call.route === 'git/commits' && call.method === 'POST');
+  const lease = calls.filter(call => call.method === 'PATCH');
+  assert.equal(trees.length, 1);
+  assert.equal(commits.length, 1);
+  assert.equal(lease.length, 1);
+  assert.equal(lease[0].data.force, false);
+  const paths = trees[0].data.tree.map(item => item.path);
+  for (const file of [
+    'sections/questPrototype/index.ts',
+    'sections/questPrototype/stages.ts',
+    'sections/questPrototype/tasks.ts',
+    'sections/questPrototype/stages/start/index.ts',
+    'sections/questPrototype/tasks/start/index.ts',
+    'sections/questPrototype/stages/start/video/medium/index.ts',
+  ]) assert(paths.includes(folder + '/' + file), file);
+  assert(paths.includes(source), 'delete only pinned draft.ts');
 });
