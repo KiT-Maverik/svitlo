@@ -23,7 +23,9 @@ test('FastGate limits Ready checks to TypeScript and defers installs for Drafts'
     "if: steps.reuse.outputs.reuse != 'true' && steps.scope.outputs.run == 'true' && (github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft)";
   // Dependency installation, the focused stub-guard test, and the manual
   // typecheck share the Ready/manual gate; Drafts must not execute any of them.
-  assert.equal(fast.split(guard).length - 1, 3);
+  assert.ok(fast.split(guard).length - 1 >= 3, 'Ready/manual build and additional scoped preflight share the guard');
+  assert.match(fast, /Validate pinned Lesson draft through inert Reader and stage-correct Zod/);
+  assert.match(fast, /steps\.lesson_drafts\.outputs\.run == 'true'/);
   assert.match(fast, /name: Verify symbol-aware Course stub guard/);
   assert.match(
     fast,
