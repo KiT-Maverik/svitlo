@@ -151,8 +151,8 @@ export function typedPath(filename, identity, sectionOwners = [], kind) {
     !filename.startsWith(identity.folder + '/') ||
     filename.includes('//') ||
     filename.includes('..') ||
-    filename.includes('\\\\') ||
-    filename.includes('\\0') ||
+    filename.includes(String.fromCharCode(92)) ||
+    filename.includes(String.fromCharCode(0)) ||
     filename.includes('%')
   ) return false;
   const relative = filename.slice(identity.folder.length + 1);
